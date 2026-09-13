@@ -2,9 +2,17 @@
 
 from __future__ import annotations
 
+import logging
+from pathlib import Path
+
 import torch
 from torch import nn
 from torch.nn import functional as F
+
+logger = logging.getLogger(__name__)
+
+# Minimalny ułamek tensorów modelu, które muszą mieć dopasowanie nazwa+kształt w checkpoincie.
+_MIN_WEIGHT_MATCH_RATIO = 0.90
 
 
 class ConvLayer(nn.Module):
@@ -209,7 +217,28 @@ def load_osnet_x1_0_weights(path: str, num_classes: int = 1) -> OSNet:
     # classifier może mieć inną liczbę klas — pomiń
     model_dict = model.state_dict()
     filtered = {k: v for k, v in cleaned.items() if k in model_dict and model_dict[k].shape == v.shape}
+    matched = len(filtered)
+    total = len(model_dict)
+    pct = (100.0 * matched / total) if total else 0.0
+    logger.info("OSNet: załadowano %d/%d tensorów wag (%.1f%%)", matched, total, pct)
+    if total == 0 or (matched / total) < _MIN_WEIGHT_MATCH_RATIO:
+        raise RuntimeError(
+            f"OSNet: załadowano tylko {matched}/{total} tensorów wag ({pct:.1f}%), "
+            f"próg={_MIN_WEIGHT_MATCH_RATIO:.0%}. Checkpoint ma prawdopodobnie inny prefiks "
+            f"lub strukturę nazw warstw niż ta reimplementacja — sprawdź mapowanie kluczy "
+            f"(np. 'module.', 'backbone.', 'net.') względem model.state_dict()."
+        )
     model_dict.update(filtered)
     model.load_state_dict(model_dict)
     model.eval()
     return model
+
+
+if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
+    _weights = Path(__file__).resolve().parents[2] / "models" / "reid" / "osnet_x1_0_msmt17.pt"
+    if not _weights.is_file():
+        print(f"Pomijam weryfikację OSNet: brak pliku {_weights}")
+    else:
+        load_osnet_x1_0_weights(str(_weights))
+        print(f"Weryfikacja OK: wagi z {_weights}")

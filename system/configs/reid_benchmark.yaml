@@ -9,33 +9,33 @@ datasets:
     split: train
     root: data/MOT17
     sequences:
-      - MOT17-02-FRCNN
-      - MOT17-04-FRCNN
-  wildtrack:
-    root: data/WILDTRACK
-    mot_root: data/WILDTRACK_MOT/train
-    cameras:
-      - C1
-      - C2
-      - C3
-      - C4
-      - C5
-      - C6
-      - C7
+    - MOT17-02-FRCNN
+    - MOT17-04-FRCNN
+  # wildtrack:
+  #   root: data/WILDTRACK
+  #   mot_root: data/WILDTRACK_MOT/train
+  #   cameras:
+  #   - C1
+  #   - C2
+  #   - C3
+  #   - C4
+  #   - C5
+  #   - C6
+  #   - C7
 unified_input_size:
-  - 256
-  - 128
+- 256
+- 128
 min_crop_size: 10
 warmup_iters: 10
 batch_size: 32
 isolated_models:
-  - osnet
+- osnet
 e2e:
   trackers_with_reid:
-    - Hybrid-SORT
-    - Deep_OC-SORT
+  - Hybrid-SORT
+  - Deep_OC-SORT
   reid_extractors:
-    - osnet
+  - osnet
   baseline:
     tracker: ByteTrack
     reid_extractor: none
@@ -52,28 +52,28 @@ models:
     model_name: osnet_x1_0
     weights_path: models/reid/osnet_x1_0_msmt17.pt
     weights_sha256: 48df972f72887b95cf3b43b3a07c3a7d2398381aea0f9cae64a7ef11d512b727
-    source_url: ""
+    source_url: ''
     hf_repo: kaiyangzhou/osnet
     hf_file: osnet_x1_0_msmt17_combineall_256x128_amsgrad_ep150_stp60_lr0.0015_b64_fb10_softmax_labelsmooth_flip_jitter.pth
     embedding_dim: 512
     input_size:
-      - 256
-      - 128
+    - 256
+    - 128
     enabled: true
   fastreid:
     name: fastreid
     backend: onnx
     weights_path: models/reid/msmt_sbs_R50-ibn.pth
     onnx_path: models/reid/fastreid_sbs_r50_ibn_msmt17.onnx
-    weights_sha256: ""
+    weights_sha256: ''
     source_url: https://github.com/JDAI-CV/fast-reid/releases/download/v0.1.1/msmt_sbs_R50-ibn.pth
     embedding_dim: 2048
     input_size:
-      - 256
-      - 128
+    - 256
+    - 128
     native_input_size:
-      - 384
-      - 128
+    - 384
+    - 128
     enabled: true
     notes: ONNX eksportowany w osobnym env-fastreid; Etap 1 używa unified 256x128
   transreid:
@@ -81,12 +81,12 @@ models:
     backend: onnx
     weights_path: models/reid/transreid_vit_base.pth
     onnx_path: models/reid/transreid_vit_base.onnx
-    weights_sha256: ""
-    source_url: ""
+    weights_sha256: ''
+    source_url: ''
     embedding_dim: 3840
     input_size:
-      - 256
-      - 128
+    - 256
+    - 128
     sie_camera_id: 0
     enabled: true
     notes: SIE wyłączone / cam_id=0 przy inferencji MOT; eksport ONNX w env-transreid
@@ -95,14 +95,14 @@ models:
     backend: onnx
     weights_path: models/reid/personvit_msmt_vits_transformer_120.pth
     onnx_path: models/reid/personvit_msmt_vits.onnx
-    weights_sha256: ""
+    weights_sha256: ''
     hf_repo: lakeAGI/PersonViTReID
     hf_file: msmt.vits.lup.256x128.wopt.csk.4-8.ar.375.n8.e0220/transformer_120.pth
     source_url: https://huggingface.co/lakeAGI/PersonViTReID
     embedding_dim: 384
     input_size:
-      - 256
-      - 128
+    - 256
+    - 128
     enabled: true
 paths:
   results_dir: results/reid

@@ -51,6 +51,7 @@ def iter_combinations(cfg: dict, *, smoke: bool = False):
     trackers = list(e2e.get("trackers_with_reid", ["Hybrid-SORT", "Deep_OC-SORT"]))
     extractors = list(e2e.get("reid_extractors", ["osnet"]))
     baseline = e2e.get("baseline", {"tracker": "ByteTrack", "reid_extractor": "none"})
+    include_wildtrack = (not smoke) and ("wildtrack" in cfg.get("datasets", {}))
 
     mot_seqs = list(cfg.get("datasets", {}).get("mot17", {}).get("sequences", ["MOT17-02-FRCNN"]))
     if smoke:
@@ -58,21 +59,16 @@ def iter_combinations(cfg: dict, *, smoke: bool = False):
         extractors = extractors[:1]
         trackers = trackers[:1]
 
-    # ByteTrack baseline
     for seq in mot_seqs:
         yield {
-            "dataset": "mot17",
-            "seq_name": seq,
-            "tracker": baseline["tracker"],
-            "reid_extractor": baseline["reid_extractor"],
+            "dataset": "mot17", "seq_name": seq,
+            "tracker": baseline["tracker"], "reid_extractor": baseline["reid_extractor"],
             "detector": detector,
         }
-    if not smoke:
+    if include_wildtrack:                                  
         yield {
-            "dataset": "wildtrack",
-            "seq_name": None,
-            "tracker": baseline["tracker"],
-            "reid_extractor": baseline["reid_extractor"],
+            "dataset": "wildtrack", "seq_name": None,
+            "tracker": baseline["tracker"], "reid_extractor": baseline["reid_extractor"],
             "detector": detector,
         }
 
@@ -80,19 +76,13 @@ def iter_combinations(cfg: dict, *, smoke: bool = False):
         for reid in extractors:
             for seq in mot_seqs:
                 yield {
-                    "dataset": "mot17",
-                    "seq_name": seq,
-                    "tracker": tracker,
-                    "reid_extractor": reid,
-                    "detector": detector,
+                    "dataset": "mot17", "seq_name": seq,
+                    "tracker": tracker, "reid_extractor": reid, "detector": detector,
                 }
-            if not smoke:
+            if include_wildtrack:                            
                 yield {
-                    "dataset": "wildtrack",
-                    "seq_name": None,
-                    "tracker": tracker,
-                    "reid_extractor": reid,
-                    "detector": detector,
+                    "dataset": "wildtrack", "seq_name": None,
+                    "tracker": tracker, "reid_extractor": reid, "detector": detector,
                 }
 
 
@@ -130,7 +120,13 @@ def main(argv=None) -> int:
     parser.add_argument("--smoke", action="store_true", help="1 sekwencja MOT17, 1 ekstraktor, 1 tracker + ByteTrack")
     parser.add_argument("--max-frames", type=int, default=None)
     parser.add_argument("--skip-eval", action="store_true")
-    parser.add_argument("--ensure-wildtrack-mot", action="store_true", default=True)
+    parser.add_argument(
+        "--ensure-wildtrack-mot",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="Automatyczna konwersja WILDTRACK GT→MOT. Pomijana automatycznie, "
+             "gdy w configu brak datasets.wildtrack.",
+    )
     args = parser.parse_args(argv)
 
     cfg = load_reid_config(args.config)
@@ -140,13 +136,17 @@ def main(argv=None) -> int:
     tracks_dir = SYSTEM_DIR / cfg["paths"]["tracks_dir"]
 
     # WILDTRACK MOT GT
+    wildtrack_cfg = cfg.get("datasets", {}).get("wildtrack")
     if args.ensure_wildtrack_mot:
-        mot_root = SYSTEM_DIR / cfg["datasets"]["wildtrack"]["mot_root"]
-        if not mot_root.exists() or not any(mot_root.glob("WILDTRACK_*/gt/gt.txt")):
-            logger.info("Konwersja WILDTRACK → MOT GT…")
-            from reid_eval.wildtrack_to_mot import convert
+        if wildtrack_cfg is None:
+            logger.info("Brak sekcji datasets.wildtrack w configu — pomijam konwersję GT WILDTRACK.")
+        else:
+            mot_root = SYSTEM_DIR / wildtrack_cfg["mot_root"]
+            if not mot_root.exists() or not any(mot_root.glob("WILDTRACK_*/gt/gt.txt")):
+                logger.info("Konwersja WILDTRACK → MOT GT…")
+                from reid_eval.wildtrack_to_mot import convert
 
-            convert(SYSTEM_DIR / cfg["datasets"]["wildtrack"]["root"], mot_root)
+                convert(SYSTEM_DIR / wildtrack_cfg["root"], mot_root)
 
     for combo in iter_combinations(cfg, smoke=args.smoke):
         started = time.strftime("%Y-%m-%d %H:%M:%S")
