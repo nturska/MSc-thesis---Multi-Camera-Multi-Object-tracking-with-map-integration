@@ -11,3 +11,7 @@ PyYAML
 filterpy>=1.4.5
 python-dotenv
 pycocotools
+onnxruntime
+# Opcjonalnie (natywny OSNet bez vendored arch):
+# boxmot
+# torchreid

@@ -3,6 +3,9 @@ Uniwersalny adapter SCT: detekcja (Ultralytics predict) → tracker.update().
 
 ByteTrack / BoT-SORT / Deep_OC-SORT / TrackTrack → klasy z `ultralytics.trackers`.
 Hybrid-SORT / BoostTrack++ → lokalne `system/trackers/`.
+
+Appearance (zawężone B): wspólny BaseReIDExtractor wstrzykiwany do Deep OC-SORT
+(encoder bridge) oraz Hybrid-SORT; ByteTrack pozostaje motion-only.
 """
 
 from __future__ import annotations
@@ -47,7 +50,6 @@ def _ultralytics_args(cfg: dict[str, Any], device=None) -> IterableSimpleNamespa
         gmc_method=str(cfg.get("gmc_method", "sparseOptFlow")),
         proximity_thresh=float(cfg.get("proximity_thresh", 0.5)),
         appearance_thresh=float(cfg.get("appearance_thresh", 0.25)),
-        # W trybie decoupled nie podpinamy feature-hooków YOLO → bezpieczniej bez lokalnego ReID
         with_reid=bool(cfg.get("with_reid", False)),
         model=str(cfg.get("model", "auto")),
         device=device,
@@ -89,11 +91,11 @@ def _build_ultralytics_tracker(name: str, cfg: dict[str, Any], device=None):
     raise ValueError(f"Brak mapowania Ultralytics dla trackera: {name}")
 
 
-def _build_local_tracker(name: str, cfg: dict[str, Any], video_name: str | None = None):
+def _build_local_tracker(name: str, cfg: dict[str, Any], video_name: str | None = None, reid_extractor=None):
     if name == "Hybrid-SORT":
         from trackers.hybridsort import HybridSORTTracker
 
-        return HybridSORTTracker(cfg)
+        return HybridSORTTracker(cfg, reid_extractor=reid_extractor)
     if name == "BoostTrack++":
         from trackers.boosttrackpp import BoostTrackPPTracker
 
@@ -109,6 +111,7 @@ class SCTTrackerAdapter:
     - Dla ByteTrack / BoT-SORT (oraz Deep_OC-SORT / TrackTrack) używa klas Ultralytics.
     - Dla Hybrid-SORT / BoostTrack++ używa `system/trackers/`.
     - `update(xyxy, conf, cls, frame)` → lista dict {box, track_id, score}.
+    - Opcjonalny `reid_extractor`: wspólny interfejs Re-ID (SCT appearance + GlobalTracker).
     """
 
     def __init__(
@@ -117,6 +120,7 @@ class SCTTrackerAdapter:
         tracker_name: str | None = None,
         device=None,
         video_name: str | None = None,
+        reid_extractor=None,
     ):
         self.tracker_name = tracker_name or config.get("sct_tracker", {}).get("name", "BoT-SORT")
         self.source = resolve_tracker_source(self.tracker_name)
@@ -129,14 +133,56 @@ class SCTTrackerAdapter:
         self.cfg = get_sct_tracker_cfg(config, self.tracker_name)
         self.device = device
         self.video_name = video_name
+        self.reid_extractor = reid_extractor
+
+        # Appearance w SCT tylko gdy ekstraktor podany i tracker to obsługuje
+        use_sct_reid = reid_extractor is not None and self.tracker_name in {"Deep_OC-SORT", "Hybrid-SORT", "BoT-SORT", "TrackTrack"}
+        # ByteTrack: świadomie motion-only
+        if self.tracker_name == "ByteTrack":
+            use_sct_reid = False
 
         if self.source == "ultralytics":
-            # Lokalny ReID Ultralytics wymaga feature-hooków z model.track — w decoupled wyłączamy
             cfg_u = dict(self.cfg)
+            # Budujemy bez natywnego loadera Ultralytics; encoder wstrzykujemy poniżej
             cfg_u["with_reid"] = False
+            if use_sct_reid:
+                # Skopiuj wspólne progi appearance z sekcji reid / appearance
+                app = config.get("appearance", {})
+                reid_sec = config.get("reid", {})
+                cfg_u["appearance_thresh"] = float(
+                    self.cfg.get("appearance_thresh", app.get("appearance_thresh", reid_sec.get("appearance_thresh", 0.25)))
+                )
+                cfg_u["proximity_thresh"] = float(
+                    self.cfg.get("proximity_thresh", app.get("proximity_thresh", 0.5))
+                )
+                cfg_u["alpha_fixed_emb"] = float(
+                    self.cfg.get("alpha_fixed_emb", app.get("alpha_fixed_emb", 0.95))
+                )
             self._backend = _build_ultralytics_tracker(self.tracker_name, cfg_u, device=device)
+            if use_sct_reid and hasattr(self._backend, "encoder"):
+                from reid_eval.feature_extraction import UltralyticsReIDBridge
+
+                self._backend.encoder = UltralyticsReIDBridge(reid_extractor)
+                # Upewnij się, że progi appearance są na trackerze
+                if hasattr(self._backend, "appearance_thresh"):
+                    self._backend.appearance_thresh = float(cfg_u.get("appearance_thresh", 0.25))
+                if hasattr(self._backend, "proximity_thresh"):
+                    self._backend.proximity_thresh = float(cfg_u.get("proximity_thresh", 0.5))
+                if hasattr(self._backend, "alpha_fixed_emb"):
+                    self._backend.alpha_fixed_emb = float(cfg_u.get("alpha_fixed_emb", 0.95))
         else:
-            self._backend = _build_local_tracker(self.tracker_name, self.cfg, video_name=video_name)
+            cfg_l = dict(self.cfg)
+            if use_sct_reid:
+                app = config.get("appearance", {})
+                cfg_l.setdefault("appearance_thresh", app.get("appearance_thresh", 0.25))
+                cfg_l.setdefault("proximity_thresh", app.get("proximity_thresh", 0.5))
+                cfg_l.setdefault("alpha_fixed_emb", app.get("alpha_fixed_emb", 0.95))
+            self._backend = _build_local_tracker(
+                self.tracker_name,
+                cfg_l,
+                video_name=video_name,
+                reid_extractor=reid_extractor if use_sct_reid else None,
+            )
 
     def update(
         self,

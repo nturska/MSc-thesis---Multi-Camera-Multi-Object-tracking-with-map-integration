@@ -317,6 +317,7 @@ najstarszą próbkę w buforze (schemat FIFO). Dzięki temu model stopniowo dost
 zmian warunków oświetleniowych, takich jak ruch chmur czy dynamika cieni~\cite{zivkovic2006} .
 
 \subsection{Ocena efektywności algorytmów}
+\label{metryki}
 
 Wyniki segmentacji pierwszego planu weryfikuje się przez porównanie wygenerowanej maski binarnej
 z~maską referencyjną (\textit{ang. ground truth}) na poziomie pikseli~\cite{cdnet2014}. Każdy
@@ -1484,10 +1485,12 @@ Probabilistyczna mapa zajętości (\textit{ang. Probabilistic Occupancy Map} -- 
 przez Fleureta i~in. jest w~istocie szczególnym przypadkiem siatki zajętości na płaszczyźnie
 terenu~\cite{mandeljc2013tracking}. Autorzy dyskretyzują plan sceny na siatkę komórek i~estymują
 prawdopodobieństwo obecności osoby w~każdym z~tych pól na podstawie obrazów binarnych uzyskanych
-w~procesie wyodrębniania tła z~wielu kamer~\cite{fleuret2008}. W~niniejszej pracy siatka BEV jest
-bezpośrednio utożsamiana z~siatką POM: dla każdej komórki $\mathcal{G}_k$ przechowywana jest
-wartość brzegowego prawdopodobieństwa $P(X_k = 1)$, a~wynikowy widok z~lotu ptaka przedstawia
-globalny rozkład zajętości obiektów na planie terenu w~danej chwili czasowej.
+w~procesie wyodrębniania tła z~wielu kamer~\cite{fleuret2008}. W literaturze siatka BEV może pełnić
+funkcję siatki probabilistycznej mapy zajętości, w której każdej komórce przypisuje się
+prawdopodobieństwo obecności obiektu. W implementacji opisanej w niniejszej pracy nie wyznaczano
+jednak takiego rozkładu. Układ BEV służył do przechowywania pozycji obiektów po transformacji
+homograficznej, natomiast zgodność detekcji z obserwowanym ruchem sprawdzano heurystycznie na
+podstawie maski MOG2.
 
 \subsection{Widok z lotu ptaka w systemach autonomicznej jazdy}
 
@@ -1616,12 +1619,12 @@ zaimplementowanej architekturze systemu.
 Eksperymenty zostały przeprowadzone zgodnie z paradygmatem rozdzielenia detekcji od procesu
 asocjacji (ang. \textit{decoupled detection and tracking}). Architektura potoku testowego została
 zaprojektowana w taki sposób, aby każdy z analizowanych detektorów dokonał jednokrotnej inferencji
-na pełnym zbiorze sekwencji wideo, zapisując predykcje do ustrukturyzowanych plików w formacie JSON
-na dysku stacji roboczej.
+na pełnym zbiorze sekwencji wideo, zapisując predykcje do ustrukturyzowanych plików na dysku stacji
+roboczej.
 
 W kolejnym etapie, odizolowane od procesu inferencji detektora wybrane algorytmy śledzenia
 wczytywały zapisane wykrycia, realizując asocjację danych klatka po klatce. Takie podejście niesie
-za sobą dwie kluczowe korzyści metodologiczne:
+za sobą następujące korzyści metodologiczne:
 \begin{itemize}
   \item \textbf{Redukcja narzutu obliczeniowego:} Każdy detektor przetwarza sekwencję wideo dokładnie raz, co pozwala zaoszczędzić czas procesora graficznego i umożliwia szybkie testowanie wielu konfiguracji trackerów na tych samych, niezmiennych danych wejściowych.
   \item \textbf{Sprawiedliwość porównania (ang. \textit{fair comparison}):} Wszystkie algorytmy śledzące pracują na identycznym zestawie ramek otaczających (ang. \textit{bounding boxes}), co wyklucza wpływ losowości czasu inferencji detektora na jakość samej asocjacji.
@@ -1636,211 +1639,215 @@ NVIDIA CUDA.
 Do oceny algorytmów jednokamerowych wykorzystano oficjalny zbiór testowy
 \textbf{MOT17}~\cite{milan2016}. Wybór tego benchmarku podyktowany był jego powszechnym uznaniem w
 środowisku naukowym jako standardu do ewaluacji systemów śledzenia pieszych w przestrzeni obrazu
-2D. MOT17 składa się z sekwencji charakteryzujących się zróżnicowaną dynamiką ruchu kamery -
-znajdują się w nim zarówno ujęcia statyczne oraz z ręki, zmiennymi warunkami oświetleniowymi, a
-także umiarkowanym i wysokim poziomem zagęszczenia tłumu.
+2D. MOT17 składa się z sekwencji charakteryzujących się zróżnicowaną dynamiką ruchu kamery:
 
-W celach metodologicznych podjęto świadomą decyzję o wyłączeniu zbioru
-\textbf{Wildtrack}~\cite{zheng2017wild} z bieżącej fazy eksperymentów jednokamerowych. Zbiór
-Wildtrack, składający się z siedmiu zsynchronizowanych kamer, został zaprojektowany z myślą o
-kalibrowanej detekcji i śledzeniu wielokamerowym na wspólnej płaszczyźnie ziemi
-(3D)~\cite{zheng2017wild}. Testowanie klasycznych algorytmów 2D na pojedynczych, odizolowanych
-widokach z tego zbioru nie pozwalałoby na wykorzystanie jego pełnego potencjału metodologicznego i
-zniekształcałoby wyniki z uwagi na specyficzne, silne okluzje i wysoki kąt montażu kamer.
-Zagadnienie fuzji wielokamerowej na zbiorze Wildtrack zostało zatem odłożone jako kluczowy kierunek
-dalszych prac badawczo-rozwojowych (patrz Rozdział~\ref{sec:podsumowanie_i_przyszle_prace}).
+\begin{itemize}
+  \item \textbf{MOT17-02-FRCNN}: Kamera ruchoma, niska wysokość montażu, umiarkowana gęstość
+        tłumu, częste drgania i małe postaci w tle.
+  \item \textbf{MOT17-04-FRCNN}: Kamera stacjonarna umieszczona wysoko, bardzo wysokie
+        zagęszczenie tłumu, ciągłe i głębokie okluzje --- piesi zasłaniający się nawzajem.
+\end{itemize}
 
 Do oceny jakości śledzenia wykorzystano oficjalne, akademickie narzędzie \texttt{TrackEval}.
-Analizie poddano zestaw standardowych metryk:
+Analizie poddano zestaw standardowych metryk opisanych we wcześniejszym rozdziale \ref{metryki}.
+
+\subsubsection{Wpływ progu ufności detekcji}
+
+Badania przeprowadzono dla trzech reprezentatywnych wartości progu ufności: $conf \in \{0.05, 0.10,
+  0.25\}$. Aby zapewnić przejrzystość prezentacji danych i uniknąć redundancji, w głównej
+Tabeli~\ref{tab:mot17_grid_results_skondensowane} zestawiono wyniki uzyskane przez każdy detektor
+dla takiego progu ufności przy którym osiągnięto najwyższą wartość metryki HOTA.
+
+Próg ufności detektora (ang. \textit{confidence threshold}, $conf$) jest powiązany z balansem
+pomiędzy czułością (ang. \textit{Recall}) a precyzją (ang. \textit{Precision}) układu detekcyjnego:
 \begin{itemize}
-  \item \textbf{HOTA} (ang. \textit{Higher Order Tracking Accuracy}): nowoczesna metryka stanowiąca główny wskaźnik jakości, optymalnie balansująca dokładność samej detekcji z precyzją asocjacji tożsamości.
-  \item \textbf{MOTA} (ang. \textit{Multi-Object Tracking Accuracy}): klasyczna metryka skupiająca się na liczbie fałszywych wykryć, pominięć oraz zmian tożsamości~\cite{bernardin2008}.
-  \item \textbf{IDF1} (ang. \textit{ID F1-Score}): miara oceniająca zdolność systemu do długofalowego zachowania tożsamości śledzonych obiektów~\cite{ristani}.
-  \item \textbf{IDSW} (ang. \textit{Identity Switches}): bezwzględna liczba błędnych zmian tożsamości przypisanych do tego samego obiektu.
-  \item \textbf{FPS} (ang. \textit{Frames Per Second}): wydajność czasowa systemu wyrażona w liczbie przetworzonych klatek na sekundę.
+  \item \textbf{Niski próg ($conf \approx 0.05$):} Pozwala na wykrycie obiektów silnie przysłoniętych, małych lub oddalonych od obiektywu kamery, generując bogaty zestaw propozycji ramek otaczających. Jest to szczególnie istotne dla nowoczesnych trackerów dwuetapowych (takich jak \textit{ByteTrack} czy \textit{Hybrid-SORT}), które wykorzystują słabe detekcje w drugiej fazie asocjacji. Zwiększa to jednak ryzyko wpuszczenia fałszywych detekcji (ang. \textit{False Positives}) z tła.
+  \item \textbf{Wyższy próg ($conf \ge 0.25$):} Skuteczniej eliminuje szumy tła i fałszywe alarmy, ale stwarza ryzyko przedwczesnego odrzucenia prawdziwych postaci w trudnych warunkach oświetleniowych lub podczas okluzji.
 \end{itemize}
 
 \subsubsection{Wyniki eksperymentów porównawczych}
-Zbiorcze wyniki uzyskane dla wszystkich przetestowanych kombinacji detektorów oraz trackerów na
-sekwencjach zbioru MOT17 zestawiono w Tabeli~\ref{tab:mot17_grid_results}.
 
 \begin{table}[htbp]
   \centering
-  \caption{Wyniki ewaluacji porównawczej kombinacji detektorów i algorytmów śledzenia na zbiorze testowym MOT17 (sekwencje połączone).}
-  \label{tab:mot17_grid_results}
-  \small
-  \begin{tabular}{llccccccc}
+  \caption{Średnie wyniki dla sekwencji MOT17-02-FRCNN i MOT17-04-FRCNN przy optymalnym progu confidence (wybranym według HOTA). Wartości HOTA, MOTA, IDF1, AssA i DetA podano w procentach. IDSW podano jako sumę z dwóch sekwencji. Pogrubiono najlepsze wyniki dla każdej metryki.}
+  \label{tab:optimal_tracker_detector_hota}
+  \resizebox{\textwidth}{!}{%
+    \begin{tabular}{llcrrrrrrrr}
+      \toprule
+      Detektor                   & Tracker       & Conf & HOTA [\%]      & MOTA [\%]      & IDF1 [\%]      & IDSW        & AssA [\%]      & DetA [\%]      & Czas [ms]      & FPS            \\
+      \midrule
+      \multirow{6}{*}{rt-detr-l} & BoT-SORT      & 0.10 & 29.19          & 20.60          & 30.60          & 55          & 46.35          & 18.71          & 87.83          & 9.41           \\
+                                 & BoostTrack++  & 0.25 & 28.90          & 22.82          & 30.29          & 127         & 40.86          & 20.61          & 84.34          & 10.05          \\
+                                 & ByteTrack     & 0.25 & 28.63          & 20.30          & 29.52          & 61          & 44.88          & 18.53          & 78.61          & 10.61          \\
+                                 & Deep\_OC-SORT & 0.25 & 31.34          & 24.34          & 34.00          & 103         & 45.36          & 21.92          & 97.17          & 8.66           \\
+                                 & Hybrid-SORT   & 0.05 & 31.35          & 26.27          & 34.47          & 204         & 41.28          & 24.39          & 99.72          & 8.43           \\
+                                 & TrackTrack    & 0.10 & 30.75          & 21.40          & 31.30          & 86          & 48.99          & 19.52          & 91.30          & 9.10           \\
+      \midrule
+      \multirow{6}{*}{yolov10m}  & BoT-SORT      & 0.10 & 27.67          & 15.25          & 24.61          & 30          & \textbf{53.17} & 14.41          & 74.42          & 11.15          \\
+                                 & BoostTrack++  & 0.05 & 27.70          & 16.12          & 26.05          & 58          & 51.37          & 15.10          & 61.86          & 13.34          \\
+                                 & ByteTrack     & 0.10 & 26.98          & 15.29          & 24.15          & 30          & 51.32          & 14.21          & \textbf{61.62} & \textbf{13.39} \\
+                                 & Deep\_OC-SORT & 0.05 & 27.82          & 18.12          & 26.83          & 48          & 46.93          & 16.82          & 81.71          & 10.24          \\
+                                 & Hybrid-SORT   & 0.05 & 28.75          & 19.16          & 27.44          & 63          & 46.75          & 17.85          & 70.95          & 11.88          \\
+                                 & TrackTrack    & 0.05 & 26.62          & 15.79          & 23.46          & 60          & 47.65          & 14.93          & 76.97          & 10.89          \\
+      \midrule
+      \multirow{6}{*}{yolov11m}  & BoT-SORT      & 0.25 & 29.03          & 17.72          & 27.09          & 37          & 51.02          & 16.59          & 75.43          & 11.22          \\
+                                 & BoostTrack++  & 0.25 & 27.57          & 18.90          & 26.24          & 68          & 43.98          & 17.39          & 67.16          & 12.45          \\
+                                 & ByteTrack     & 0.05 & 28.96          & 18.10          & 27.12          & 37          & 50.00          & 16.86          & 67.03          & 12.59          \\
+                                 & Deep\_OC-SORT & 0.05 & 30.81          & 21.17          & 31.59          & 49          & 48.89          & 19.59          & 83.34          & 10.11          \\
+                                 & Hybrid-SORT   & 0.05 & 30.65          & 22.54          & 31.65          & 142         & 46.27          & 20.65          & 77.32          & 10.87          \\
+                                 & TrackTrack    & 0.05 & 29.58          & 18.46          & 27.72          & 64          & 51.03          & 17.24          & 78.19          & 10.84          \\
+      \midrule
+      \multirow{6}{*}{yolov26m}  & BoT-SORT      & 0.05 & 29.28          & 18.88          & 27.91          & \textbf{28} & 49.21          & 17.81          & 77.77          & 10.75          \\
+                                 & BoostTrack++  & 0.10 & 27.42          & 18.81          & 25.60          & 80          & 43.88          & 17.42          & 68.27          & 12.26          \\
+                                 & ByteTrack     & 0.10 & 28.99          & 18.63          & 28.27          & 42          & 49.21          & 17.41          & 70.30          & 11.77          \\
+                                 & Deep\_OC-SORT & 0.05 & 30.56          & 21.21          & 31.51          & 47          & 48.76          & 19.53          & 83.18          & 10.07          \\
+                                 & Hybrid-SORT   & 0.05 & 29.82          & 22.79          & 30.36          & 144         & 43.03          & 21.08          & 79.25          & 10.55          \\
+                                 & TrackTrack    & 0.05 & 28.66          & 19.28          & 27.68          & 65          & 47.00          & 18.03          & 80.49          & 10.43          \\
+      \midrule
+      \multirow{6}{*}{yolov8m}   & BoT-SORT      & 0.05 & 30.62          & 21.44          & 30.49          & 73          & 45.67          & 20.64          & 89.63          & 10.06          \\
+                                 & BoostTrack++  & 0.10 & 31.86          & 23.60          & 33.20          & 85          & 47.21          & 21.64          & 83.48          & 10.94          \\
+                                 & ByteTrack     & 0.05 & 31.28          & 21.79          & 31.52          & 77          & 48.13          & 20.47          & 78.89          & 11.67          \\
+                                 & Deep\_OC-SORT & 0.05 & 32.54          & 24.76          & 34.34          & 73          & 45.95          & 23.13          & 98.28          & 9.25           \\
+                                 & Hybrid-SORT   & 0.05 & \textbf{34.66} & \textbf{27.95} & \textbf{37.39} & 188         & 46.92          & \textbf{25.84} & 96.14          & 9.56           \\
+                                 & TrackTrack    & 0.05 & 31.34          & 22.49          & 31.43          & 80          & 46.67          & 21.17          & 90.56          & 10.01          \\
+      \bottomrule
+    \end{tabular}%
+  }
+\end{table}
+
+\subsubsection{Analiza porównawcza i ostateczny wybór modeli}
+
+Na podstawie przedstawionych wyników do dalszych eksperymentów wybrano cztery kombinacje detektora
+i trackera, które reprezentują różne kompromisy pomiędzy jakością śledzenia, stabilnością
+identyfikatorów oraz szybkością działania.
+
+Najwyższe wartości HOTA, MOTA i IDF1 uzyskano dla połączenia \textbf{YOLOv8m z Hybrid-SORT}.
+Kombinacja ta osiągnęła odpowiednio 34,7\%, 27,9\% i 37,4\%, a więc najlepiej odwzorowywała zarówno
+poprawność śledzenia, jak i zachowanie tożsamości obiektów. Jednocześnie odnotowano dla niej 188
+zmian identyfikatora, czyli znacznie więcej niż dla pozostałych analizowanych konfiguracji.
+
+Wysokie wartości HOTA, MOTA i IDF1 uzyskano również dla \textbf{YOLOv8m z Deep OC-SORT}, a liczba
+zmian identyfikatora spadła do 86. W porównaniu z Hybrid-SORT konfiguracja ta ma nieco niższe
+wyniki jakościowe.
+
+Pod względem szybkości wyróżniło się zestawienie \textbf{YOLOv8m z ByteTrack} --- osiągnięto 11,7
+klatki na sekundę, przy zachowaniu zadowalającego wyniku HOTA --- 31,3\%. Konfiguracja ta stanowi
+wartościowy szybki punkt odniesienia, jednak niższe wartości MOTA i IDF1 w porównaniu z YOLOv8m i
+Deep OC-SORT wskazują, że sama szybkość nie zapewnia równie dobrej jakości asocjacji obiektów.
+
+\textbf{YOLOv26m z BoT-SORT} uzyskał najniższą liczbę zmian identyfikatora
+spośród wybranych kombinacji --- 28 IDSW, przy szybkości 10,75 klatki na sekundę. Podczas analizy liczby zmian tożsamości należy uwzględnić jej korelację ze sprawnością detekcji oraz czułością układu, wartości HOTA i IDF1 w porównaniu do najlepszej konfiguracji były niższe o odpowiednio 5,2 i 9,5 punktów procentowych. Niska bezwzględna wartość IDSW może więc wskazywać, że niska liczba IDSW była częściowo związana z ostrożnym charakterem asocjacji oraz z częstym odrzucaniem niepewnych dopasowań.
+
+Zestawienie YOLOv8m + Hybrid-SORT osiąga znacznie wyższy poziom dokładności asocjacji w ujęciu
+długofalowym ($\text{IDF1} = 37,4\%$, $\text{AssA} = 46,9\%$), możliwe jednak że wynikiem
+odzyskiwania słabych ramek była wyższa całkowita liczba przełączeń identyfikatorów. Ostatecznie
+jako główną konfigurację do dalszego porównywania modeli Re-ID wybrano YOLOv8m z Hybrid-SORT oraz
+YOLOv8m z Deep OC-SORT, ponieważ zapewniały bardziej użyteczny kompromis między jakością detekcji,
+stabilnością asocjacji i możliwością oceny wpływu modułu Re-ID.
+
+\begin{table}[H]
+  \centering
+  \caption{Zestawienie wybranych kombinacji detektora i trackera na zbiorze MOT17. zródło: opracowanie własne}
+  \label{tab:wybrane_kombinacje_mot17}
+  \begin{tabular}{llccccc}
     \toprule
-    \textbf{Detektor} & \textbf{Tracker} & \textbf{HOTA} [\%] & \textbf{MOTA} [\%] & \textbf{IDF1} [\%] & \textbf{AssA} [\%] & \textbf{DetA} [\%] & \textbf{IDSW} & \textbf{FPS} \\
+    \textbf{Detektor} & \textbf{Tracker} & \textbf{HOTA [\%]} & \textbf{MOTA [\%]} & \textbf{IDF1 [\%]} & \textbf{IDSW} & \textbf{FPS} \\
     \midrule
-    \multirow{6}{*}{\textbf{YOLOv8m}}
-                      & ByteTrack        & [TBD]              & [TBD]              & [TBD]              & [TBD]              & [TBD]              & [TBD]         & [TBD]        \\
-                      & BoT-SORT         & [TBD]              & [TBD]              & [TBD]              & [TBD]              & [TBD]              & [TBD]         & [TBD]        \\
-                      & Deep OC-SORT     & [TBD]              & [TBD]              & [TBD]              & [TBD]              & [TBD]              & [TBD]         & [TBD]        \\
-                      & Hybrid-SORT      & [TBD]              & [TBD]              & [TBD]              & [TBD]              & [TBD]              & [TBD]         & [TBD]        \\
-                      & BoostTrack++     & [TBD]              & [TBD]              & [TBD]              & [TBD]              & [TBD]              & [TBD]         & [TBD]        \\
-                      & TrackTrack       & [TBD]              & [TBD]              & [TBD]              & [TBD]              & [TBD]              & [TBD]         & [TBD]        \\
-    \midrule
-    \multirow{6}{*}{\textbf{YOLOv10m}}
-                      & ByteTrack        & [TBD]              & [TBD]              & [TBD]              & [TBD]              & [TBD]              & [TBD]         & [TBD]        \\
-                      & BoT-SORT         & [TBD]              & [TBD]              & [TBD]              & [TBD]              & [TBD]              & [TBD]         & [TBD]        \\
-                      & Deep OC-SORT     & [TBD]              & [TBD]              & [TBD]              & [TBD]              & [TBD]              & [TBD]         & [TBD]        \\
-                      & Hybrid-SORT      & [TBD]              & [TBD]              & [TBD]              & [TBD]              & [TBD]              & [TBD]         & [TBD]        \\
-                      & BoostTrack++     & [TBD]              & [TBD]              & [TBD]              & [TBD]              & [TBD]              & [TBD]         & [TBD]        \\
-                      & TrackTrack       & [TBD]              & [TBD]              & [TBD]              & [TBD]              & [TBD]              & [TBD]         & [TBD]        \\
-    \midrule
-    \multirow{6}{*}{\textbf{YOLOv11m}}
-                      & ByteTrack        & [TBD]              & [TBD]              & [TBD]              & [TBD]              & [TBD]              & [TBD]         & [TBD]        \\
-                      & BoT-SORT         & [TBD]              & [TBD]              & [TBD]              & [TBD]              & [TBD]              & [TBD]         & [TBD]        \\
-                      & Deep OC-SORT     & [TBD]              & [TBD]              & [TBD]              & [TBD]              & [TBD]              & [TBD]         & [TBD]        \\
-                      & Hybrid-SORT      & [TBD]              & [TBD]              & [TBD]              & [TBD]              & [TBD]              & [TBD]         & [TBD]        \\
-                      & BoostTrack++     & [TBD]              & [TBD]              & [TBD]              & [TBD]              & [TBD]              & [TBD]         & [TBD]        \\
-                      & TrackTrack       & [TBD]              & [TBD]              & [TBD]              & [TBD]              & [TBD]              & [TBD]         & [TBD]        \\
-    \midrule
-    \multirow{6}{*}{\textbf{RT-DETR-L}}
-                      & ByteTrack        & [TBD]              & [TBD]              & [TBD]              & [TBD]              & [TBD]              & [TBD]         & [TBD]        \\
-                      & BoT-SORT         & [TBD]              & [TBD]              & [TBD]              & [TBD]              & [TBD]              & [TBD]         & [TBD]        \\
-                      & Deep OC-SORT     & [TBD]              & [TBD]              & [TBD]              & [TBD]              & [TBD]              & [TBD]         & [TBD]        \\
-                      & Hybrid-SORT      & [TBD]              & [TBD]              & [TBD]              & [TBD]              & [TBD]              & [TBD]         & [TBD]        \\
-                      & BoostTrack++     & [TBD]              & [TBD]              & [TBD]              & [TBD]              & [TBD]              & [TBD]         & [TBD]        \\
-                      & TrackTrack       & [TBD]              & [TBD]              & [TBD]              & [TBD]              & [TBD]              & [TBD]         & [TBD]        \\
+    YOLOv8m           & Deep OC-SORT     & 32,54              & 24,76              & 34,34              & 73            & 9,25         \\
+    YOLOv8m           & Hybrid-SORT      & 34,66              & 27,95              & 37,39              & 188           & 9,56         \\
+    YOLOv26m          & BoT-SORT         & 29,28              & 18,88              & 27,91              & 28            & 10,75        \\
+    YOLOv8m           & ByteTrack        & 31,28              & 21,79              & 31,52              & 77            & 11,67        \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-\subsubsection{Analiza porównawcza i ostateczny wybór modeli}
-Na podstawie zebranych danych empirycznych przedstawionych w Tabeli~\ref{tab:mot17_grid_results},
-dokonano szczegółowej analizy wpływu modelu detekcyjnego na końcową jakość śledzenia oraz wyboru
-optymalnych architektur.
-
-\paragraph{Wpływ jakości detektora na proces śledzenia:}
-Analiza wyników wskazuje na bezpośrednią korelację pomiędzy precyzją lokalizacji obiektów oferowaną
-przez detektor a wartością metryki DetA (dokładność detekcji wewnątrz HOTA). Modele z rodziny
-YOLOv11m oraz RT-DETR-L charakteryzują się [TBD - np. wyższą precyzją w wykrywaniu małych i
-  częściowo przysłoniętych postaci], co bezpośrednio przełożyło się na stabilizację procesu
-inicjalizacji nowych ścieżek przez algorytmy śledzące. W przypadku modelu RT-DETR-L, dzięki
-rezygnacji z mechanizmu NMS (ang. \textit{Non-Maximum Suppression}) na rzecz bezpośredniego
-przewidywania zbioru ramek (ang. \textit{direct set prediction}), zaobserwowano znaczną poprawę
-parametrów śledzenia w scenach o skrajnie wysokim zagęszczeniu pieszych.
-
-\paragraph{Porównanie efektywności algorytmów śledzenia:}
-Porównując same trackery, widoczne są wyraźne różnice w radzeniu sobie z okluzjami i nieliniowym
-ruchem:
-\begin{itemize}
-  \item \textbf{ByteTrack vs BoT-SORT:} Wdrożenie dwuetapowej asocjacji (BYTE)~\cite{bytetrack} na słabych detekcjach znacząco ograniczyło problem gubienia obiektów w tłumie. BoT-SORT~\cite{bot-sort}, poprzez dodanie kompensacji ruchu kamery (GMC) oraz zaawansowanej filtracji Kalmana uwzględniającej fizyczne proporcje ramki, uzyskał [TBD] wyniki HOTA/IDF1 w porównaniu do bazowego ByteTrack, aczkolwiek kosztem [TBD] spadku wydajności FPS.
-  \item \textbf{Deep OC-SORT:} Dzięki redukcji dryfu filtru Kalmana poprzez mechanizmy ORU i OCM, algorytm ten~\cite{cao2023ocsort,maggiolino2023deepocsort} wykazał się doskonałą odpornością na okluzje w dynamicznych scenach, co zaowocowało redukcją wskaźnika IDSW o [TBD]\%.
-  \item \textbf{BoostTrack++ oraz TrackTrack:} Najnowsze podejścia oparte na bogatej informacji o trajektoriach (BoostTrack++)~\cite{stanojevic2024boosttrackpp} oraz asocjacji zorientowanej na ścieżkę (TrackTrack)~\cite{shim2025tracktrack} osiągnęły najwyższe wartości metryki HOTA i AssA. Eliminacja globalnego parowania kombinatorycznego w TrackTrack~\cite{shim2025tracktrack} pozwoliła na zminimalizowanie błędów asocjacji tożsamości, co czyni go najbardziej stabilnym trackerem w zestawieniu.
-\end{itemize}
-
-\paragraph{Ostateczny wybór konfiguracji:}
-Biorąc pod uwagę wymagania stawiane projektowanemu systemowi --- dążenie do maksymalizacji
-dokładności śledzenia (HOTA, IDF1) przy zachowaniu płynności działania w czasie rzeczywistym ---
-jako ostateczne rozwiązanie wybrano kombinację detektora \textbf{[TBD - np. YOLOv11m / RT-DETR-L]}
-oraz algorytmu śledzącego \textbf{[TBD - np. TrackTrack / BoostTrack++]}.
-
-Wybrany detektor zapewnia optymalny kompromis pomiędzy dokładnością lokalizacji obiektów a narzutem
-obliczeniowym, natomiast wybrany tracker gwarantuje najwyższą spójność tożsamości pieszych
-(najniższy IDSW, najwyższy IDF1) w trudnych warunkach miejskich. Konfiguracja ta zostanie poddana
-dalszym testom optymalizacyjnym oraz wdrożeniowym.
-
 \section{Reidentyfikacja obiektów (Re-ID)}
 
-\subsection{Vision Transformers i TransReID}
+\subsubsection{Badania modeli reidentyfikacji obiektów (Re-ID)}
+\label{sec:ewaluacja_reid}
 
-Ze względu na relatywnie niską rozdzielczość w systemach CCTV, która uniemożliwia identyfikację
-biometryczną (np. na podstawie cech twarzy), rozpoznawanie obiektów musi opierać się wyłącznie na
-elementach ubioru, geometrii oraz cechach szczególnych. Do implementacji modułu wybrano ekosystem
-biblioteki \texttt{transformers} firmy Hugging Face, która posiada spójny interfejs API do
-eksperymentów badawczych i jest kompatybilna z akceleratorami Apple Silicon. Transformacja modeli
-odbywa się w kodzie w czasie rzeczywistym poprzez bezpośrednie lokowanie wag w architekturze Metal
-(metoda \texttt{.to("mps")}).
+Współczesne modele reidentyfikacji osób (\textit{person Re-ID}) można podzielić na kilka głównych
+grup architektonicznych. Obejmują one lekkie sieci splotowe przeznaczone do zastosowań czasu
+rzeczywistego, silne modele bazowe oparte na architekturze ResNet z modułami uogólniania cech, a
+także nowsze modele transformerowe wykorzystujące mechanizm samoatencji (\textit{Self-Attention}).
+W badaniu uwzględniono modele różniące się architekturą, jakością reprezentacji oraz wymaganiami
+obliczeniowymi. Pozwala to na zweryfikowanie, czy zastosowanie bardziej złożonego ekstraktora cech
+wyglądu rzeczywiście przekłada się na istotną poprawę spójności trajektorii w całym systemie
+śledzenia.
 
-Jako architekturę docelową wybrano rozwiązanie inspirowane modelem
-TransReID~\cite{he2021transreid}, oparte o czyste transformatory wizyjne - ViT. Dzięki mechanizmowi
-samoatencji (\textit{ang. self-attention}), architektury te wyodrębniają zależności przestrzenne
-dalekiego zasięgu bezpośrednio z sekwencji wycinków obrazu (\textit{ang. patches}), zachowując przy
-tym pełną rozdzielczość niezbędną do odróżniania wizualnie podobnych
-obiektów~\cite{he2021transreid}. Zrezygnowano z implementacji klasycznych architektur opartych na
-konwolucyjnych sieciach neuronowych (CNN), takich jak ResNet-50 ze schematem IDE czy popularny
-model PCB~\cite{sun2018beyond}. Zasadniczą wadą sieci CNN w zadaniach Re-ID jest bezpowrotna utrata
-drobnych, ale istotnych szczegółów sylwetki - logotypów na odzieży, krawędzi plecaków - wynikająca
-z postępującej redukcji rozdzielczości w operacjach łączenia (\textit{ang. downsampling/pooling}).
+W eksperymentach uwzględniono następujące warianty:
+
+\begin{itemize}
+  \item \textbf{Brak modułu Re-ID (Motion-only Baseline):}
+        Wariant referencyjny, w którym asocjacja detekcji odbywa się wyłącznie na podstawie informacji o ruchu, położeniu obiektu (filtr Kalmana) oraz nakładaniu się ramek ograniczających (IoU). Wariant ten nie wykorzystuje cech wyglądu i pozwala określić punkt odniesienia dla przyrostu jakościowego zapewnianego przez moduły Re-ID.
+
+  \item \textbf{OSNet (\texttt{osnet\_x1\_0}):}
+        Lekka sieć splotowa zaprojektowana specjalnie do zadania \textit{person Re-ID}~\cite{zhou2019osnet}. Jej architektura wykorzystuje blok \textit{Omni-Scale}, co pozwala na jednoczesną analizę cech o różnych skalach (zarówno globalnych, jak i lokalnych szczegółów ubioru). Model stanowi doskonały punkt odniesienia dla zastosowań czasu rzeczywistego, oferując bardzo korzystny kompromis pomiędzy jakością reprezentacji a kosztem obliczeniowym. Generowany wektor cech ma wymiarowość 512.
+
+  \item \textbf{FastReID z modelem SBS-ResNet50-IBN:}
+        Silny model bazowy oparty na sieci ResNet-50 z normalizacją instancyjno-wsadową (\textit{Instance-Batch Normalization}, IBN)~\cite{pan2018ibn}. Wariant SBS (\textit{Strong Baseline}) w ramach biblioteki FastReID~\cite{he2020fastreid} wykorzystuje zestaw sprawdzonych praktyk (\textit{Bag of Tricks})~\cite{luo2019bag}, takich jak połączone funkcja straty identyfikacyjnej i trójkowej (\textit{Triplet Loss})~\cite{hermans2017defense}, zaawansowana augmentacja danych oraz normalizacja cech. Model ten stanowi standard dla splotowych modeli Re-ID - stosowany m.in. w algorytmie BoT-SORT.
+
+  \item \textbf{TransReID:}
+        Transformerowy model \textit{person Re-ID} oparty na architekturze Vision Transformer (ViT)~\cite{he2021transreid}. W przeciwieństwie do standardowych modeli ViT trenowanych do ogólnej klasyfikacji obrazów, TransReID został zaprojektowany z myślą o reidentyfikacji obiektów. Wykorzystuje on m.in. kodowanie informacji o perspektywie i kamerze (\textit{Side Information Embeddings}, SIE) oraz moduł podziału i reorganizacji płatków obrazu (\textit{Jigsaw Patch Module}, JPM). Umożliwia to precyzyjne modelowanie różnic wyglądu wynikających ze zmiany kąta obserwacji, oświetlenia i pozy postaci.
+
+  \item \textbf{PersonViT:}
+        Nowoczesny model transformerowy dedykowany do \textit{person Re-ID}~\cite{personvit}, wykorzystujący samonadzorowane wstępne uczenie reprezentacji obrazowych (\textit{self-supervised pre-training}), a następnie dostrajanie na docelowych zbiorach Re-ID. Wstępne uczenie na dużej liczbie nieoznaczonych obrazów znacząco poprawia zdolność modelu do generalizacji pomiędzy różnymi widokami kamer i domenami wideo. PersonViT został uwzględniony jako reprezentant najnowszej generacji modeli transformerowych.
+\end{itemize}
+
+\paragraph{Metodologia i plan testów}
+
+\begin{enumerate}
+  \item \textbf{Test izolowany ekstrakcji cech (Direct Feature Extraction Benchmark):}
+        Pomiar jakości i wydajności każdego ekstraktora na pojedynczych wycinkach
+        sylwetek osób (\textit{person crops}) ze zbiorów MOT17 i WILDTRACK.
+        Jakość reprezentacji oceniano za pomocą metryk Rank-1 oraz mAP, wyznaczanych
+        na podstawie podobieństwa kosinusowego pomiędzy znormalizowanymi wektorami cech.
+        Dla każdego modelu wyznaczono również średni czas przetwarzania pojedynczego
+        wycinka [ms], przepustowość wyrażoną liczbą wycinków przetwarzanych w ciągu
+        sekundy oraz wymiarowość wyjściowego wektora cech (\textit{embedding dimension}).
+        Test ten pozwala na dokładne odseparowanie jakości i narzutu obliczeniowego
+        samego modelu Re-ID od kosztu detekcji i lokalnego śledzenia obiektów.
+
+  \item \textbf{Test zintegrowanego śledzenia (End-to-End Tracking Performance):}
+        Wpięcie poszczególnych modeli Re-ID do wyselekcjonowanych w poprzednim etapie
+        potoków śledzenia i ocena ich bezpośredniego wpływu na działanie całego systemu
+        na zbiorach MOT17 i WILDTRACK. W eksperymencie wykorzystano detektor YOLOv8m
+        w połączeniu z trackerami Hybrid-SORT i Deep OC-SORT, wybranymi na podstawie
+        wcześniejszej ewaluacji jako warianty obiecujące pod względem odpowiednio jakości
+        śledzenia i stabilności identyfikatorów, oraz ByteTrack jako punkt odniesienia
+        bez ekstraktora cech. Dla konfiguracji testowych zmieniano wyłącznie ekstraktor
+        cech wyglądu, pozostawiając pozostałe parametry potoku bez zmian. Analizie poddano
+        przede wszystkim metryki \textbf{IDF1} oraz \textbf{IDSW}, opisujące odpowiednio
+        ciągłość zachowania tożsamości i liczbę zmian identyfikatorów, a także składowe
+        \textbf{HOTA}, \textbf{MOTA} oraz płynność działania aplikacji (\textbf{FPS}).
+\end{enumerate}
+
+W celu zapewnienia pełnej porównywalności wyników wszystkie modele uruchamiano na identycznym
+zestawie wycinków postaci, przy ujednoliconym rozmiarze obrazu wejściowego oraz w trybie inferencji
+bez obliczania gradientów (\textit{no-grad mode}). Wygenerowane wektory cech poddawano normalizacji
+$L_2$, a miarę podobieństwa pomiędzy nimi wyznaczano za pomocą podobieństwa kosinusowego. W
+przypadku modeli generujących wektory o różnych wymiarowościach nie wykonywano bezpośredniego
+porównywania wartości poszczególnych składowych, skupiając się na ocenie jakości reprezentacji w
+teście izolowanym oraz na końcowej jakości asocjacji i narzucie obliczeniowym całego potoku w
+teście zintegrowanym.
+
+Wytypowane warianty reprezentują odmienne podejścia do kompromisu pomiędzy szybkością działania a
+pojemnością reprezentacyjną cech. OSNet stanowi rozwiązanie lekkie, dedykowane do pracy w czasie
+rzeczywistym. FastReID z modelem SBS-ResNet50-IBN to silny, dojrzały punkt odniesienia oparty na
+sieci splotowej. Z kolei TransReID i PersonViT reprezentują nowoczesne architektury transformerowe,
+mogące zapewniać bogatszą reprezentację wyglądu postaci w trudnych warunkach oświetleniowych i przy
+przesłonięciach, aczkolwiek kosztem większego zapotrzebowania na moc obliczeniową. Ostateczny wybór
+modułu Re-ID musi zatem uwzględniać nie tylko wartości Rank-1 i mAP oraz poprawę wskaźników IDF1 i
+IDSW, lecz także realny wpływ ekstraktora na wydajność czasową docelowego systemu wielokamerowego.
 
 \subsection{Wybór metod adaptacji domenowej i optymalizacji przestrzeni cech}
 
-Wyzwaniem w monitoringu wielokamerowym pozostaje tzw. luka domenowa (\textit{ang. domain gap}),
-objawiająca się drastycznymi różnicami w przestrzeni barw oraz perspektywie pomiędzy różnymi
-punktami obserwacyjnymi. Aby zneutralizować ten problem i uodpornić system na zmienne warunki
-środowiskowe, zdecydowano się na zastosowanie dwóch komplementarnych technologii.
-
-Pierwszym zidentyfikowanym problemem były zniekształcenia geometryczne i perspektywiczne sylwetek.
-Do ich korekty wybrano mechanizm bocznych osadzeń informacyjnych (\textit{ang. Side Information
-  Embeddings - SIE})~\cite{he2021transreid}. Przez wzgląd na jego zdolność do bezpośredniego
-przekazywania identyfikatorów poszczególnych kamer do wektora reprezentacji modelu. W
-przeciwieństwie do klasycznych rozwiązań, SIE pozwala na jawną kompensację różnic wizualnych
-wynikających z unikalnego umiejscowienia kamery, ułatwiając sieci rozpoznanie tego samego obiektu
-pod różnymi kątami~\cite{he2021transreid}.
-
-Drugim istotnym problemem projektowym był brak oznaczonych danych dla docelowego środowiska
-działania systemu, a ręczne etykietowanie nowych nagrań jest procesem wysoce nieefektywnym. W celu
-jego rozwiązania, proces optymalizacji oparto na architekturze nienadzorowanej adaptacji domenowej
-(UDA). Spośród dostępnych metod wytypowano schemat MMT (\textit{ang. Mutual
-  Mean-Teaching})~\cite{ge2020mutual}. MMT wykazuje odporność na zaszumione dane -- algorytm ten
-poprawia zdolności uogólniania modelu poprzez generowanie miękkich pseudoetykiet przy użyciu
-uśrednionych wag nauczyciela, skutecznie transferując wiedzę z domeny źródłowej do docelowej bez
-jakiegokolwiek nadzoru eksperta~\cite{ge2020mutual}.
-
-Do optymalizacji przestrzeni wyekstrahowanych cech na układzie Apple M5 wybrano funkcję straty
-trójkowej z trudną eksploracją (\textit{ang. Batch-Hard Triplet Loss})~\cite{hermans2017defense}. W
-przeciwieństwie do standardowych miar klasyfikacyjnych lub naiwnego doboru trójek, które prowadzą
-do szybkiej stagnacji uczenia, metoda ta wymusza na sieci minimalizowanie odległości euklidesowej
-$D$ wyłącznie dla najtrudniejszych przypadków pozytywnych i negatywnych w danej paczce:
-\begin{equation}
-  \mathcal{L}_{BH} = \sum_{i=1}^{P} \sum_{a=1}^{K} \left[ m + \overbrace{\max_{p=1 \dots K} D\left(f_\theta(x_i^{(a)}), f_\theta(x_i^{(p)})\right)}^{\text{najtrudniejszy pozytyw}} - \overbrace{\min_{\substack{j=1 \dots P \\ n=1 \dots K \\ j \neq i}} D\left(f_\theta(x_i^{(a)}), f_\theta(x_j^{(n)})\right)}^{\text{najtrudniejszy negatyw}} \right]_+
-  \label{eq:batch_hard_triplet}
-\end{equation}
-gdzie $P$ oznacza liczbę unikalnych osób w paczce, $K$ liczbę obrazów danej osoby, a $m$ to założony margines separacji. Zastosowanie tej funkcji gwarantuje wyuczenie się wysoce dyskryminatywnych deskryptorów wizualnych, co bezpośrednio przekłada się na wyższą skuteczność kojarzenia trajektorii w globalnym module asocjacji~\cite{hermans2017defense}.
-
-Ostatecznie, wdrożenie tak zaawansowanych mechanizmów musiało zostać dostosowane do specyfiki
-sprzętowej procesora Apple M5. Ponieważ natywny backend MPS (\textit{Metal Performance Shaders})
-posiada przejściowe braki w implementacji niektórych niskopoziomowych operatorów macierzowych,
-architekturę uzupełniono o jawną deklarację zmiennej środowiskowej
-\texttt{os.environ["PYTORCH\_ENABLE\_MPS\_FALLBACK"] = "1"}. Decyzja ta była niezbędna do
-zabezpieczenia procesu ekstrakcji cech przed krytycznymi przerwaniami -- mechanizm ten wymusza
-automatyczne i bezpieczne przeniesienie wykonania nieobsługiwanych fragmentów grafu obliczeniowego
-na procesor centralny (CPU), gwarantując nieprzerwaną pracę całego systemu.
-
-\subsection{Technologie odrzucone w zadaniu reidentyfikacji}
-
-Podczas projektowania modułu Re-ID świadomie odrzucono metody oparte na ręcznie projektowanych
-cechach wizualnych (\textit{ang. hand-crafted features}), w~tym zaawansowane deskryptory takie jak
-LOMO (oparte na transformatach Retinex i~agregacji maksymalnych wystąpień w~przesuwnych
-oknach)~\cite{liao2015} oraz moduły symetryczne SDALF~\cite{bazzani2013}. Choć charakteryzują się
-one znacznie niższym narzutem obliczeniowym niż architektura TransReID, ich skuteczność drastycznie
-spada w~przypadku zaszumionych nagrań o~niskiej rozdzielczości oraz przy znacznych zmianach
-perspektywy (\textit{ang. viewpoint changes}) występujących pomiędzy różnymi kamerami. Zrezygnowano
-również z~integracji klasycznych architektur syjamskich, trenowanych z~wykorzystaniem funkcji
-straty kontrastowej w~starszych frameworkach (takich jak Caffe czy Theano). Stanowią one obecnie
-przestarzałe rozwiązania.
-
-Ostatecznie nie zdecydowano się także na wdrożenie metod realizujących założenia \textit{Privacy by
-  Design}, czyli systemów bazujących na topologii szkieletowej (np. modele grafowe
-TranSG~\cite{rao2023}) lub analizie dynamiki chodu (np. algorytm GaitSet~\cite{chao2019gaitset}).
-Pomimo ich niewątpliwych zalet w~kontekście anonimizacji wizerunku, odrzucenie to podyktowane było
-nieproporcjonalnie wysokim kosztem obliczeniowym niezbędnym do ekstrakcji punktów kluczowych
-sylwetki. Wymagałoby to uruchomienia ciężkich estymatorów pozy (np. OpenPose) całkowicie
-współbieżnie z~istniejącymi już detektorami obiektów, co natychmiast wyczerpałoby dostępny budżet
-opóźnień całego systemu.
-
 \section{Geometria sceny, rzutowanie BEV i modelowanie tła poprzez bibliotekę OpenCV}
-
-\subsection{OpenCV z optymalizacjami dla architektury ARM}
 
 Do realizacji podstawowych operacji na obrazach, dekodowania macierzy perspektywy oraz wstępnego
 przetwarzania surowych strumieni wideo, wybrano powszechnie stosowaną bibliotekę OpenCV
 (\textit{ang. Open Source Computer Vision}) w postaci interfejsu programistycznego dla języka
-Python. Istotnym atutem tego rozwiązania w kontekście wdrożenia na układzie SoC Apple M5 jest
-natywna optymalizacja jej bazowego kodu C++ pod procesory z rodziny ARM~\cite{opencv_changelog}.
+Python.
 
 Kluczowe algorytmy matematyczne OpenCV korzystają ze sprzętowych instrukcji wektorowych ARM NEON.
 Odbywa się to poprzez tzw. uniwersalne instrukcje wewnętrzne (\textit{ang. universal intrinsics}),
@@ -1926,24 +1933,10 @@ przestrzennej, poprzez śledzenie wewnątrz pojedynczej kamery, aż po globalną
 Zastosowano architekturę współbieżną, system dystrybuuje zadania analizy wideo z pojedeynczej
 kamery na niezależne podprocesy, następnie łącząc uzyskane dane w analizie widoku wielokamerowego.
 
-\subsection{Środowisko uruchomieniowe i optymalizacja dla układu Apple M5}
-
-Aby wykorzystać potencjał obliczeniowy wbudowanych akceleratorów macierzowych, główny framework
-głębokiego uczenia -- PyTorch został zintegrowany z interfejsem MPS. Alokacja modeli neuronowych w
-pamięci koprocesora odbywa się poprzez jawną deklarację urządzenia sprzętowego: \texttt{device =
-  torch.device("mps")}. Ponieważ interfejs API Metal nadal się rozwija i nie posiada natywnych
-implementacji dla wszystkich zaawansowanych operatorów wykorzystywanych w architekturach
-Transformer, wprowadzono zabezpieczenie na poziomie systemu operacyjnego. Poprzez deklarację
-zmiennej środowiskowej \texttt{os.environ["PYTORCH\_ENABLE\_MPS\_FALLBACK"] = "1"} wymuszono
-automatyczne przekierowanie nieobsługiwanych instrukcji na procesor główny, aby zapewnić
-bezawaryjną pracę potoku przetwarzania.
-
 \subsection{Wielowątkowość i asynchroniczna wymiana komunikatów}
 
 Zarządzanie strumieniami wideo z poszczególnych kamer zrealizowano przy użyciu wbudowanej
-biblioteki \texttt{multiprocessing}. Z uwagi na architekturę systemu macOS, do uruchamiania nowych
-procesów wykorzystano metodę \texttt{spawn}, aby zapobiec konfliktom współdzielenia GPU podczas
-duplikowania grafów obliczeniowych. Każda kamera obsługiwana jest przez niezależny proces roboczy
+biblioteki \texttt{multiprocessing}. Każda kamera obsługiwana jest przez niezależny proces roboczy
 (\texttt{camera\_worker}). Proces ten samodzielnie dekoduje sygnał H.264, wykonuje detekcję oraz
 ekstrahuje cechy wizualne. Cechą szczególną zaproponowanej architektury jest model komunikacji
 międzyprocesowej. Do głównego procesu asocjacji przesyłane są wyłącznie ustrukturyzowane metadane w
@@ -1969,31 +1962,51 @@ na lokalizowanie przestrzenne obiektów oraz późniejsze łączenie ich w ciąg
 \subsection{Inicjalizacja i wnioskowanie modelu YOLO}
 
 Jako fundament modułu lokalizacji przestrzennej wybrano model z rodziny YOLOv8 w wariancie
-\texttt{Medium} -- YOLOv8m. Przeprowadzono testy różnych modeli i zastosowany wariant oferował
-najkorzystniejszy kompromis pomiędzy czasem wnioskowania a precyzją wykrywania częściowo
-zasłoniętych sylwetek w zagęszczonych scenach miejskich.
+\texttt{Medium} -- YOLOv8m. Przeprowadzono testy dowiodły, że ten model daje najkorzystniejsze
+wyniki w budowanym systemie.
 
 Dla optymalizacji obciążenia logiki decyzyjnej procesu detekcji, ograniczono ilość danych
-wejściowych. Próg ufności (\textit{confidence score}) sieci splotowej ustalono na poziomie $25\%$,
-odrzucając predykcje o niskim stopniu pewności. Następnie nałożono filtr semantyczny, redukując
-wyjściową przestrzeń wyników ze wszystkich $80$ klas zbioru COCO wyłącznie do klasy $0$,
-odpowiadającej osobom. Wynikiem działania sieci jest wektor współrzędnych ramki otaczającej $b =
-    [x_1, y_1, x_2, y_2]^T$, na podstawie którego wyznaczany jest centralny punkt dolnej krawędzi
+wejściowych. Próg ufności (\textit{confidence score}) sieci splotowej ustalono na poziomie $5\%$,
+odrzucając predykcje o bardzo niskim stopniu pewności. Następnie nałożono filtr semantyczny,
+redukując wyjściową przestrzeń wyników ze wszystkich $80$ klas zbiorów testowych wyłącznie do klasy
+$0$, odpowiadającej osobom. Wynikiem działania sieci jest wektor współrzędnych ramki otaczającej $b
+    = [x_1, y_1, x_2, y_2]^T$, na podstawie którego wyznaczany jest centralny punkt dolnej krawędzi
 reprezentujący fizyczny styk obiektu z podłożem.
 
-\subsection{Śledzenie lokalne z wykorzystaniem algorytmu BoT-SORT}
+\subsubsection{Heurystyczna walidacja detekcji z wykorzystaniem masek MOG2}
+
+Walidacja detekcji jest wykonywana przed aktualizacją lokalnego trackera SCT. W klatce $t$ moduł
+otrzymuje detekcje YOLO uzyskane z bieżącej klatki oraz listę ramek torów wygenerowanych przez SCT
+w klatce $t-1$. Lista ta jest przechowywana w zmiennej \texttt{tracks\_from\_previous\_frame} i nie
+zawiera bieżących detekcji YOLO ani predykcji trackera obliczonej dla aktualnej klatki.
+
+Dla każdej bieżącej detekcji sprawdzane jest jej przecięcie z ramkami torów z poprzedniej klatki za
+pomocą miary IoU. Jeżeli wartość IoU przekracza próg \texttt{existing\_track\_iou}, detekcja jest
+traktowana jako przestrzennie wspierana przez istniejący tor. Takie wsparcie nie stanowi
+potwierdzenia tożsamości obiektu, lecz wskazuje na jego ciągłość przestrzenną między sąsiednimi
+klatkami. W przypadku detekcji wspieranej przez tor z poprzedniej klatki brak aktywnych pikseli
+maski MOG2 nie powoduje jej odrzucenia. Pozwala to ograniczyć problem absorpcji nieruchomych osób
+przez adaptacyjny model tła. Jeżeli osoba pozostaje nieruchoma przez dłuższy czas, jej obszar może
+zostać zaklasyfikowany jako tło, mimo że detektor YOLO nadal poprawnie wskazuje jej obecność.
+
+Po zakończeniu walidacji zaakceptowane detekcje są przekazywane do SCT. Wynik aktualizacji trackera
+z klatki $t$ zastępuje zawartość zmiennej \texttt{tracks\_from\_previous\_frame} i jest
+wykorzystywany przy analizie klatki $t+1$. W pierwszej klatce lista torów z poprzedniej klatki jest
+pusta, dlatego mechanizm wsparcia przestrzennego nie jest jeszcze dostępny.
+
+\subsection{Śledzenie lokalne z wykorzystaniem algorytmu Hybrid-SORT}
 
 Aby odfiltrować błędne detekcje oraz zniwelować efekty krótkotrwałych okluzji (np. przejście
 pieszego za znakiem drogowym), wewnątrz każdego procesu kamery zaimplementowano lokalny algorytm
-asocjacji BoT-SORT. Model ten bezpośrednio modeluje szerokość i wysokość ramki otaczającej w
+asocjacji Hybrid-SORT. Model ten bezpośrednio modeluje szerokość i wysokość ramki otaczającej w
 strukturze filtru Kalmana.
 
 Filtr Kalmana w każdej klatce estymuje przyszłe położenie obiektu na podstawie jego dotychczasowej
-prędkości wektorowej. BoT-SORT wykorzystuje algorytm kompensacji ruchu do niwelowania ewentualnych
-drgań obrazu, a następnie wyznacza macierz kosztów asocjacji. Działając jako bufor wygładzający,
-śledzenie lokalne grupuje dyskretne detekcje pieszych w spójne fragmenty trajektorii (\textit{ang.
-  tracklets}). Pozwala to na wysłanie do globalnego modułu wiarygodniejszej informacji o tożsamości,
-odciążając tym samym wyższe warstwy systemu.
+prędkości wektorowej. Hybrid-SORT wykorzystuje algorytm kompensacji ruchu do niwelowania
+ewentualnych drgań obrazu, a następnie wyznacza macierz kosztów asocjacji. Działając jako bufor
+wygładzający, śledzenie lokalne grupuje dyskretne detekcje pieszych w spójne fragmenty trajektorii
+(\textit{ang. tracklets}). Pozwala to na wysłanie do globalnego modułu wiarygodniejszej informacji
+o tożsamości, odciążając tym samym wyższe warstwy systemu.
 
 \begin{table}[htbp]
   \centering
@@ -2002,17 +2015,34 @@ odciążając tym samym wyższe warstwy systemu.
   \renewcommand{\arraystretch}{1.2}
   \begin{tabular}{|l|c|p{8cm}|}
     \hline
-    \textbf{Parametr}                         & \textbf{Wartość} & \textbf{Opis}                                                                                    \\ \hline
-    \textbf{Akceleracja sprzętowa}            & Apple MPS        & Wymuszenie wnioskowania na GPU procesora M5                                                      \\ \hline
-    \textbf{Model detekcji}                   & YOLOv8m          & Wersja o optymalnym stosunku wydajności do precyzji                                              \\ \hline
-    \textbf{Classes}                          & 0                & Ograniczenie detekcji do klasy pieszych                                                          \\ \hline
-    \textbf{Próg ufności - \texttt{conf}}     & 0.25             & Minimalne prawdopodobieństwo uznania ramki otaczającej za reprezentującą rzeczywisty obiekt.     \\ \hline
-    \textbf{Próg pokrycia - \texttt{iou}}     & 0.50             & Próg geometrycznego pokrycia ramek dla algorytmu asocjacji oraz redukcji duplikatów (NMS).       \\ \hline
-    \textbf{Tracker lokalny}                  & BoT-SORT         & Zintegrowany algorytm śledzenia generujący krótkie trajektorie wewnątrz pojedynczej kamery.      \\ \hline
-    \textbf{Wiek ścieżki - \texttt{max\_age}} & 30               & Maksymalna liczba klatek, przez które tracker podtrzymuje tożsamość ukrytego/zgubionego obiektu. \\ \hline
+    \textbf{Parametr}                         & \textbf{Wartość}              & \textbf{Opis}                                                                                    \\ \hline
+    \textbf{Model detekcji}                   & YOLOv8m                       & Wersja o optymalnym stosunku wydajności do precyzji                                              \\ \hline
+    \textbf{Classes}                          & 0                             & Ograniczenie detekcji do klasy pieszych                                                          \\ \hline
+    \textbf{Próg ufności - \texttt{conf}}     & 0.05                          & Minimalne prawdopodobieństwo uznania ramki otaczającej za reprezentującą rzeczywisty obiekt.     \\ \hline
+    \textbf{Próg pokrycia - \texttt{iou}}     & 0.50                          & Próg geometrycznego pokrycia ramek dla algorytmu asocjacji oraz redukcji duplikatów (NMS).       \\ \hline
+    \textbf{Tracker lokalny}                  & Hybrid-SORT                   & Zintegrowany algorytm śledzenia generujący krótkie trajektorie wewnątrz pojedynczej kamery.      \\ \hline
+    \textbf{Wiek ścieżki - \texttt{max\_age}} & 30                            & Maksymalna liczba klatek, przez które tracker podtrzymuje tożsamość ukrytego/zgubionego obiektu. \\ \hline
+    \textbf{Heurystyczna walidacja}           &
+    Włączona                                  &
+    Porównuje detekcje YOLO z maską pierwszego planu MOG2                                                                                                                        \\ \hline
+
+    \textbf{Próg wsparcia istniejącego toru}  & existing\_track\_iou = 0,30   & Minimalne IoU detekcji z ramką toru
+    z poprzedniej klatki                                                                                                                                                         \\ \hline
+
+    \textbf{Liczba klatek rozgrzewki MOG2}    & 30                            & Okres, w którym maska MOG2 nie powoduje odrzucania detekcji                                      \\
+    \hline
+
+    \textbf{Próg udziału pierwszego planu}    & min\_foreground\_ratio = 0.05 & Minimalny udział aktywnych pikseli
+    MOG2 w obrębie ramki                                                                                                                                                         \\ \hline
 
   \end{tabular}
 \end{table}
+
+W prezentowanym potoku heurystyczna walidacja maski MOG2 poprzedza aktualizację lokalnego trackera.
+Oznacza to, że SCT otrzymuje już zaakceptowany zbiór detekcji bieżącej klatki. Do ochrony detekcji
+przed błędnym odrzuceniem wykorzystywane są ramki torów wygenerowanych w poprzedniej klatce, a nie
+predykcja trackera obliczona dla bieżącej klatki. Dzięki temu brak ruchu w masce MOG2 nie przerywa
+automatycznie toru, który był kontynuowany w poprzedniej klatce.
 
 \section{Ekstrakcja cech wizualnych i reidentyfikacja (Re-ID)}
 
@@ -2137,9 +2167,7 @@ lokalizacji obiektów wyłącznie w dwuwymiarowej przestrzeni obrazu (wyrażonej
 Rozwiązanie problemu śledzenia obiektów w rozproszonej sieci kamer (MTMC) wymaga sprowadzenia tych
 niezależnych obserwacji do wspólnego układu odniesienia. W niniejszym rozdziale przedstawiono
 implementację transformacji perspektywicznej do układu rzutu pionowego, powszechnie określanego
-jako widok z lotu ptaka (\textit{ang. Bird's-Eye View} -- BEV). Opisano również metody weryfikacji
-przestrzennej oparte na probabilistycznej mapie zajętości (POM), które korygują błędy rzutowania
-wynikające z okluzji w gęstym ruchu miejskim
+jako widok z lotu ptaka (\textit{ang. Bird's-Eye View} -- BEV).
 
 \section{Wyznaczanie i aplikacja macierzy homografii}
 Fundamentem integracji geometrycznej w zaimplementowanym systemie jest technika odwrotnego
@@ -2157,11 +2185,8 @@ gdzie $(x, y)$ to współrzędne pikselowe w obrazie źródłowym, $(x', y')$ re
 W systemie proces ten jest aplikowany do punktu reprezentującego środek dolnej krawędzi ramki
 otaczającej, stanowiącego estymowany punkt styku pieszego z podłożem. Do realizacji przekształcenia
 w czasie rzeczywistym wykorzystano funkcję \texttt{cv2.perspectiveTransform} z biblioteki OpenCV.
-Dzięki natywnej optymalizacji biblioteki i integracji z pakietem Apple Accelerate na architekturze
-układu M5, operacje te ulegają wektoryzacji i są wykonywane w ułamkach milisekund, nie obciążając
-głównego wątku analitycznego.
-
-> **Wskazówka graficzna 1 (Rzutowanie IPM):** W tym miejscu rekomendowane jest wstawienie grafiki składającej się z dwóch obok siebie położonych obrazów. Po lewej widok z pojedynczej kamery z naniesionym wielokątem (np. obrysowanym obszarem skrzyżowania). Po prawej stronie idealnie płaska mapa z góry (BEV), na którą ten sam wielokąt jest przekształcony w prostokąt. Pomiędzy obrazami strzałka z podpisem "Homografia $\mathbf{H}$".
+Dzięki optymalizacji biblioteki, operacje te ulegają wektoryzacji i są wykonywane w ułamkach
+milisekund, nie obciążając głównego wątku analitycznego.
 
 \section{Ograniczenia rzutowania i identyfikacja problemu okluzji}
 
@@ -2183,18 +2208,26 @@ zajętości przestrzeni opartej na fizycznym ruchu.
 
 \section{Modelowanie tła i ekstrakcja fizycznego ruchu}
 
-Aby zweryfikować, czy obszar zadeklarowany przez moduł głębokiego uczenia jest faktycznie zajęty
-przez pieszego, zaimplementowano proces wyodrębniania ruchomego pierwszego planu. Wykorzystano do
-tego klasyczne techniki analizy tła (\textit{ang. Background Subtraction} -- BGS).
+W systemie wykorzystano klasyczne techniki analizy tła (\textit{ang. Background Subtraction} --
+BGS). Maska MOG2 reprezentuje zmiany względem adaptacyjnego modelu tła i pełni funkcję pomocniczego
+sygnału ruchu. Jej zgodność z detekcjami YOLO jest oceniana lokalnie w obrębie ramek
+ograniczających.
 
 \subsection{Inicjalizacja algorytmu mieszanin gaussowskich (MOG2)}
 
 Do detekcji zmian w pikselach wykorzystano algorytm \texttt{cv2.createBackgroundSubtractorMOG2}. W
 odróżnieniu od podejść opartych na gęstych sieciach głębokich, MOG2 charakteryzuje się bardzo
 niskim narzutem na pamięć operacyjną, modelując każdy piksel jako adaptacyjną mieszaninę rozkładów
-normalnych. Mechanizm automatycznej eliminacji komponentów gaussowskich (oparty na ujemnym
-współczynniku rozkładu a priori Dirichleta) skutecznie uodparnia maskę binarnego ruchu na wolno
-zmieniające się warunki oświetleniowe oraz dynamiczne tło, takie jak drgająca na wietrze roślinność
+normalnych. Mechanizm automatycznej eliminacji komponentów gaussowskich, oparty na ujemnym
+współczynniku rozkładu a priori Dirichleta, skutecznie uodparnia maskę binarnego ruchu na wolno
+zmieniające się warunki oświetleniowe oraz dynamiczne tło, takie jak drgająca na wietrze
+roślinność.
+
+Maska MOG2 opisuje przede wszystkim zmiany względem adaptacyjnego modelu tła, a nie pełną obecność
+obiektów w scenie. Obiekt, który pozostaje nieruchomy przez odpowiednio długi czas, może zostać
+zaabsorbowany przez model tła i przestać być oznaczany jako pierwszy plan. Z tego powodu maska MOG2
+jest traktowana w systemie jako pomocniczy sygnał ruchu, a nie jako bezwzględny warunek istnienia
+detekcji YOLO.
 
 \subsection{Przetwarzanie morfologiczne masek binarnego ruchu}
 
@@ -2221,47 +2254,25 @@ obraz ruchu fizycznego na scenie.
   \end{tabular}
 \end{table}
 
-\section{Implementacja fuzji probabilistycznej mapy zajętości (POM)}
+\section{Implementacja heurystycznej weryfikacji detekcji}
 
-Wiedza pozyskana z detektora YOLO (oparta na głębokich cechach semantycznych) oraz maski ruchu z
-MOG2 (oparta na zmianach pikseli) ulega fuzji w module Probabilistycznej Mapy Zajętości (POM).
-Implementacja tego etapu w kodzie realizuje matematyczne założenia minimalizacji błędu pomiędzy
-rzutem syntetycznym a obrazem rzeczywistym.
+Wiedza pozyskana z detektora YOLO, oparta na głębokich cechach semantycznych oraz maski ruchu z
+MOG2 ulegają fuzji w module heurystycznej weryfikacji detekcji. Moduł ten nie wykonuje
+probabilistycznego wnioskowania o zajętości, lecz porównuje obszary wskazane przez detektor z
+obszarami sklasyfikowanymi jako ruchome przez algorytm odejmowania tła.
 
 \subsection{Generowanie rzutów syntetycznych (Obraz A)}
 
-Zgodnie z koncepcją POM, w pierwszej kolejności system tworzy syntetyczny obraz $A$. W pamięci
-operacyjnej inicjowana jest pusta (czarna) macierz \texttt{numpy.zeros} odpowiadająca
-rozdzielczości klatki kamery. Następnie skrypt iteruje po wszystkich ramkach otaczających
-wygenerowanych przez model YOLO. W miejscu wystąpienia predykcji, na czarnej planszy rysowane są
-białe, wypełnione prostokąty (\texttt{cv2.rectangle}). Stanowi to matematyczną hipotezę modułu AI o
-geometrycznym rozkładzie zajętości w danej klatce.
-
-\subsection{Mechanizm weryfikacji karania za niezgodność (Operacja XOR)}
-
-Wygenerowany syntetyczny obraz rzutów ($A$) zestawiany jest ze skorygowaną maską fizycznego ruchu
-pochodzącą z modułu MOG2 ($B$). Zgodnie z literaturą, miara pseudoodległości wykorzystywana do
-weryfikacji zajętości komórek definiowana jest równaniem: $$ \Psi(B,A) = \frac{1}{\sigma} \frac{|B
-    \otimes (1 - A) + (1 - B) \otimes A|}{|A|} $$ Licznik powyższego równania stanowi reprezentację
-matematycznej różnicy symetrycznej (alternatywy wykluczającej). Aby zapewnić wydajność potoku,
-operację tę zaimplementowano z wykorzystaniem funkcji \texttt{cv2.bitwise\_xor}.
-
-Po nałożeniu obu masek piksele, które pokrywają się w obu obrazach (YOLO deklaruje człowieka i MOG2
-rejestruje w tym miejscu ruch), są uznawane za zweryfikowane geometrycznie. Z kolei obszary
-konfliktu (np. ramka YOLO "wisząca" w powietrzu na skutek błędu paralaksy, gdzie MOG2 zgłasza
-statyczne tło) są identyfikowane i nakładana jest na nie kara geometryczna. Powoduje to odrzucenie
-błędnie wyestymowanego styku obiektu z podłożem, korygując ostateczne mapowanie do przestrzeni BEV.
-
-> **Wskazówka graficzna 2 (Ilustracja procesu POM - Różnica Symetryczna):** Jest to idealne miejsce na dodanie zestawienia 3 zminiaturyzowanych kadrów wideo.
-> 1. Obraz "A": Czarne tło i na nim idealne białe kwadraty w miejscach detekcji YOLO.
-> 2. Obraz "B": Surowy, zaszumiony, rzeczywisty biało-czarny obraz ruchu wygenerowany przez MOG2.
-> 3. Wynik (Operacja XOR): Obraz prezentujący tylko błędy (piksele konfliktu), które pozwalają algorytmowi skorygować błąd rzutu.
+W pierwszej kolejności system tworzy syntetyczny obraz $A$. W pamięci operacyjnej inicjowana jest
+pusta macierz \texttt{numpy.zeros} odpowiadająca rozdzielczości klatki kamery. Następnie skrypt
+iteruje po wszystkich ramkach otaczających wygenerowanych przez model YOLO. W miejscu wystąpienia
+predykcji, na czarnej planszy rysowane są białe, wypełnione prostokąty (\texttt{cv2.rectangle}).
+Stanowi to matematyczną hipotezę modułu AI o geometrycznym rozkładzie zajętości w danej klatce.
 
 \section{Fuzja w module asocjacji i globalna mapa BEV}
 
-Informacje geometryczne, pomyślnie przetransformowane oraz skorygowane przez mechanizm POM,
-przekazywane są do modułu głównego (\texttt{GlobalTracker}) jako argumenty do weryfikacji
-tożsamości.
+Informacje geometryczne, przetransformowane oraz skorygowane, przekazywane są do modułu głównego
+(\texttt{GlobalTracker}) jako argumenty do weryfikacji tożsamości.
 
 \subsection{Kalkulacja kosztu przestrzennego}
 

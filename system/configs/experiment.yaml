@@ -37,6 +37,8 @@ deepocsort:
   inertia: 0.2             # alias: lambda
   use_byte: true
   with_reid: true
+  appearance_thresh: 0.25
+  proximity_thresh: 0.5
   gmc_method: sparseOptFlow
   # aw (adaptive weighting) — brak w Ultralytics, pomijane
 
@@ -49,6 +51,9 @@ hybridsort:
   hmiou_weight: 1.0
   use_byte: true
   asso_func: Height_Modulated_IoU
+  appearance_thresh: 0.25
+  proximity_thresh: 0.5
+  alpha_fixed_emb: 0.95
 
 # Lokalne implementacje (system/trackers/boosttrackpp) — oficjalny BoostTrack++
 boosttrackpp:
@@ -75,8 +80,39 @@ global_tracker:
   max_missed_frames: 300
 
 reid:
+  # extractor: none | osnet | fastreid | transreid | personvit | vit_legacy (HF ViT)
+  # gdy brak — vit_legacy (wsteczna kompatybilność)
+  enabled: true
+  extractor: vit_legacy
   model_name: google/vit-base-patch16-224-in21k
   min_crop_size: 10
+  benchmark_config: configs/reid_benchmark.yaml
+
+# Wspólne progi appearance-gate (Deep OC-SORT + Hybrid-SORT)
+appearance:
+  appearance_thresh: 0.25
+  proximity_thresh: 0.5
+  alpha_fixed_emb: 0.95
+
+# Heurystyczna walidacja detekcji YOLO vs maska pierwszego planu MOG2
+# (nie pełny probabilistyczny POM — porównanie masek A/B + wpływ na wiarygodność)
+motion_validation:
+  enabled: true
+  history: 500
+  var_threshold: 16.0
+  detect_shadows: true
+  morphology_kernel: 3
+  warmup_frames: 30
+  min_foreground_ratio: 0.05
+  min_bottom_ratio: 0.02
+  strong_detection_confidence: 0.50
+  existing_track_grace_frames: 30
+  existing_track_iou: 0.30
+  soft_penalty_on_confidence: true   # obniża conf przed SCT
+  soft_penalty_on_global_cost: true  # dodatek do vis_cost w GlobalTracker
+  soft_penalty_confidence_max: 0.15
+  soft_penalty_global_max: 0.15
+  bottom_fraction: 0.35
 
 experiment:
   dataset: mot17

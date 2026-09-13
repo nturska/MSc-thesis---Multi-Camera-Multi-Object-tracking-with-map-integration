@@ -1,19 +1,17 @@
 detection:
   model: yolov8m.pt
-  conf: 0.25
+  conf: 0.05
   iou: 0.5
   classes: [0]
 
-# Nazwa lokalnego trackera SCT:
-#   Ultralytics: ByteTrack | BoT-SORT | Deep_OC-SORT | TrackTrack
-#   Lokalne (system/trackers): Hybrid-SORT | BoostTrack++
+# Nazwa lokalnego trackera SCT (Ultralytics): ByteTrack | BoT-SORT | Deep_OC-SORT | TrackTrack
 sct_tracker:
   name: BoT-SORT
 
-# Wspólne progi asocjacji (baza dla ByteTrack / BoT-SORT; inne trackery nadpisują poniżej)
+# Wspólne / BoT-SORT-like progi (używane też przy generowaniu YAML innych trackerów)
 botsort:
   track_high_thresh: 0.6
-  track_low_thresh: 0.05
+  track_low_thresh: 0.1
   new_track_thresh: 0.7
   track_buffer: 30
   match_thresh: 0.8
@@ -22,52 +20,6 @@ botsort:
   with_reid: true
   gmc_method: sparseOptFlow
   fuse_score: true
-
-# Opcjonalne nadpisania ByteTrack (puste = tylko baza botsort)
-bytetrack: {}
-
-# Klucze Ultralytics; aliasy paper→YAML też działają (det_thresh, alpha, lambda, tau_p, …)
-deepocsort:
-  track_high_thresh: 0.6   # alias: det_thresh
-  new_track_thresh: 0.6
-  track_buffer: 30
-  match_thresh: 0.8        # alias paper: iou_threshold (inna semantyka — tu próg Ultralytics)
-  delta_t: 3
-  alpha_fixed_emb: 0.95    # alias: alpha
-  inertia: 0.2             # alias: lambda
-  use_byte: true
-  with_reid: true
-  gmc_method: sparseOptFlow
-  # aw (adaptive weighting) — brak w Ultralytics, pomijane
-
-# Lokalne implementacje (system/trackers/hybridsort) — oficjalny Hybrid-SORT
-hybridsort:
-  det_thresh: 0.6
-  track_buffer: 30
-  iou_threshold: 0.3
-  delta_t: 3
-  hmiou_weight: 1.0
-  use_byte: true
-  asso_func: Height_Modulated_IoU
-
-# Lokalne implementacje (system/trackers/boosttrackpp) — oficjalny BoostTrack++
-boosttrackpp:
-  det_thresh: 0.6
-  iou_threshold: 0.3
-  beta_high: 0.95
-  beta_low: 0.8
-  varying_frames: 20
-  track_buffer: 30
-  use_embedding: false
-  # ECC bywa niestabilny na jednolitych klatkach; włącz przy realnym wideo z ruchem kamery
-  use_ecc: false
-
-tracktrack:
-  track_buffer: 60
-  penalty_p: 0.3           # alias: tau_p
-  penalty_q: 0.5           # alias: tau_q
-  with_reid: true
-  gmc_method: sparseOptFlow
 
 global_tracker:
   max_visual_cost: 0.4
@@ -79,6 +31,7 @@ reid:
   min_crop_size: 10
 
 experiment:
+  # Aktywny zbiór: mot17 | wildtrack
   dataset: mot17
   tracker_name: MGR_Tracker
   bev_size: [500, 500]

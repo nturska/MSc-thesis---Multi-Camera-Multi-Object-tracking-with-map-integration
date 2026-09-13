@@ -172,8 +172,31 @@ class KalmanBoxTracker(object):
         self.args = args
         self.kf.args = args
         # self.kf_score.args = args
+        # Appearance features (EMA) — używane gdy włączono Re-ID w Hybrid-SORT
+        self.curr_feat = None
+        self.smooth_feat = None
+        self.alpha_fixed_emb = float(getattr(args, "alpha_fixed_emb", 0.95)) if args is not None else 0.95
 
-    def update(self, bbox):
+    def update_features(self, feat):
+        """Aktualizacja cech wyglądu (EMA + L2), wspólna z Deep OC-SORT."""
+        try:
+            from reid_eval.appearance_fuse import smooth_feature
+
+            curr, smooth = smooth_feature(feat, self.smooth_feat, self.alpha_fixed_emb)
+            if curr is not None:
+                self.curr_feat = curr
+            if smooth is not None:
+                self.smooth_feat = smooth
+        except Exception:
+            if feat is not None:
+                f = np.asarray(feat, dtype=np.float32).reshape(-1)
+                n = float(np.linalg.norm(f))
+                if n > 1e-12:
+                    f = f / n
+                    self.curr_feat = f
+                    self.smooth_feat = f if self.smooth_feat is None else self.smooth_feat
+
+    def update(self, bbox, feat=None):
         """
         Updates the state vector with observed bbox.
         """
@@ -182,6 +205,8 @@ class KalmanBoxTracker(object):
         velocity_rt = None
         velocity_lb = None
         velocity_rb = None
+        if feat is not None:
+            self.update_features(feat)
         if bbox is not None:
             if self.last_observation.sum() >= 0:  # no previous observation
                 previous_box = None
@@ -283,7 +308,8 @@ ASSO_FUNCS = {  "iou": iou_batch,
 
 class Hybrid_Sort(object):
     def __init__(self, args, det_thresh, max_age=30, min_hits=3,
-        iou_threshold=0.3, delta_t=3, asso_func="iou", inertia=0.2, use_byte=False):
+        iou_threshold=0.3, delta_t=3, asso_func="iou", inertia=0.2, use_byte=False,
+        appearance_thresh=0.25, proximity_thresh=0.5):
         """
         Sets key parameters for SORT
         """
@@ -298,12 +324,35 @@ class Hybrid_Sort(object):
         self.inertia = inertia
         self.use_byte = use_byte
         self.args = args
+        self.appearance_thresh = float(appearance_thresh)
+        self.proximity_thresh = float(proximity_thresh)
         KalmanBoxTracker.count = 0
 
-    def update(self, output_results, img_info, img_size):
+    def _stack_track_feats(self):
+        feats = []
+        dim = None
+        for trk in self.trackers:
+            f = trk.smooth_feat if trk.smooth_feat is not None else trk.curr_feat
+            if f is None:
+                feats.append(None)
+            else:
+                feats.append(np.asarray(f, dtype=np.float32).reshape(-1))
+                dim = feats[-1].shape[0]
+        if dim is None:
+            return None
+        out = []
+        for f in feats:
+            if f is None:
+                out.append(np.zeros(dim, dtype=np.float32))
+            else:
+                out.append(f)
+        return np.stack(out, axis=0)
+
+    def update(self, output_results, img_info, img_size, det_feats=None):
         """
         Params:
           dets - a numpy array of detections in the format [[x1,y1,x2,y2,score],[x1,y1,x2,y2,score],...]
+          det_feats - opcjonalnie [N, D] cechy Re-ID dla detekcji (kolejność jak output_results)
         Requires: this method must be called once for each frame even with empty detections (use np.empty((0, 5)) for frames without detections).
         Returns the a similar array, where the last column is the object ID.
         NOTE: The number of objects returned may differ from the number of detections provided.
@@ -324,12 +373,20 @@ class Hybrid_Sort(object):
         scale = min(img_size[0] / float(img_h), img_size[1] / float(img_w))
         bboxes /= scale
         dets = np.concatenate((bboxes, np.expand_dims(scores, axis=-1)), axis=1)
+        if det_feats is not None:
+            det_feats = np.asarray(det_feats, dtype=np.float32)
+            if det_feats.ndim == 1:
+                det_feats = det_feats.reshape(1, -1)
+            if len(det_feats) != len(dets):
+                det_feats = None
         inds_low = scores > 0.1
         inds_high = scores < self.det_thresh
         inds_second = np.logical_and(inds_low, inds_high)  # self.det_thresh > score > 0.1, for second matching
         dets_second = dets[inds_second]  # detections for second matching
         remain_inds = scores > self.det_thresh
         dets = dets[remain_inds]
+        feats_high = det_feats[remain_inds] if det_feats is not None else None
+        feats_second = det_feats[inds_second] if det_feats is not None else None
 
         # get predicted locations from existing trackers.
         trks = np.zeros((len(self.trackers), 6))
@@ -361,6 +418,7 @@ class Hybrid_Sort(object):
         last_boxes = np.array([trk.last_observation for trk in self.trackers])
         k_observations = np.array(
             [k_previous_obs(trk.observations, trk.age, self.delta_t) for trk in self.trackers])
+        track_feats = self._stack_track_feats() if feats_high is not None else None
 
         """
             First round of association
@@ -368,13 +426,16 @@ class Hybrid_Sort(object):
         if self.args.TCM_first_step:
             matched, unmatched_dets, unmatched_trks = associate_4_points_with_score(
                 dets, trks, self.iou_threshold, velocities_lt, velocities_rt, velocities_lb, velocities_rb,
-                k_observations, self.inertia, self.asso_func, self.args)
+                k_observations, self.inertia, self.asso_func, self.args,
+                track_feats=track_feats, det_feats=feats_high,
+                appearance_thresh=self.appearance_thresh, proximity_thresh=self.proximity_thresh)
         else:
             matched, unmatched_dets, unmatched_trks = associate_4_points(
                 dets, trks, self.iou_threshold, velocities_lt, velocities_rt, velocities_lb, velocities_rb, k_observations, self.inertia, self.asso_func, self.args)
 
         for m in matched:
-            self.trackers[m[1]].update(dets[m[0], :])
+            feat = feats_high[m[0]] if feats_high is not None else None
+            self.trackers[m[1]].update(dets[m[0], :], feat=feat)
 
         """
             Second round of associaton by OCR
@@ -384,6 +445,18 @@ class Hybrid_Sort(object):
             u_trks = trks[unmatched_trks]
             iou_left = self.asso_func(dets_second, u_trks)
             iou_left = np.array(iou_left)
+            if feats_second is not None and track_feats is not None:
+                try:
+                    from reid_eval.appearance_fuse import fuse_appearance_into_iou
+
+                    u_feats = track_feats[unmatched_trks]
+                    iou_left = fuse_appearance_into_iou(
+                        iou_left, u_feats, feats_second,
+                        appearance_thresh=self.appearance_thresh,
+                        proximity_thresh=self.proximity_thresh,
+                    )
+                except Exception:
+                    pass
             if iou_left.max() > self.iou_threshold:
                 """
                     NOTE: by using a lower threshold, e.g., self.iou_threshold - 0.1, you may
@@ -398,7 +471,8 @@ class Hybrid_Sort(object):
                     det_ind, trk_ind = m[0], unmatched_trks[m[1]]
                     if iou_left[m[0], m[1]] < self.iou_threshold:
                         continue
-                    self.trackers[trk_ind].update(dets_second[det_ind, :])
+                    feat = feats_second[det_ind] if feats_second is not None else None
+                    self.trackers[trk_ind].update(dets_second[det_ind, :], feat=feat)
                     to_remove_trk_indices.append(trk_ind)
                 unmatched_trks = np.setdiff1d(unmatched_trks, np.array(to_remove_trk_indices))
 
@@ -407,6 +481,17 @@ class Hybrid_Sort(object):
             left_trks = last_boxes[unmatched_trks]
             iou_left = self.asso_func(left_dets, left_trks)
             iou_left = np.array(iou_left)
+            if feats_high is not None and track_feats is not None:
+                try:
+                    from reid_eval.appearance_fuse import fuse_appearance_into_iou
+
+                    iou_left = fuse_appearance_into_iou(
+                        iou_left, track_feats[unmatched_trks], feats_high[unmatched_dets],
+                        appearance_thresh=self.appearance_thresh,
+                        proximity_thresh=self.proximity_thresh,
+                    )
+                except Exception:
+                    pass
 
             if iou_left.max() > self.iou_threshold:
                 """
@@ -421,7 +506,8 @@ class Hybrid_Sort(object):
                     det_ind, trk_ind = unmatched_dets[m[0]], unmatched_trks[m[1]]
                     if iou_left[m[0], m[1]] < self.iou_threshold:
                         continue
-                    self.trackers[trk_ind].update(dets[det_ind, :])
+                    feat = feats_high[det_ind] if feats_high is not None else None
+                    self.trackers[trk_ind].update(dets[det_ind, :], feat=feat)
                     to_remove_det_indices.append(det_ind)
                     to_remove_trk_indices.append(trk_ind)
                 unmatched_dets = np.setdiff1d(unmatched_dets, np.array(to_remove_det_indices))
@@ -433,6 +519,8 @@ class Hybrid_Sort(object):
         # create and initialise new trackers for unmatched detections
         for i in unmatched_dets:
             trk = KalmanBoxTracker(dets[i, :], delta_t=self.delta_t, args=self.args)
+            if feats_high is not None:
+                trk.update_features(feats_high[i])
             self.trackers.append(trk)
         i = len(self.trackers)
         for trk in reversed(self.trackers):

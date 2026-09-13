@@ -1,0 +1,46 @@
+\begin{table}[htbp]
+    \centering
+    \caption{Wyniki ewaluacji porównawczej kombinacji detektorów i algorytmów śledzenia na zbiorze MOT17 conf=0.05 (zagregowane średnie z sekwencji MOT17-02 oraz MOT17-04; dla IDSW podano sumę).}
+    \label{tab:mot17_grid_results_wariant_a}
+    \small
+    \begin{tabular}{llccccccc}
+        \toprule
+        \textbf{Detektor}                   & \textbf{Tracker} & \textbf{HOTA} [\%] & \textbf{MOTA} [\%] & \textbf{IDF1} [\%] & \textbf{AssA} [\%] & \textbf{DetA} [\%] & \textbf{IDSW} & \textbf{FPS} \\
+        \midrule
+        \multirow{6}{*}{\textbf{YOLOv8m}}   & ByteTrack        & 31.3               & 21.8               & 31.5               & 48.1               & 20.5               & 77            & 11.7         \\
+                                            & BoT-SORT         & 30.6               & 21.4               & 30.5               & 45.7               & 20.6               & 73            & 10.1         \\
+                                            & Deep OC-SORT     & 32.5               & 24.8               & 34.3               & 45.9               & 23.1               & 73            & 9.3          \\
+                                            & Hybrid-SORT      & 34.7               & 27.9               & 37.4               & 46.9               & 25.8               & 188           & 9.6          \\
+                                            & BoostTrack++     & 31.5               & 23.5               & 32.5               & 46.4               & 21.5               & 91            & 11.0         \\
+                                            & TrackTrack       & 31.3               & 22.5               & 31.4               & 46.7               & 21.2               & 80            & 10.0         \\
+        \midrule
+        \multirow{6}{*}{\textbf{YOLOv10m}}  & ByteTrack        & 26.7               & 15.6               & 23.9               & 49.9               & 14.4               & 36            & 13.9         \\
+                                            & BoT-SORT         & 27.5               & 15.5               & 24.4               & 51.9               & 14.6               & 29            & 11.0         \\
+                                            & Deep OC-SORT     & 27.8               & 18.1               & 26.8               & 46.9               & 16.8               & 48            & 10.2         \\
+                                            & Hybrid-SORT      & 28.8               & 19.2               & 27.4               & 46.7               & 17.9               & 63            & 11.9         \\
+                                            & BoostTrack++     & 27.7               & 16.1               & 26.1               & 51.4               & 15.1               & 58            & 13.3         \\
+                                            & TrackTrack       & 26.6               & 15.8               & 23.5               & 47.6               & 14.9               & 60            & 10.9         \\
+        \midrule
+        \multirow{6}{*}{\textbf{YOLOv11m}}  & ByteTrack        & 29.0               & 18.1               & 27.1               & 50.0               & 16.9               & 37            & 12.6         \\
+                                            & BoT-SORT         & 29.0               & 18.2               & 27.2               & 49.6               & 17.1               & 51            & 11.1         \\
+                                            & Deep OC-SORT     & 30.8               & 21.2               & 31.6               & 48.9               & 19.6               & 49            & 10.1         \\
+                                            & Hybrid-SORT      & 30.6               & 22.5               & 31.6               & 46.3               & 20.6               & 142           & 10.9         \\
+                                            & BoostTrack++     & 27.4               & 18.7               & 26.3               & 43.8               & 17.2               & 69            & 12.3         \\
+                                            & TrackTrack       & 29.6               & 18.5               & 27.7               & 51.0               & 17.2               & 64            & 10.8         \\
+        \midrule
+        \multirow{6}{*}{\textbf{YOLOv26m}}  & ByteTrack        & 28.7               & 18.8               & 28.0               & 47.9               & 17.6               & 44            & 12.2         \\
+                                            & BoT-SORT         & 29.3               & 18.9               & 27.9               & 49.2               & 17.8               & 28            & 10.7         \\
+                                            & Deep OC-SORT     & 30.6               & 21.2               & 31.5               & 48.8               & 19.5               & 47            & 10.1         \\
+                                            & Hybrid-SORT      & 29.8               & 22.8               & 30.4               & 43.0               & 21.1               & 144           & 10.6         \\
+                                            & BoostTrack++     & 27.4               & 18.8               & 25.5               & 43.8               & 17.4               & 80            & 12.2         \\
+                                            & TrackTrack       & 28.7               & 19.3               & 27.7               & 47.0               & 18.0               & 65            & 10.4         \\
+        \midrule
+        \multirow{6}{*}{\textbf{RT-DETR-L}} & ByteTrack        & 28.4               & 20.9               & 29.0               & 43.0               & 19.1               & 68            & 10.5         \\
+                                            & BoT-SORT         & 28.9               & 20.5               & 30.4               & 45.5               & 18.8               & 60            & 9.5          \\
+                                            & Deep OC-SORT     & 30.7               & 24.4               & 32.5               & 42.8               & 22.3               & 115           & 8.4          \\
+                                            & Hybrid-SORT      & 31.4               & 26.3               & 34.5               & 41.3               & 24.4               & 204           & 8.4          \\
+                                            & BoostTrack++     & 27.4               & 22.6               & 29.2               & 37.2               & 20.3               & 87            & 9.9          \\
+                                            & TrackTrack       & 30.3               & 21.4               & 31.2               & 47.9               & 19.4               & 84            & 9.1          \\
+        \bottomrule
+    \end{tabular}
+\end{table}

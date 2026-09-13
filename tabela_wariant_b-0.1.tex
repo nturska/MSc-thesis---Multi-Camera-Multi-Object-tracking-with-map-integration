@@ -1,0 +1,18 @@
+\begin{table}[htbp]
+    \centering
+    \caption{Podsumowanie kluczowych wariantów i liderów wydajnościowych. conf=0.1 zródło: opracowanie własne}
+    \label{tab:mot17_grid_results_wariant_b}
+    \small
+    \begin{tabular}{lllcccccc}
+        \toprule
+        \textbf{Rola / Kategoria}    & \textbf{Detektor} & \textbf{Tracker} & \textbf{HOTA} [\%] & \textbf{MOTA} [\%] & \textbf{IDF1} [\%] & \textbf{IDSW} & \textbf{FPS} \\
+        \midrule
+        Punkt odniesienia (Baseline) & YOLOv8m           & ByteTrack        & 31.3               & 21.8               & 31.2               & 73            & 11.7         \\
+        Lider rodziny YOLOv8m        & YOLOv8m           & Hybrid-SORT      & 34.7               & 27.9               & 37.4               & 188           & 9.6          \\
+        Lider rodziny YOLOv10m       & YOLOv10m          & Hybrid-SORT      & 28.8               & 19.2               & 27.4               & 63            & 12.1         \\
+        Lider rodziny YOLOv11m       & YOLOv11m          & Hybrid-SORT      & 30.6               & 22.5               & 31.6               & 142           & 10.8         \\
+        Lider rodziny YOLOv26m       & YOLOv26m          & Deep OC-SORT     & 30.2               & 21.0               & 31.2               & 46            & 10.2         \\
+        Lider rodziny RT-DETR-L      & RT-DETR-L         & Hybrid-SORT      & 31.4               & 26.3               & 34.5               & 204           & 8.6          \\
+        \bottomrule
+    \end{tabular}
+\end{table}

@@ -1,0 +1,12 @@
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {1}{\ignorespaces \xpg@aux {}{polish}\ignorespaces Średnie wartości współczynnika IoU wybranych algorytmów BGS. Żródło: opracowanie własne na podstawie danych z~\blx@tocontentsinit {0}\cite {karbowiak2022}.}}{11}{table.caption.8}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {2}{\ignorespaces \xpg@aux {}{polish}\ignorespaces Średnie wyniki dla sekwencji MOT17-02-FRCNN i MOT17-04-FRCNN przy optymalnym progu confidence (wybranym według HOTA). Wartości HOTA, MOTA, IDF1, AssA i DetA podano w procentach. IDSW podano jako sumę z dwóch sekwencji. Pogrubiono najlepsze wyniki dla każdej metryki.}}{46}{table.caption.29}%
+\contentsline {table}{\numberline {3}{\ignorespaces \xpg@aux {}{polish}\ignorespaces Zestawienie wybranych kombinacji detektora i trackera na zbiorze MOT17. zródło: opracowanie własne}}{47}{table.caption.31}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {4}{\ignorespaces \xpg@aux {}{polish}\ignorespaces Parametry detektora i trackera lokalnego. Źródło: opracowanie własne.}}{56}{table.caption.36}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {5}{\ignorespaces \xpg@aux {}{polish}\ignorespaces Parametry konfiguracyjne modułu analizy tła MOG2 i operacji morfologicznych. Źródło: opracowanie własne.}}{63}{table.caption.38}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }

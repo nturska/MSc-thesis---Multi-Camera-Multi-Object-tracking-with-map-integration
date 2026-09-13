@@ -1,0 +1,9 @@
+[0] Config.pm:328> INFO - This is Biber 2.21
+[0] Config.pm:331> INFO - Logfile is 'EE-dyplom.blg'
+[20] biber-darwin:342> INFO - === Sun Sep 13, 2026, 15:56:39
+[26] Biber.pm:421> INFO - Reading 'EE-dyplom.bcf'
+[77] Biber.pm:1002> INFO - Found 91 citekeys in bib section 0
+[86] Biber.pm:4487> INFO - Processing section 0
+[89] Biber.pm:4678> INFO - Looking for bibtex file 'EE-dyplom.bib' for section 0
+[90] bibtex.pm:1713> INFO - LaTeX decoding ...
+[119] bibtex.pm:1519> INFO - Found BibTeX data source 'EE-dyplom.bib'

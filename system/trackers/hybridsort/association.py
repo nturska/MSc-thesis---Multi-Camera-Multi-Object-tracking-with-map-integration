@@ -521,7 +521,23 @@ def associate_4_points(detections, trackers, iou_threshold, lt, rt, lb, rb, prev
 
     return matches, np.array(unmatched_detections), np.array(unmatched_trackers)
 
-def associate_4_points_with_score(detections, trackers, iou_threshold, lt, rt, lb, rb, previous_obs, vdc_weight, iou_type=None, args=None):
+def associate_4_points_with_score(
+    detections,
+    trackers,
+    iou_threshold,
+    lt,
+    rt,
+    lb,
+    rb,
+    previous_obs,
+    vdc_weight,
+    iou_type=None,
+    args=None,
+    track_feats=None,
+    det_feats=None,
+    appearance_thresh=0.25,
+    proximity_thresh=0.5,
+):
     if (len(trackers) == 0):
         return np.empty((0, 2), dtype=int), np.arange(len(detections)), np.empty((0, 5), dtype=int)
 
@@ -534,6 +550,20 @@ def associate_4_points_with_score(detections, trackers, iou_threshold, lt, rt, l
     cost_lb = cost_vel(Y3, X3, trackers, lb, detections, previous_obs, vdc_weight)
     cost_rb = cost_vel(Y4, X4, trackers, rb, detections, previous_obs, vdc_weight)
     iou_matrix = iou_type(detections, trackers)
+    # Wspólny appearance-gate (min-fuse) — ten sam mechanizm co Deep OC-SORT
+    if track_feats is not None and det_feats is not None:
+        try:
+            from reid_eval.appearance_fuse import fuse_appearance_into_iou
+
+            iou_matrix = fuse_appearance_into_iou(
+                iou_matrix,
+                track_feats,
+                det_feats,
+                appearance_thresh=appearance_thresh,
+                proximity_thresh=proximity_thresh,
+            )
+        except Exception:
+            pass
     score_dif = cal_score_dif_batch(detections, trackers)
 
     angle_diff_cost = cost_lt + cost_rt + cost_lb + cost_rb

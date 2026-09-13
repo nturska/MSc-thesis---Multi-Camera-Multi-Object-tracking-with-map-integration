@@ -22,17 +22,62 @@ from src.config import load_config, resolve_run, list_sequences
 from src.device import get_torch_device
 from src.reid_extractor import ReIDExtractor
 from src.global_tracker import GlobalTracker
+from src.pom_fusion import MotionMaskValidator, format_stats_log, iou_xyxy
 from trackers.adapter import SCTTrackerAdapter
 
 
-# ---------------------------------------------------------------------------
-# Uniwersalny adapter SCT — klasa używana w potoku (definicja: trackers.adapter)
-# ---------------------------------------------------------------------------
-# SCTTrackerAdapter:
-#   - ByteTrack / BoT-SORT  → ultralytics.trackers.byte_tracker.BYTETracker /
-#                             ultralytics.trackers.bot_sort.BOTSORT
-#   - Deep_OC-SORT / TrackTrack → ultralytics.trackers.*
-#   - Hybrid-SORT / BoostTrack++ → system/trackers/{hybridsort,boosttrackpp}
+def _build_runtime_reid(config):
+    """
+    Buduje wspólny ekstraktor Re-ID dla SCT + GlobalTracker.
+    Preferuje reid_eval.factory gdy `reid.extractor` jest ustawione;
+    w przeciwnym razie legacy HF ViT (wsteczna kompatybilność).
+    Zwraca (extractor, motion_only).
+    """
+    reid_cfg = config.get("reid", {})
+    sct_name = config.get("sct_tracker", {}).get("name", "")
+    extractor_key = reid_cfg.get("extractor") or reid_cfg.get("name")
+    enabled = bool(reid_cfg.get("enabled", True))
+
+    # ByteTrack zawsze motion-only (baseline)
+    if sct_name == "ByteTrack" or extractor_key == "none" or not enabled:
+        from reid_eval.feature_extraction import NoneExtractor
+
+        return NoneExtractor(min_crop_size=int(reid_cfg.get("min_crop_size", 10))), True
+
+    if extractor_key in (None, "", "vit_legacy"):
+        return (
+            ReIDExtractor(
+                model_name=reid_cfg.get("model_name", "google/vit-base-patch16-224-in21k"),
+                min_crop_size=int(reid_cfg.get("min_crop_size", 10)),
+            ),
+            False,
+        )
+
+    from reid_eval.feature_extraction import build_extractor, load_reid_config
+
+    bench = load_reid_config(reid_cfg.get("benchmark_config"))
+    if "appearance" in config:
+        bench.setdefault("appearance", {}).update(config["appearance"])
+    return build_extractor(str(extractor_key), bench), False
+
+
+class _LegacyReIDAdapter:
+    """Dopasowuje stary ReIDExtractor do API extract_from_frame / extract."""
+
+    def __init__(self, inner: ReIDExtractor):
+        self.inner = inner
+        self.name = "vit_legacy"
+        self.embedding_dim = 768
+        self.min_crop_size = inner.min_crop_size
+
+    def extract_from_frame(self, frame, box):
+        return self.inner.extract_features(frame, box)
+
+    def extract(self, crops):
+        import numpy as np
+
+        return np.zeros((len(crops), self.embedding_dim), dtype=np.float32)
+
 
 
 def load_detector(model_name: str, device):
@@ -104,9 +149,7 @@ def _boxes_to_numpy(result) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     return xyxy, conf, cls
 
 
-# ==========================================
 # 1. PROCES POJEDYNCZEJ KAMERY
-# ==========================================
 def camera_worker(camera_id, source, matrix_path, output_queue, worker_cfg, source_type="opencv", max_frames=None):
     device = get_torch_device()
     print(f"[Kamera {camera_id}] Urządzenie: {device}")
@@ -117,17 +160,28 @@ def camera_worker(camera_id, source, matrix_path, output_queue, worker_cfg, sour
     video_name = worker_cfg.get("video_name")
 
     model = load_detector(detection_cfg["model"], device)
-    reid_extractor = ReIDExtractor(
-        model_name=reid_cfg["model_name"],
-        min_crop_size=reid_cfg["min_crop_size"],
-    )
-    # Uniwersalny adapter SCT — parametry z experiment.yaml, update() klatka po klatce
+    reid_extractor, motion_only = worker_cfg.get("reid_bundle", (None, False))
+    if reid_extractor is None:
+        reid_extractor, motion_only = _build_runtime_reid(experiment_config)
+        if isinstance(reid_extractor, ReIDExtractor):
+            reid_extractor = _LegacyReIDAdapter(reid_extractor)
+    # Uniwersalny adapter SCT — ten sam obiekt ekstraktora (zawężone B)
     sct_tracker = SCTTrackerAdapter(
         experiment_config,
         tracker_name=sct_name,
         device=device,
         video_name=video_name,
+        reid_extractor=None if motion_only else reid_extractor,
     )
+
+    motion_cfg = experiment_config.get("motion_validation", {})
+    motion_validator = MotionMaskValidator(motion_cfg) if motion_cfg.get("enabled", True) else None
+    if motion_validator is not None and motion_validator.enabled:
+        print(
+            f"[Kamera {camera_id}] Motion-mask validation (MOG2) WŁĄCZONA "
+            f"(warmup={motion_validator.cfg.get('warmup_frames')})"
+        )
+    tracks_from_previous_frame: list = []
 
     if not os.path.exists(matrix_path):
         print(f"[Kamera {camera_id}] BŁĄD: Brak macierzy {matrix_path}")
@@ -147,8 +201,21 @@ def camera_worker(camera_id, source, matrix_path, output_queue, worker_cfg, sour
             )
             xyxy, conf, cls = _boxes_to_numpy(results[0])
 
+            # 1b) Heurystyczna walidacja YOLO vs maska MOG2 (przed SCT)
+            motion_meta_by_box: dict[tuple, dict] = {}
+            if motion_validator is not None and motion_validator.enabled:
+                xyxy, conf, cls, motion_meta, mv_stats = motion_validator.validate_detections(
+                    frame, xyxy, conf, cls, tracks_from_previous_frame=tracks_from_previous_frame
+                )
+                for box, m in zip(xyxy, motion_meta):
+                    key = (float(box[0]), float(box[1]), float(box[2]), float(box[3]))
+                    motion_meta_by_box[key] = m
+                if frame_idx == 1 or frame_idx % 30 == 0 or mv_stats.n_rejected > 0:
+                    print(format_stats_log(camera_id, frame_idx, mv_stats, n_tracks=len(tracks_from_previous_frame)))
+
             # 2) Lokalny tracker SCT
             tracks = sct_tracker.update(xyxy, conf, cls, frame)
+            tracks_from_previous_frame = list(tracks)
 
             frame_detections = []
             for trk in tracks:
@@ -160,16 +227,60 @@ def camera_worker(camera_id, source, matrix_path, output_queue, worker_cfg, sour
                 point_bev = cv2.perspectiveTransform(point_camera, H)
                 bx, by = int(point_bev[0][0][0]), int(point_bev[0][0][1])
 
-                reid_vector = reid_extractor.extract_features(frame, np.array([x1, y1, x2, y2], dtype=np.float32))
+                # Najbliższa meta walidacji (IoU z przefiltrowanymi detekcjami)
+                motion_info = {
+                    "foreground_ratio": None,
+                    "bottom_ratio": None,
+                    "symmetric_difference_ratio": None,
+                    "motion_status": "n/a",
+                    "validated": True,
+                    "soft_penalty_confidence": 0.0,
+                    "soft_penalty_global": 0.0,
+                }
+                if motion_meta_by_box:
+                    best_iou = -1.0
+                    best_meta = None
+                    for (mx1, my1, mx2, my2), m in motion_meta_by_box.items():
+                        iou = iou_xyxy((x1, y1, x2, y2), (mx1, my1, mx2, my2))
+                        if iou > best_iou:
+                            best_iou = iou
+                            best_meta = m
+                    if best_meta is not None and best_iou >= 0.1:
+                        motion_info = best_meta
 
-                if reid_vector is not None:
+                # Kara globalna (osobna od korekty conf przed SCT)
+                global_pen = float(motion_info.get("soft_penalty_global") or 0.0)
+
+                if motion_only:
                     frame_detections.append({
                         "bev": (bx, by),
-                        "reid": reid_vector,
+                        "reid": None,
                         "box": (x1_i, y1_i, x2_i, y2_i),
                         "camera_id": camera_id,
                         "local_track_id": trk["track_id"],
+                        "motion": motion_info,
+                        "motion_soft_penalty": global_pen,
                     })
+                else:
+                    if hasattr(reid_extractor, "extract_from_frame"):
+                        reid_vector = reid_extractor.extract_from_frame(
+                            frame, np.array([x1, y1, x2, y2], dtype=np.float32)
+                        )
+                    else:
+                        reid_vector = reid_extractor.extract_features(
+                            frame, np.array([x1, y1, x2, y2], dtype=np.float32)
+                        )
+
+                    if reid_vector is not None:
+                        frame_detections.append({
+                            "bev": (bx, by),
+                            "reid": reid_vector,
+                            "box": (x1_i, y1_i, x2_i, y2_i),
+                            "camera_id": camera_id,
+                            "local_track_id": trk["track_id"],
+                            "motion": motion_info,
+                            "motion_soft_penalty": global_pen,
+                        })
 
             if frame_detections:
                 output_queue.put({
@@ -187,9 +298,7 @@ def camera_worker(camera_id, source, matrix_path, output_queue, worker_cfg, sour
     print(f"[Kamera {camera_id}] Zakończyła przetwarzanie.")
 
 
-# ==========================================
-# 2. JEDEN PRZEBIEG (jedna sekwencja / jeden dataset run)
-# ==========================================
+
 def run_sequence(config, run_info, start_method_set=True, max_frames=None):
     detection_cfg = config["detection"]
     global_cfg = config["global_tracker"]
@@ -206,14 +315,20 @@ def run_sequence(config, run_info, start_method_set=True, max_frames=None):
         max_visual_cost=global_cfg["max_visual_cost"],
         max_spatial_dist=global_cfg["max_spatial_dist"],
         max_missed_frames=global_cfg["max_missed_frames"],
+        motion_only=bool(config.get("reid", {}).get("extractor") == "none"
+                         or not config.get("reid", {}).get("enabled", True)
+                         or sct_name == "ByteTrack"),
     )
 
+    # Jeden ekstraktor na cały run — tworzony w parent i przekazywany do workerów (spawn pickle)
+    # Przy multiprocessing spawn model ładujemy w workerze (bezpieczniej dla CUDA/MPS).
     worker_cfg = {
         "detection": detection_cfg,
         "reid": config["reid"],
         "config": config,
         "sct_name": sct_name,
         "video_name": run_info["seq_name"],
+        "reid_bundle": (None, False),  # budowane w camera_worker
     }
 
     if max_frames is not None:

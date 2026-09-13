@@ -39,3 +39,8 @@ TrackEval/
 *.weights
 
 .cursor/
+
+# Runtime configs z e2e_evaluation
+configs/_reid_runtime_*.yaml
+results/reid/
+data/WILDTRACK_MOT/
