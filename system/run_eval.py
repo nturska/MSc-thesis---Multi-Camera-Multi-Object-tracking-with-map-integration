@@ -50,7 +50,8 @@ def run_evaluation(config_path=None, dataset=None, seq_name=None, tracker_name=N
         "--SKIP_SPLIT_FOL", "True",
     ]
     if seq_name:
-        command.extend(["--SEQ_INFO", seq_name])
+        seq_list = [seq_name] if isinstance(seq_name, str) else list(seq_name)
+        command.extend(["--SEQ_INFO", *seq_list])
 
     print(f"Dataset: {dataset_name} | GT: {gt_folder} | tracker: {tracker_name} | seq: {seq_name}")
     subprocess.run(command, check=True)
@@ -61,8 +62,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="TrackEval — MOT17 / WILDTRACK")
     parser.add_argument("--config", default=None)
     parser.add_argument("--dataset", choices=["mot17", "wildtrack"], default=None)
-    parser.add_argument("--seq", dest="seq_name", default=None)
     parser.add_argument("--tracker-name", default=None)
+    parser.add_argument("--seq", dest="seq_name", nargs="+", default=None,
+        help="Jedna lub więcej nazw sekwencji, np. MOT17-02-FRCNN MOT17-04-FRCNN")
     args = parser.parse_args()
     try:
         run_evaluation(
