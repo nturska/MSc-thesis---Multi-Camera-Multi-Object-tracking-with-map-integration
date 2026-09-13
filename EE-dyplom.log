@@ -1,4 +1,4 @@
-This is XeTeX, Version 3.141592653-2.6-0.999998 (TeX Live 2026) (preloaded format=xelatex 2026.7.6)  13 SEP 2026 15:56
+This is XeTeX, Version 3.141592653-2.6-0.999998 (TeX Live 2026) (preloaded format=xelatex 2026.7.6)  13 SEP 2026 22:21
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
@@ -1588,1240 +1588,27 @@ Rozdział 1.
 
 ]
 Rozdział 2.
-
-LaTeX Warning: Citation 'kreugle' on page 3 undefined on input line 13.
-
-
-LaTeX Warning: Citation 'szeliski2022' on page 3 undefined on input line 21.
-
-
-LaTeX Warning: Citation 'gonzalezwoods' on page 3 undefined on input line 33.
-
-
-LaTeX Warning: Citation 'gonzalezwoods' on page 3 undefined on input line 39.
-
 [3]
-
-LaTeX Warning: Citation 'gonzalezwoods' on page 4 undefined on input line 43.
-
-
-LaTeX Warning: Citation 'hartleyzisserman' on page 4 undefined on input line 56.
-
-
-LaTeX Warning: Citation 'szeliski2022' on page 4 undefined on input line 62.
-
-
-LaTeX Warning: Citation 'szeliski2022' on page 4 undefined on input line 68.
-
 
 LaTeX Font Warning: Font shape `TU/LatinModernMath(0)/bx/n' undefined
 (Font)              using `TU/LatinModernMath(0)/m/n' instead on input line 70.
 
-
-LaTeX Warning: Citation 'hartleyzisserman' on page 4 undefined on input line 73.
-
-
-LaTeX Warning: Citation 'szeliski2022' on page 4 undefined on input line 78.
-
 [4]
-
-LaTeX Warning: Citation 'zhang2000' on page 5 undefined on input line 104.
-
-
-LaTeX Warning: Citation 'szeliski2022' on page 5 undefined on input line 104.
-
-
-LaTeX Warning: Citation 'zivkovic2004' on page 5 undefined on input line 122.
-
-
 Underfull \hbox (badness 1082) in paragraph at lines 117--123
 \TU/LatinModernSans(1)/m/n/10.95 Technika odejmowania tła \TU/LatinModernSans(1)/m/it/10.95 (ang. background subtraction) \TU/LatinModernSans(1)/m/n/10.95 umożliwia rozpoznanie ruchomych
  []
 
 File: rysunki/background-substraction.jpg Graphic file (type bmp)
 <rysunki/background-substraction.jpg>
-
-LaTeX Warning: Citation 'background_subtraction' on page 5 undefined on input line 128.
-
-
-LaTeX Warning: Citation 'background_subtraction' on page 5 undefined on input line 128.
-
-[5]
-
-LaTeX Warning: Citation 'zivkovic2004' on page 6 undefined on input line 141.
-
-
-LaTeX Warning: Citation 'stauffer1999' on page 6 undefined on input line 145.
-
-
-LaTeX Warning: Citation 'zivkovic2004' on page 6 undefined on input line 145.
-
-
-LaTeX Warning: Citation 'stauffer1999' on page 6 undefined on input line 154.
-
-
-LaTeX Warning: Citation 'zivkovic2004' on page 6 undefined on input line 154.
-
-
-LaTeX Warning: Citation 'stauffer1999' on page 6 undefined on input line 157.
-
-
-LaTeX Warning: Citation 'zivkovic2004' on page 6 undefined on input line 157.
-
-
-LaTeX Warning: Citation 'stauffer1999' on page 6 undefined on input line 159.
-
-
-LaTeX Warning: Citation 'zivkovic2004' on page 6 undefined on input line 159.
-
-[6]
-
-LaTeX Warning: Citation 'stauffer1999' on page 7 undefined on input line 162.
-
-
-LaTeX Warning: Citation 'zivkovic2004' on page 7 undefined on input line 162.
-
-
-LaTeX Warning: Citation 'stauffer1999' on page 7 undefined on input line 165.
-
-
-LaTeX Warning: Citation 'stauffer1999' on page 7 undefined on input line 166.
-
-
-LaTeX Warning: Citation 'zivkovic2004' on page 7 undefined on input line 166.
-
-
-LaTeX Warning: Citation 'stauffer1999' on page 7 undefined on input line 168.
-
-
-LaTeX Warning: Citation 'stauffer1999' on page 7 undefined on input line 170.
-
-
-LaTeX Warning: Citation 'stauffer1999' on page 7 undefined on input line 171.
-
-
-LaTeX Warning: Citation 'zivkovic2004' on page 7 undefined on input line 171.
-
-
-LaTeX Warning: Citation 'stauffer1999' on page 7 undefined on input line 189.
-
-
-LaTeX Warning: Citation 'zivkovic2006' on page 7 undefined on input line 189.
-
-
-LaTeX Warning: Citation 'stauffer1999' on page 7 undefined on input line 192.
-
-
-LaTeX Warning: Citation 'stauffer1999' on page 7 undefined on input line 193.
-
-
-LaTeX Warning: Citation 'zivkovic2004' on page 7 undefined on input line 199.
-
-
-LaTeX Warning: Citation 'zivkovic2006' on page 7 undefined on input line 199.
-
-
-LaTeX Warning: Citation 'zivkovic2004' on page 7 undefined on input line 200.
-
-
-LaTeX Warning: Citation 'zivkovic2004' on page 7 undefined on input line 208.
-
-
-LaTeX Warning: Citation 'zivkovic2004' on page 7 undefined on input line 210.
-
-
-LaTeX Warning: Citation 'zivkovic2004' on page 7 undefined on input line 212.
-
-[7]
-
-LaTeX Warning: Citation 'zivkovic2004' on page 8 undefined on input line 219.
-
-
-LaTeX Warning: Citation 'zivkovic2004' on page 8 undefined on input line 221.
-
-
-LaTeX Warning: Citation 'zivkovic2004' on page 8 undefined on input line 222.
-
-
-LaTeX Warning: Citation 'zivkovic2004' on page 8 undefined on input line 230.
-
-
-LaTeX Warning: Citation 'zivkovic2004' on page 8 undefined on input line 231.
-
-
-LaTeX Warning: Citation 'zivkovic2004' on page 8 undefined on input line 234.
-
-
-LaTeX Warning: Citation 'zivkovic2006' on page 8 undefined on input line 234.
-
-
-LaTeX Warning: Citation 'elgammal2000' on page 8 undefined on input line 241.
-
-
-LaTeX Warning: Citation 'elgammal2000' on page 8 undefined on input line 244.
-
-
-LaTeX Warning: Citation 'zivkovic2006' on page 8 undefined on input line 257.
-
-
-LaTeX Warning: Citation 'terrell1992' on page 8 undefined on input line 259.
-
-[8]
-
-LaTeX Warning: Citation 'terrell1992' on page 9 undefined on input line 261.
-
-
-LaTeX Warning: Citation 'terrell1992' on page 9 undefined on input line 277.
-
-
-LaTeX Warning: Citation 'zivkovic2006' on page 9 undefined on input line 279.
-
-
-LaTeX Warning: Citation 'zivkovic2006' on page 9 undefined on input line 287.
-
-
-LaTeX Warning: Citation 'mittal2004' on page 9 undefined on input line 287.
-
-
-LaTeX Warning: Citation 'zivkovic2006' on page 9 undefined on input line 292.
-
-
-LaTeX Warning: Citation 'zivkovic2006' on page 9 undefined on input line 300.
-
-
-LaTeX Warning: Citation 'cucchiara2003' on page 9 undefined on input line 300.
-
-
-LaTeX Warning: Citation 'prati2003' on page 9 undefined on input line 309.
-
-
-LaTeX Warning: Citation 'zivkovic2006' on page 9 undefined on input line 309.
-
-
-LaTeX Warning: Citation 'opencv2025' on page 9 undefined on input line 309.
-
-
-LaTeX Warning: Citation 'zivkovic2006' on page 9 undefined on input line 311.
-
-
-LaTeX Warning: Citation 'opencv2025' on page 9 undefined on input line 311.
-
-
-LaTeX Warning: Citation 'zivkovic2006' on page 9 undefined on input line 312.
-
-
-LaTeX Warning: Citation 'opencv2025' on page 9 undefined on input line 312.
-
-[9]
-
-LaTeX Warning: Citation 'zivkovic2006' on page 10 undefined on input line 317.
-
-
-LaTeX Warning: Citation 'cdnet2014' on page 10 undefined on input line 323.
-
-
-LaTeX Warning: Citation 'cdnet2014' on page 10 undefined on input line 328.
-
-
-LaTeX Warning: Citation 'cdnet2014' on page 10 undefined on input line 363.
-
-
-LaTeX Warning: Citation 'cdnet2014' on page 10 undefined on input line 370.
-
-[10]
-
-LaTeX Warning: Citation 'bouwmans2014' on page 11 undefined on input line 381.
-
-
-LaTeX Warning: Citation 'karbowiak2022' on page 11 undefined on input line 383.
-
-
-LaTeX Warning: Citation 'karbowiak2022' on page 11 undefined on input line 387.
-
-
-LaTeX Warning: Citation 'karbowiak2022' on page 11 undefined on input line 387.
-
-
-LaTeX Warning: Citation 'stauffer1999' on page 11 undefined on input line 408.
-
-
-LaTeX Warning: Citation 'karbowiak2022' on page 11 undefined on input line 412.
-
-
-LaTeX Warning: Citation 'karbowiak2022' on page 11 undefined on input line 414.
-
-
-LaTeX Warning: Citation 'karbowiak2022' on page 11 undefined on input line 420.
-
-[11]
-
-LaTeX Warning: Citation 'zivkovic2006' on page 12 undefined on input line 431.
-
-
-LaTeX Warning: Citation 'bouwmans2014' on page 12 undefined on input line 438.
-
-
-LaTeX Warning: Citation 'zivkovic2004' on page 12 undefined on input line 439.
-
-
-LaTeX Warning: Citation 'waghmare2026' on page 12 undefined on input line 441.
-
-
-LaTeX Warning: Citation 'waghmare2026' on page 12 undefined on input line 444.
-
-
-LaTeX Warning: Citation 'waghmare2026' on page 12 undefined on input line 446.
-
-
-LaTeX Warning: Citation 'waghmare2026' on page 12 undefined on input line 448.
-
-
-LaTeX Warning: Citation 'viola2001' on page 12 undefined on input line 462.
-
-
-LaTeX Warning: Citation 'viola2001' on page 12 undefined on input line 466.
-
-
-LaTeX Warning: Citation 'dalal2005' on page 12 undefined on input line 469.
-
-
-LaTeX Warning: Citation 'dalal2005' on page 12 undefined on input line 472.
-
-[12]
-
-LaTeX Warning: Citation 'krizhevsky2012imagenet' on page 13 undefined on input line 476.
-
-
-LaTeX Warning: Citation 'krizhevsky2012imagenet' on page 13 undefined on input line 478.
-
-
-LaTeX Warning: Citation 'girshick2014rich' on page 13 undefined on input line 486.
-
-
-LaTeX Warning: Citation 'girshick2015fast' on page 13 undefined on input line 489.
-
-
-LaTeX Warning: Citation 'ren2015faster' on page 13 undefined on input line 491.
-
-
-LaTeX Warning: Citation 'redmon2016yolo' on page 13 undefined on input line 504.
-
-
-LaTeX Warning: Citation 'wang2023yolov7' on page 13 undefined on input line 511.
-
-
-LaTeX Warning: Citation 'ultralytics2023yolov8' on page 13 undefined on input line 514.
-
-
-LaTeX Warning: Citation 'wang2024yolov9' on page 13 undefined on input line 516.
-
-[13]
-
-LaTeX Warning: Citation 'liu2016ssd' on page 14 undefined on input line 520.
-
-
-LaTeX Warning: Citation 'lin2017focal' on page 14 undefined on input line 527.
-
-
-LaTeX Warning: Citation 'lin2017focal' on page 14 undefined on input line 536.
-
-
-LaTeX Warning: Citation 'carion2020end' on page 14 undefined on input line 546.
-
-
-LaTeX Warning: Citation 'zhu2021deformable' on page 14 undefined on input line 554.
-
-[14]
-
-LaTeX Warning: Citation 'zhao2024detrs' on page 15 undefined on input line 562.
-
+[5] [6] [7] [8] [9] [10] [11] [12] [13] [14]
 
 LaTeX Warning: Citation '' on page 15 undefined on input line 570.
 
+[15] [16] [17] [18] [19] [20] [21] [22] [23] [24] [25] [26] [27] [28] [29] [30] [31] [32] [33] [34] [35] [36] [37] [38] [39] [40] [41] [42
 
-LaTeX Warning: Citation 'he2024' on page 15 undefined on input line 583.
-
-
-LaTeX Warning: Citation 'he2024' on page 15 undefined on input line 590.
-
-
-LaTeX Warning: Citation 'he2024' on page 15 undefined on input line 595.
-
-
-LaTeX Warning: Citation 'chen2018' on page 15 undefined on input line 602.
-
-
-LaTeX Warning: Citation 'he2024' on page 15 undefined on input line 602.
-
-[15]
-
-LaTeX Warning: Citation 'he2024' on page 16 undefined on input line 606.
-
-
-LaTeX Warning: Citation 'he2024' on page 16 undefined on input line 607.
-
-
-LaTeX Warning: Citation 'nikouei2025' on page 16 undefined on input line 614.
-
-
-LaTeX Warning: Citation 'cheng2026' on page 16 undefined on input line 614.
-
-
-LaTeX Warning: Citation 'cheng2026' on page 16 undefined on input line 618.
-
-
-LaTeX Warning: Citation 'cheng2026' on page 16 undefined on input line 619.
-
-
-LaTeX Warning: Citation 'cheng2026' on page 16 undefined on input line 620.
-
-
-LaTeX Warning: Citation 'nikouei2025' on page 16 undefined on input line 626.
-
-
-LaTeX Warning: Citation 'wille2026' on page 16 undefined on input line 628.
-
-
-LaTeX Warning: Citation 'yang2024' on page 16 undefined on input line 631.
-
-
-LaTeX Warning: Citation 'tang2026' on page 16 undefined on input line 634.
-
-[16]
-
-LaTeX Warning: Citation 'nikouei2025' on page 17 undefined on input line 638.
-
-
-LaTeX Warning: Citation 'nikouei2025' on page 17 undefined on input line 641.
-
-
-LaTeX Warning: Citation 'yang2024' on page 17 undefined on input line 646.
-
-
-LaTeX Warning: Citation 'yang2024' on page 17 undefined on input line 650.
-
-
-LaTeX Warning: Citation 'bewley2016' on page 17 undefined on input line 658.
-
-
-LaTeX Warning: Citation 'bewley2016' on page 17 undefined on input line 659.
-
-
-LaTeX Warning: Citation 'bewley2016' on page 17 undefined on input line 660.
-
-
-LaTeX Warning: Citation 'wojke2017' on page 17 undefined on input line 663.
-
-
-LaTeX Warning: Citation 'bewley2016' on page 17 undefined on input line 663.
-
-
-LaTeX Warning: Citation 'wojke2017' on page 17 undefined on input line 663.
-
-
-LaTeX Warning: Citation 'bewley2016' on page 17 undefined on input line 663.
-
-[17]
-
-LaTeX Warning: Citation 'kalman1960' on page 18 undefined on input line 672.
-
-
-LaTeX Warning: Citation 'bewley2016' on page 18 undefined on input line 672.
-
-
-LaTeX Warning: Citation 'bewley2016' on page 18 undefined on input line 675.
-
-
-LaTeX Warning: Citation 'kalman1960' on page 18 undefined on input line 678.
-
-
-LaTeX Warning: Citation 'kalman1960' on page 18 undefined on input line 687.
-
-
-LaTeX Warning: Citation 'kalman1960' on page 18 undefined on input line 694.
-
-
-LaTeX Warning: Citation 'kalman1960' on page 18 undefined on input line 698.
-
-
-LaTeX Warning: Citation 'ryspekov2026' on page 18 undefined on input line 698.
-
-[18]
-
-LaTeX Warning: Citation 'bewley2016' on page 19 undefined on input line 710.
-
-
-LaTeX Warning: Citation 'kuhn1955' on page 19 undefined on input line 710.
-
-
-LaTeX Warning: Citation 'kuhn1955' on page 19 undefined on input line 713.
-
-
-LaTeX Warning: Citation 'ristani2016' on page 19 undefined on input line 714.
-
-
-LaTeX Warning: Citation 'ristani2016' on page 19 undefined on input line 724.
-
-
-LaTeX Warning: Citation 'bewley2016' on page 19 undefined on input line 724.
-
-
-LaTeX Warning: Citation 'bewley2016' on page 19 undefined on input line 728.
-
-
-LaTeX Warning: Citation 'aharon2022' on page 19 undefined on input line 728.
-
-
-LaTeX Warning: Citation 'kuhn1955' on page 19 undefined on input line 733.
-
-
-LaTeX Warning: Citation 'ristani2016' on page 19 undefined on input line 733.
-
-[19]
-
-LaTeX Warning: Citation 'kuhn1955' on page 20 undefined on input line 737.
-
-
-LaTeX Warning: Citation 'kalal2012tld' on page 20 undefined on input line 750.
-
-
-LaTeX Warning: Citation 'bewley2016' on page 20 undefined on input line 764.
-
-
-LaTeX Warning: Citation 'wojke2017' on page 20 undefined on input line 765.
-
-
-LaTeX Warning: Citation 'bewley2016' on page 20 undefined on input line 766.
-
-
-LaTeX Warning: Citation 'bewley2016' on page 20 undefined on input line 767.
-
-
-LaTeX Warning: Citation 'wojke2017' on page 20 undefined on input line 767.
-
-
-Underfull \hbox (badness 1062) in paragraph at lines 764--768
-\TU/LatinModernSans(1)/m/n/10.95 algorytm SORT [[]], minimalistyczny algorytm łączący predykcję filtrem Kalmana
- []
-
-
-LaTeX Warning: Citation 'wojke2017' on page 20 undefined on input line 771.
-
-
-LaTeX Warning: Citation 'wojke2017' on page 20 undefined on input line 775.
-
-
-Underfull \hbox (badness 1527) in paragraph at lines 770--776
-\TU/LatinModernSans(1)/m/n/10.95 Rozwinięcie algorytmu SORT o mechanizm asocjacji oparty na głębokich cechach wizual-
- []
-
-[20]
-
-LaTeX Warning: Citation 'wang2020jde' on page 21 undefined on input line 782.
-
-
-LaTeX Warning: Citation 'zhang2021fairmot' on page 21 undefined on input line 782.
-
-
-LaTeX Warning: Citation 'zhang2021fairmot' on page 21 undefined on input line 787.
-
-
-LaTeX Warning: Citation 'zhang2021fairmot' on page 21 undefined on input line 791.
-
-
-LaTeX Warning: Citation 'li2023rethinking' on page 21 undefined on input line 791.
-
-
-LaTeX Warning: Citation 'zhang2021fairmot' on page 21 undefined on input line 793.
-
-
-LaTeX Warning: Citation 'aharon2022' on page 21 undefined on input line 795.
-
-
-LaTeX Warning: Citation 'zhang2022' on page 21 undefined on input line 795.
-
-
-LaTeX Warning: Citation 'zhang2022' on page 21 undefined on input line 798.
-
-
-LaTeX Warning: Citation 'aharon2022' on page 21 undefined on input line 813.
-
-[21]
-
-LaTeX Warning: Citation 'cao2023ocsort' on page 22 undefined on input line 823.
-
-
-LaTeX Warning: Citation 'cao2023ocsort' on page 22 undefined on input line 829.
-
-
-LaTeX Warning: Citation 'cao2023ocsort' on page 22 undefined on input line 832.
-
-
-LaTeX Warning: Citation 'cao2023ocsort' on page 22 undefined on input line 834.
-
-
-LaTeX Warning: Citation 'cao2023ocsort' on page 22 undefined on input line 835.
-
-
-LaTeX Warning: Citation 'cao2023ocsort' on page 22 undefined on input line 836.
-
-[22]
-
-LaTeX Warning: Citation 'maggiolino2023deepocsort' on page 23 undefined on input line 839.
-
-
-LaTeX Warning: Citation 'maggiolino2023deepocsort' on page 23 undefined on input line 843.
-
-
-LaTeX Warning: Citation 'maggiolino2023deepocsort' on page 23 undefined on input line 846.
-
-
-Overfull \hbox (27.66408pt too wide) in paragraph at lines 839--847
-[]\TU/LatinModernSans(1)/m/n/10.95 Bezpośrednie rozwinięcie tego modelu stanowi algorytm Deep OC-- SORT [[]].
- []
-
-
-LaTeX Warning: Citation 'yang2024hybridsort' on page 23 undefined on input line 853.
-
-
-LaTeX Warning: Citation 'yang2024hybridsort' on page 23 undefined on input line 856.
-
-
-Underfull \hbox (badness 1137) in paragraph at lines 850--857
-\TU/LatinModernSans(1)/m/n/10.95 W 2023 został zaprezentowany algorytm Hybrid-- SORT, postawiono tezę, że dotychczasowe
- []
-
-
-LaTeX Warning: Citation 'yang2024hybridsort' on page 23 undefined on input line 860.
-
-
-LaTeX Warning: Citation 'yang2024hybridsort' on page 23 undefined on input line 862.
-
-
-LaTeX Warning: Citation 'yang2024hybridsort' on page 23 undefined on input line 862.
-
-
-LaTeX Warning: Citation 'yang2024hybridsort' on page 23 undefined on input line 863.
-
-
-LaTeX Warning: Citation 'yang2024hybridsort' on page 23 undefined on input line 863.
-
-
-LaTeX Warning: Citation 'yang2024hybridsort' on page 23 undefined on input line 868.
-
-
-LaTeX Warning: Citation 'stanojevic2024boosttrackpp' on page 23 undefined on input line 876.
-
-
-LaTeX Warning: Citation 'stanojevic2024boosttrack' on page 23 undefined on input line 876.
-
-[23]
-
-LaTeX Warning: Citation 'stanojevic2024boosttrackpp' on page 24 undefined on input line 879.
-
-
-LaTeX Warning: Citation 'stanojevic2024boosttrackpp' on page 24 undefined on input line 882.
-
-
-LaTeX Warning: Citation 'stanojevic2024boosttrackpp' on page 24 undefined on input line 885.
-
-
-LaTeX Warning: Citation 'stanojevic2024boosttrackpp' on page 24 undefined on input line 887.
-
-
-LaTeX Warning: Citation 'stanojevic2024boosttrackpp' on page 24 undefined on input line 888.
-
-
-LaTeX Warning: Citation 'stanojevic2024boosttrackpp' on page 24 undefined on input line 892.
-
-
-LaTeX Warning: Citation 'stanojevic2024boosttrackpp' on page 24 undefined on input line 896.
-
-
-LaTeX Warning: Citation 'shim2025tracktrack' on page 24 undefined on input line 902.
-
-
-LaTeX Warning: Citation 'shim2025tracktrack' on page 24 undefined on input line 908.
-
-[24]
-
-LaTeX Warning: Citation 'shim2025tracktrack' on page 25 undefined on input line 911.
-
-
-LaTeX Warning: Citation 'shim2025tracktrack' on page 25 undefined on input line 913.
-
-
-LaTeX Warning: Citation 'shim2025tracktrack' on page 25 undefined on input line 913.
-
-
-LaTeX Warning: Citation 'shim2025tracktrack' on page 25 undefined on input line 914.
-
-
-LaTeX Warning: Citation 'shim2025tracktrack' on page 25 undefined on input line 914.
-
-
-Underfull \hbox (badness 1728) in paragraph at lines 914--915
-\TU/LatinModernSans(1)/m/n/10.95 tuje końcowe współrzędne stabilnie śledzonych pieszych jako nienaruszalne i aplikuje
- []
-
-
-LaTeX Warning: Citation 'shim2025tracktrack' on page 25 undefined on input line 919.
-
-[25]
-
-LaTeX Warning: Citation 'bernardin2008' on page 26 undefined on input line 945.
-
-
-LaTeX Warning: Citation 'bernardin2008' on page 26 undefined on input line 948.
-
-
-LaTeX Warning: Citation 'milan2016' on page 26 undefined on input line 948.
-
-
-LaTeX Warning: Citation 'bernardin2008' on page 26 undefined on input line 954.
-
-
-Underfull \hbox (badness 1609) in paragraph at lines 954--955
-\TU/LatinModernSans(1)/m/n/10.95 sowania przestrzennego ramek ograniczających dla poprawnie skojarzonych par obiek-
- []
-
-
-LaTeX Warning: Citation 'ristani2016' on page 26 undefined on input line 962.
-
-
-LaTeX Warning: Citation 'ristani2016' on page 26 undefined on input line 965.
-
-
-LaTeX Warning: Citation 'luiten2021hota' on page 26 undefined on input line 976.
-
-[26]
-
-LaTeX Warning: Citation 'milan2016' on page 27 undefined on input line 1010.
-
-
-LaTeX Warning: Citation 'milan2016' on page 27 undefined on input line 1010.
-
-
-LaTeX Warning: Citation 'zhang2022' on page 27 undefined on input line 1010.
-
-[27]
-
-LaTeX Warning: Citation 'dendorfer2020' on page 28 undefined on input line 1012.
-
-
-LaTeX Warning: Citation 'sun2022dancetrack' on page 28 undefined on input line 1013.
-
-
-LaTeX Warning: Citation 'ristani2016' on page 28 undefined on input line 1030.
-
-
-LaTeX Warning: Citation 'ristani2016' on page 28 undefined on input line 1034.
-
-
-LaTeX Warning: Citation 'nvidia_mtmc' on page 28 undefined on input line 1034.
-
-
-LaTeX Warning: Citation 'nvidia_mtmc' on page 28 undefined on input line 1038.
-
-
-LaTeX Warning: Citation 'woo2024' on page 28 undefined on input line 1042.
-
-
-LaTeX Warning: Citation 'ristani2016' on page 28 undefined on input line 1048.
-
-
-LaTeX Warning: Citation 'ristani2016' on page 28 undefined on input line 1050.
-
-[28]
-
-LaTeX Warning: Citation 'nvidia_mtmc' on page 29 undefined on input line 1058.
-
-
-LaTeX Warning: Citation 'riu2024' on page 29 undefined on input line 1058.
-
-
-LaTeX Warning: Citation 'woo2024' on page 29 undefined on input line 1060.
-
-
-LaTeX Warning: Citation 'woo2024' on page 29 undefined on input line 1064.
-
-
-LaTeX Warning: Citation 'ristani2016' on page 29 undefined on input line 1064.
-
-
-LaTeX Warning: Citation 'bewley2016' on page 29 undefined on input line 1068.
-
-
-LaTeX Warning: Citation 'aharon2022' on page 29 undefined on input line 1068.
-
-
-LaTeX Warning: Citation 'ristani2016' on page 29 undefined on input line 1071.
-
-
-LaTeX Warning: Citation 'riu2024' on page 29 undefined on input line 1071.
-
-
-LaTeX Warning: Citation 'woo2024' on page 29 undefined on input line 1075.
-
-
-LaTeX Warning: Citation 'riu2024' on page 29 undefined on input line 1080.
-
-
-LaTeX Warning: Citation 'ristani2016' on page 29 undefined on input line 1083.
-
-
-LaTeX Warning: Citation 'riu2024' on page 29 undefined on input line 1083.
-
-
-LaTeX Warning: Citation 'nvidia_mtmc' on page 29 undefined on input line 1088.
-
-
-LaTeX Warning: Citation 'nvidia_mtmc' on page 29 undefined on input line 1092.
-
-[29]
-
-LaTeX Warning: Citation 'fleuret2008' on page 30 undefined on input line 1111.
-
-
-LaTeX Warning: Citation 'fleuret2008' on page 30 undefined on input line 1118.
-
-
-LaTeX Warning: Citation 'mandeljc2013tracking' on page 30 undefined on input line 1118.
-
-
-LaTeX Warning: Citation 'fleuret2008' on page 30 undefined on input line 1122.
-
-
-LaTeX Warning: Citation 'fleuret2008' on page 30 undefined on input line 1127.
-
-
-LaTeX Warning: Citation 'fleuret2008' on page 30 undefined on input line 1129.
-
-
-LaTeX Warning: Citation 'fleuret2008' on page 30 undefined on input line 1132.
-
-
-LaTeX Warning: Citation 'mandeljc2013tracking' on page 30 undefined on input line 1132.
-
-
-LaTeX Warning: Citation 'fleuret2008' on page 30 undefined on input line 1136.
-
-[30]
-
-LaTeX Warning: Citation 'fleuret2008' on page 31 undefined on input line 1142.
-
-
-LaTeX Warning: Citation 'fleuret2008' on page 31 undefined on input line 1150.
-
-
-LaTeX Warning: Citation 'fleuret2008' on page 31 undefined on input line 1164.
-
-
-LaTeX Warning: Citation 'fleuret2008' on page 31 undefined on input line 1167.
-
-
-LaTeX Warning: Citation 'fleuret2008' on page 31 undefined on input line 1172.
-
-
-LaTeX Warning: Citation 'fleuret2008' on page 31 undefined on input line 1174.
-
-
-LaTeX Warning: Citation 'fleuret2008' on page 31 undefined on input line 1179.
-
-
-LaTeX Warning: Citation 'fleuret2008' on page 31 undefined on input line 1186.
-
-
-LaTeX Warning: Citation 'fleuret2008' on page 31 undefined on input line 1188.
-
-
-LaTeX Warning: Citation 'mandeljc2013tracking' on page 31 undefined on input line 1190.
-
-
-LaTeX Warning: Citation 'mandeljc2013tracking' on page 31 undefined on input line 1191.
-
-[31]
-
-LaTeX Warning: Citation 'ristani2016' on page 32 undefined on input line 1202.
-
-
-LaTeX Warning: Citation 'zheng2016person' on page 32 undefined on input line 1202.
-
-
-LaTeX Warning: Citation 'zheng2016person' on page 32 undefined on input line 1205.
-
-
-LaTeX Warning: Citation 'zheng2017wild' on page 32 undefined on input line 1205.
-
-
-LaTeX Warning: Citation 'ristani2016' on page 32 undefined on input line 1209.
-
-
-LaTeX Warning: Citation 'zheng2016person' on page 32 undefined on input line 1209.
-
-
-LaTeX Warning: Citation 'zheng2016person' on page 32 undefined on input line 1211.
-
-
-LaTeX Warning: Citation 'zheng2017wild' on page 32 undefined on input line 1212.
-
-
-LaTeX Warning: Citation 'liao2015' on page 32 undefined on input line 1215.
-
-
-LaTeX Warning: Citation 'liao2015' on page 32 undefined on input line 1219.
-
-
-LaTeX Warning: Citation 'zheng2016person' on page 32 undefined on input line 1219.
-
-
-LaTeX Warning: Citation 'rao2023' on page 32 undefined on input line 1222.
-
-
-LaTeX Warning: Citation 'ristani2016' on page 32 undefined on input line 1225.
-
-
-LaTeX Warning: Citation 'zheng2017wild' on page 32 undefined on input line 1225.
-
-
-LaTeX Warning: Citation 'liao2015' on page 32 undefined on input line 1227.
-
-
-LaTeX Warning: Citation 'zheng2017wild' on page 32 undefined on input line 1227.
-
-[32]
-
-LaTeX Warning: Citation 'zheng2016person' on page 33 undefined on input line 1235.
-
-
-Underfull \hbox (badness 1014) in paragraph at lines 1232--1237
-\TU/LatinModernSans(1)/m/n/10.95 i fotometryczne sceny oraz na optymalizacji klasycznych miar odległości (\TU/LatinModernSans(1)/m/it/10.95 ang. metric lear-
- []
-
-
-LaTeX Warning: Citation 'farenzena2010person' on page 33 undefined on input line 1238.
-
-
-LaTeX Warning: Citation 'liao2015' on page 33 undefined on input line 1239.
-
-
-LaTeX Warning: Citation 'liao2015' on page 33 undefined on input line 1239.
-
-
-LaTeX Warning: Citation 'liao2015' on page 33 undefined on input line 1239.
-
-
-LaTeX Warning: Citation 'liao2015' on page 33 undefined on input line 1239.
-
-
-LaTeX Warning: Citation 'liao2015' on page 33 undefined on input line 1239.
-
-
-LaTeX Warning: Citation 'hermans2017defense' on page 33 undefined on input line 1248.
-
-
-LaTeX Warning: Citation 'zheng2017wild' on page 33 undefined on input line 1252.
-
-
-LaTeX Warning: Citation 'zheng2017wild' on page 33 undefined on input line 1256.
-
-[33]
-
-LaTeX Warning: Citation 'hermans2017defense' on page 34 undefined on input line 1260.
-
-
-LaTeX Warning: Citation 'hermans2017defense' on page 34 undefined on input line 1266.
-
-
-LaTeX Warning: Citation 'hermans2017defense' on page 34 undefined on input line 1268.
-
-
-LaTeX Warning: Citation 'hermans2017defense' on page 34 undefined on input line 1276.
-
-
-LaTeX Warning: Citation 'hermans2017defense' on page 34 undefined on input line 1276.
-
-
-LaTeX Warning: Citation 'ristani2016' on page 34 undefined on input line 1283.
-
-
-LaTeX Warning: Citation 'zheng2016person' on page 34 undefined on input line 1283.
-
-
-LaTeX Warning: Citation 'zheng2017wild' on page 34 undefined on input line 1286.
-
-
-LaTeX Warning: Citation 'zheng2017wild' on page 34 undefined on input line 1286.
-
-
-LaTeX Warning: Citation 'zheng2017wild' on page 34 undefined on input line 1286.
-
-
-Overfull \hbox (18.55019pt too wide) in paragraph at lines 1286--1287
-[]\TU/LatinModernSans(1)/b/n/10.95 IDE \TU/LatinModernSans(1)/m/n/10.95 (\TU/LatinModernSans(1)/m/it/10.95 ang. ID-- discriminative Embedding\TU/LatinModernSans(1)/m/n/10.95 ): Model wprowadzony przez Zhenga i in. [[]].
- []
-
-
-LaTeX Warning: Citation 'sun2018beyond' on page 34 undefined on input line 1287.
-
-
-LaTeX Warning: Citation 'sun2018beyond' on page 34 undefined on input line 1287.
-
-
-LaTeX Warning: Citation 'sun2018beyond' on page 34 undefined on input line 1287.
-
-
-Underfull \hbox (badness 4156) in paragraph at lines 1287--1288
-[]\TU/LatinModernSans(1)/b/n/10.95 PCB \TU/LatinModernSans(1)/m/n/10.95 (\TU/LatinModernSans(1)/m/it/10.95 ang. Part-- based Convolutional Baseline\TU/LatinModernSans(1)/m/n/10.95 ): Model zaproponowany przez Suna
- []
-
-
-Underfull \hbox (badness 1281) in paragraph at lines 1287--1288
-\TU/LatinModernSans(1)/m/n/10.95 i in. [[]] w celu rozwiązania problemu utraty informacji przestrzennych
- []
-
-[34]
-
-LaTeX Warning: Citation 'he2021transreid' on page 35 undefined on input line 1298.
-
-
-LaTeX Warning: Citation 'he2021transreid' on page 35 undefined on input line 1299.
-
-
-LaTeX Warning: Citation 'he2021transreid' on page 35 undefined on input line 1302.
-
-
-LaTeX Warning: Citation 'he2021transreid' on page 35 undefined on input line 1302.
-
-
-LaTeX Warning: Citation 'he2021transreid' on page 35 undefined on input line 1303.
-
-
-LaTeX Warning: Citation 'he2021transreid' on page 35 undefined on input line 1308.
-
-
-LaTeX Warning: Citation 'ristani2016' on page 35 undefined on input line 1316.
-
-
-LaTeX Warning: Citation 'ristani2016' on page 35 undefined on input line 1318.
-
-
-LaTeX Warning: Citation 'ge2020mutual' on page 35 undefined on input line 1318.
-
-
-LaTeX Warning: Citation 'ristani2016' on page 35 undefined on input line 1320.
-
-
-LaTeX Warning: Citation 'ge2020mutual' on page 35 undefined on input line 1320.
-
-[35]
-
-LaTeX Warning: Citation 'ge2020mutual' on page 36 undefined on input line 1325.
-
-
-LaTeX Warning: Citation 'ge2020mutual' on page 36 undefined on input line 1331.
-
-
-LaTeX Warning: Citation 'ge2020mutual' on page 36 undefined on input line 1334.
-
-
-LaTeX Warning: Citation 'ge2020mutual' on page 36 undefined on input line 1338.
-
-
-LaTeX Warning: Citation 'ge2020mutual' on page 36 undefined on input line 1342.
-
-
-LaTeX Warning: Citation 'hermans2017defense' on page 36 undefined on input line 1356.
-
-
-LaTeX Warning: Citation 'zheng2017wild' on page 36 undefined on input line 1356.
-
-
-LaTeX Warning: Citation 'ge2020mutual' on page 36 undefined on input line 1359.
-
-
-LaTeX Warning: Citation 'zheng2017wild' on page 36 undefined on input line 1359.
-
-
-LaTeX Warning: Citation 'zheng2017wild' on page 36 undefined on input line 1363.
-
-
-LaTeX Warning: Citation 'zheng2017wild' on page 36 undefined on input line 1364.
-
-[36]
-
-LaTeX Warning: Citation 'ge2020mutual' on page 37 undefined on input line 1367.
-
-
-LaTeX Warning: Citation 'zheng2017wild' on page 37 undefined on input line 1367.
-
-
-LaTeX Warning: Citation 'zheng2017wild' on page 37 undefined on input line 1367.
-
-
-LaTeX Warning: Citation 'sun2018beyond' on page 37 undefined on input line 1371.
-
-
-LaTeX Warning: Citation 'zheng2017wild' on page 37 undefined on input line 1373.
-
-
-LaTeX Warning: Citation 'sun2018beyond' on page 37 undefined on input line 1373.
-
-
-LaTeX Warning: Citation 'zheng2017wild' on page 37 undefined on input line 1373.
-
-
-LaTeX Warning: Citation 'zheng2017wild' on page 37 undefined on input line 1376.
-
-
-LaTeX Warning: Citation 'zheng2017wild' on page 37 undefined on input line 1380.
-
-
-LaTeX Warning: Citation 'zheng2017wild' on page 37 undefined on input line 1383.
-
-
-LaTeX Warning: Citation 'sun2018beyond' on page 37 undefined on input line 1392.
-
-[37]
-
-LaTeX Warning: Citation 'he2021transreid' on page 38 undefined on input line 1415.
-
-
-LaTeX Warning: Citation 'chao2019gaitset' on page 38 undefined on input line 1425.
-
-
-LaTeX Warning: Citation 'chao2019gaitset' on page 38 undefined on input line 1425.
-
-
-LaTeX Warning: Citation 'rao2023' on page 38 undefined on input line 1426.
-
-
-LaTeX Warning: Citation 'rao2023' on page 38 undefined on input line 1426.
-
-[38]
-
-LaTeX Warning: Citation 'fleuret2008' on page 39 undefined on input line 1435.
-
-
-LaTeX Warning: Citation 'li2023' on page 39 undefined on input line 1435.
-
-
-LaTeX Warning: Citation 'li2023' on page 39 undefined on input line 1441.
-
-
-LaTeX Warning: Citation 'zhao2024' on page 39 undefined on input line 1441.
-
-
-LaTeX Warning: Citation 'fleuret2008' on page 39 undefined on input line 1446.
-
-
-LaTeX Warning: Citation 'hartleyzisserman' on page 39 undefined on input line 1453.
-
-
-LaTeX Warning: Citation 'szeliski2022' on page 39 undefined on input line 1453.
-
-
-LaTeX Warning: Citation 'hartleyzisserman' on page 39 undefined on input line 1459.
-
-
-LaTeX Warning: Citation 'szeliski2022' on page 39 undefined on input line 1459.
-
-
-LaTeX Warning: Citation 'li2023' on page 39 undefined on input line 1463.
-
-
-LaTeX Warning: Citation 'jeong2016' on page 39 undefined on input line 1465.
-
-
-LaTeX Warning: Citation 'jeong2016' on page 39 undefined on input line 1471.
-
-
-LaTeX Warning: Citation 'li2023' on page 39 undefined on input line 1471.
-
-[39]
-
-LaTeX Warning: Citation 'mandeljc2013tracking' on page 40 undefined on input line 1478.
-
-
-LaTeX Warning: Citation 'mandeljc2013tracking' on page 40 undefined on input line 1482.
-
-
-LaTeX Warning: Citation 'mandeljc2013tracking' on page 40 undefined on input line 1486.
-
-
-LaTeX Warning: Citation 'fleuret2008' on page 40 undefined on input line 1488.
-
-
-LaTeX Warning: Citation 'li2023' on page 40 undefined on input line 1501.
-
-
-LaTeX Warning: Citation 'zhao2024' on page 40 undefined on input line 1501.
-
-
-LaTeX Warning: Citation 'li2023' on page 40 undefined on input line 1505.
-
-
-LaTeX Warning: Citation 'zhao2024' on page 40 undefined on input line 1505.
-
-
-LaTeX Warning: Citation 'fleuret2008' on page 40 undefined on input line 1512.
-
-[40]
-
-LaTeX Warning: Citation 'li2023' on page 41 undefined on input line 1519.
-
-
-LaTeX Warning: Citation 'philion2020' on page 41 undefined on input line 1522.
-
-
-LaTeX Warning: Citation 'zhao2024' on page 41 undefined on input line 1524.
-
-
-LaTeX Warning: Citation 'philion2020' on page 41 undefined on input line 1528.
-
-
-LaTeX Warning: Citation 'zhao2024' on page 41 undefined on input line 1528.
-
-
-LaTeX Warning: Citation 'li2022bevformer' on page 41 undefined on input line 1532.
-
-
-LaTeX Warning: Citation 'li2022bevformer' on page 41 undefined on input line 1536.
-
-
-LaTeX Warning: Citation 'li2023' on page 41 undefined on input line 1540.
-
-
-LaTeX Warning: Citation 'li2023' on page 41 undefined on input line 1543.
-
-
-LaTeX Warning: Citation 'zhao2024' on page 41 undefined on input line 1543.
-
-
-LaTeX Warning: Citation 'fleuret2008' on page 41 undefined on input line 1551.
-
-
-LaTeX Warning: Citation 'fleuret2008' on page 41 undefined on input line 1554.
-
-[41]
-
-LaTeX Warning: Citation 'woo2024' on page 42 undefined on input line 1562.
-
-
-LaTeX Warning: Citation 'riu2024' on page 42 undefined on input line 1562.
-
-[42]
+]
 Rozdział 3.
-[43
-
-] [44]
-
-LaTeX Warning: Citation 'milan2016' on page 45 undefined on input line 1640.
-
-
-LaTeX Warning: Reference `tab:mot17_grid_results_skondensowane' on page 45 undefined on input line 1658.
-
-
+[43] [44]
 Underfull \hbox (badness 4353) in paragraph at lines 1656--1660
 \TU/LatinModernSans(1)/m/n/10.95 Badania przeprowadzono dla trzech reprezentatywnych wartości progu ufności: $[][][][] \OMS/cmsy/m/n/10.95 2
  []
@@ -2829,124 +1616,93 @@ Underfull \hbox (badness 4353) in paragraph at lines 1656--1660
 [45] [46] [47]
 
 LaTeX Font Warning: Font shape `TU/LatinModernMono(0)/b/n' undefined
-(Font)              using `TU/LatinModernMono(0)/m/n' instead on input line 1784.
+(Font)              using `TU/LatinModernMono(0)/m/n' instead on input line 1786.
+
+[48] [49] [50]
+Underfull \hbox (badness 2644) in paragraph at lines 1926--1932
+\TU/LatinModernSans(1)/m/n/10.95 Mechanizm ten gwarantuje szybkie usunięcie przestarzałych klastrów tła (tzw. eliminacja
+ []
 
 
-LaTeX Warning: Citation 'zhou2019osnet' on page 48 undefined on input line 1785.
+Underfull \hbox (badness 5217) in paragraph at lines 1926--1932
+\TU/LatinModernSans(1)/m/n/10.95 temie wykorzystano gotową implementację tego algorytmu udostępnianą przez OpenCV
+ []
 
 
-LaTeX Warning: Citation 'pan2018ibn' on page 48 undefined on input line 1788.
-
-
-LaTeX Warning: Citation 'he2020fastreid' on page 48 undefined on input line 1788.
-
-
-LaTeX Warning: Citation 'luo2019bag' on page 48 undefined on input line 1788.
-
-
-LaTeX Warning: Citation 'hermans2017defense' on page 48 undefined on input line 1788.
-
-
-LaTeX Warning: Citation 'he2021transreid' on page 48 undefined on input line 1791.
-
-
-LaTeX Warning: Citation 'personvit' on page 48 undefined on input line 1794.
-
-[48] [49]
-
-LaTeX Warning: Citation 'opencv_changelog' on page 50 undefined on input line 1855.
-
-
-LaTeX Warning: Citation 'fleuret2008' on page 50 undefined on input line 1868.
-
-
-LaTeX Warning: Citation 'fleuret2008' on page 50 undefined on input line 1871.
-
-
-LaTeX Warning: Citation 'fleuret2008' on page 50 undefined on input line 1877.
-
-
-LaTeX Warning: Citation 'zivkovic2006' on page 50 undefined on input line 1890.
-
-
-LaTeX Warning: Citation 'zivkovic2004' on page 50 undefined on input line 1891.
-
-[50]
-
-LaTeX Warning: Citation 'zivkovic2004' on page 51 undefined on input line 1901.
-
-
-LaTeX Warning: Citation 'mallot1991' on page 51 undefined on input line 1906.
-
-
-LaTeX Warning: Citation 'opencv_changelog' on page 51 undefined on input line 1910.
-
-
-LaTeX Warning: Citation 'philion2020' on page 51 undefined on input line 1914.
-
-
-LaTeX Warning: Citation 'li2022bevformer' on page 51 undefined on input line 1915.
-
-
-LaTeX Warning: Citation 'opencv_changelog' on page 51 undefined on input line 1924.
+Underfull \hbox (badness 1478) in paragraph at lines 1926--1932
+\TU/LatinModernSans(1)/m/n/10.95 (\TU/LatinModernMono(0)/m/n/10.95 cv2.createBackgroundSubtractorMOG2\TU/LatinModernSans(1)/m/n/10.95 ), rozszerzoną o operację otwarcia morfologicznego
+ []
 
 [51] [52]
 Rozdział 4.
-File: rysunki/architektura.png Graphic file (type bmp)
-<rysunki/architektura.png>
 [53
 
 ] [54]
-Underfull \hbox (badness 1558) in paragraph at lines 2021--2021
+Underfull \hbox (badness 1558) in paragraph at lines 2097--2097
 []|\TU/LatinModernSans(1)/m/n/10.95 Minimalne prawdopodobieństwo uznania ramki
  []
 
 
-Overfull \hbox (107.00754pt too wide) in paragraph at lines 2016--2039
- [][] 
+Overfull \hbox (18.10658pt too wide) in paragraph at lines 2114--2120
+\TU/LatinModernSans(1)/m/n/10.95 gdzie $[][]$ to udział aktywnych pikseli maski MOG2 w obrębie ramki, $[][]$ to próg \TU/LatinModernMono(0)/b/n/10.95 min_foreground_ratio\TU/LatinModernSans(1)/m/n/10.95 ,
  []
 
-[55] [56]
-Underfull \hbox (badness 1038) in paragraph at lines 2089--2090
+[55]
+Overfull \hbox (11.4472pt too wide) in paragraph at lines 2139--2145
+[]\TU/LatinModernSans(1)/m/n/10.95 W ramach pracy jako docelowy, dedykowany ekstraktor cech wykorzystano OSNet (\TU/LatinModernMono(0)/b/n/10.95 osnet_x1_0\TU/LatinModernSans(1)/m/n/10.95 ) [[][]84[][]]
+ []
+
+[56]
+Underfull \hbox (badness 1038) in paragraph at lines 2175--2181
 []\TU/LatinModernSans(1)/b/n/10.95 Koszt wizualny: \TU/LatinModernSans(1)/m/n/10.95 Wyliczany przy pomocy zoptymalizowanej funkcji z biblioteki SciPy,
  []
 
-
-Underfull \hbox (badness 2608) in paragraph at lines 2093--2097
-[]\TU/LatinModernSans(1)/m/n/10.95 W celu redukcji obciążenia obliczeniowego wprowadzono zaporowe progi odcięcia (np.
+[57]
+Overfull \hbox (15.28941pt too wide) in paragraph at lines 2187--2191
+[]\TU/LatinModernSans(1)/m/n/10.95 W celu redukcji obciążenia obliczeniowego wprowadzono zaporowe progi odcięcia (\TU/LatinModernMono(0)/b/n/10.95 max_visual_cost\TU/LatinModernSans(1)/m/n/10.95 ,
  []
 
-[57]
-Underfull \hbox (badness 1297) in paragraph at lines 2100--2107
+
+Underfull \hbox (badness 1297) in paragraph at lines 2199--2206
 \TU/LatinModernSans(1)/m/n/10.95 Wygenerowana hybrydowa macierz kosztów stanowi wejście dla dyskretnej optymalizacji al-
  []
 
 
-Underfull \hbox (badness 1552) in paragraph at lines 2100--2107
+Underfull \hbox (badness 1552) in paragraph at lines 2199--2206
 \TU/LatinModernSans(1)/m/n/10.95 gorytmu węgierskiego (metody Kuhna-- Munkresa). Wykorzystano w tym celu implementację
+ []
+
+
+Underfull \hbox (badness 1112) in paragraph at lines 2213--2221
+[]\TU/LatinModernSans(1)/m/n/10.95 Nowe wykrycia, dla których algorytm węgierski nie zdołał dopasować istniejącej historii,
+ []
+
+
+Overfull \hbox (0.13719pt too wide) in paragraph at lines 2213--2221
+\TU/LatinModernSans(1)/m/n/10.95 za radzenie sobie z problemem martwych stref między polami widzenia kamer: gdy przechodzień trwale
  []
 
 (/usr/local/texlive/2026/texmf-dist/tex/generic/pgf/frontendlayer/tikz/libraries/tikzlibrarypositioning.code.tex
 File: tikzlibrarypositioning.code.tex 2025-08-29 v3.1.11a (3.1.11a)
 )
 LaTeX Font Info:    Font shape `TU/LatinModernMath(1)/m/n' will be
-(Font)              scaled to size 10.0pt on input line 2135.
+(Font)              scaled to size 10.0pt on input line 2232.
 LaTeX Font Info:    Font shape `TU/LatinModernMath(1)/m/n' will be
-(Font)              scaled to size 7.0pt on input line 2135.
+(Font)              scaled to size 7.0pt on input line 2232.
 LaTeX Font Info:    Font shape `TU/LatinModernMath(1)/m/n' will be
-(Font)              scaled to size 5.0pt on input line 2135.
+(Font)              scaled to size 5.0pt on input line 2232.
 LaTeX Font Info:    Font shape `TU/LatinModernMath(1)/m/it' will be
-(Font)              scaled to size 10.0pt on input line 2135.
+(Font)              scaled to size 10.0pt on input line 2232.
 LaTeX Font Info:    Font shape `TU/LatinModernMath(1)/m/it' will be
-(Font)              scaled to size 7.0pt on input line 2135.
+(Font)              scaled to size 7.0pt on input line 2232.
 LaTeX Font Info:    Font shape `TU/LatinModernMath(1)/m/it' will be
-(Font)              scaled to size 5.0pt on input line 2135.
+(Font)              scaled to size 5.0pt on input line 2232.
 LaTeX Font Info:    Font shape `TU/LatinModernMath(1)/m/n' will be
-(Font)              scaled to size 9.0pt on input line 2148.
+(Font)              scaled to size 9.0pt on input line 2239.
 LaTeX Font Info:    Font shape `TU/LatinModernMath(1)/m/it' will be
-(Font)              scaled to size 9.0pt on input line 2148.
+(Font)              scaled to size 9.0pt on input line 2239.
 
-Overfull \hbox (9.19786pt too wide) in paragraph at lines 2158--2159
+Overfull \hbox (9.19786pt too wide) in paragraph at lines 2246--2247
  [][] 
  []
 
@@ -2955,50 +1711,53 @@ Overfull \hbox (9.19786pt too wide) in paragraph at lines 2158--2159
 ]
 Rozdział 5.
 LaTeX Font Info:    Font shape `TU/LatinModernMath(1)/m/it' will be
-(Font)              scaled to size 10.95pt on input line 2175.
-[61] [62] [63] [64]
-Rozdział 6.
-[65
+(Font)              scaled to size 10.95pt on input line 2263.
+[61] [62]
+Overfull \hbox (18.10658pt too wide) in paragraph at lines 2352--2361
+\TU/LatinModernSans(1)/m/n/10.95 gdzie $[][]$ to udział aktywnych pikseli maski MOG2 w obrębie ramki, $[][]$ to próg \TU/LatinModernMono(0)/b/n/10.95 min_foreground_ratio\TU/LatinModernSans(1)/m/n/10.95 ,
+ []
 
-] [66
+[63] [64] [65] [66
+
+]
+Rozdział 6.
+[67] [68
 
 ]
 Rozdział 7.
-) [67] [68
+) [69] [70
 
-]
+] [71
 
-LaTeX Warning: Empty bibliography on input line 47.
+] [72] [73] [74] [75] [76] [77] [78
 
-(./symbole.tex)
+] (./symbole.tex)
 No file EE-dyplom.gls.
 No file EE-dyplom.acr.
 No file EE-dyplom.sls.
-[69
-
-] [70
+[79] [80
 
 ] (./EE-dyplom.lof)
 \tf@lof=\write11
 \openout11 = `EE-dyplom.lof'.
 
- [71] [72
+ [81] [82
 
 ] (./EE-dyplom.lot)
 \tf@lot=\write12
 \openout12 = `EE-dyplom.lot'.
 
- [73] [74
+ [83] [84
 
 ] (./EE-dyplom.app)
 \tf@app=\write13
 \openout13 = `EE-dyplom.app'.
 
- (./załączniki.tex [75] [76
+ (./załączniki.tex [85] [86
 
-] [77] [78
+] [87] [88
 
-]) [79] (./EE-dyplom.aux)
+]) [89] (./EE-dyplom.aux)
  ***********
 LaTeX2e <2025-11-01>
 L3 programming layer <2026-01-19>
@@ -3007,36 +1766,19 @@ L3 programming layer <2026-01-19>
 
 LaTeX Font Warning: Some font shapes were not available, defaults substituted.
 
-
-LaTeX Warning: There were undefined references.
-
-
-LaTeX Warning: Label(s) may have changed. Rerun to get cross-references right.
-
-
-Package rerunfilecheck Warning: File `EE-dyplom.out' has changed.
-(rerunfilecheck)                Rerun to get outlines right
-(rerunfilecheck)                or use package `bookmark'.
-
-Package rerunfilecheck Info: Checksums for `EE-dyplom.out':
-(rerunfilecheck)             Before: E1902BD5F5DA4E4E75CE6AC7C16F5C2A;23835
-(rerunfilecheck)             After:  2C0D4C6DBF9A7EF7A0B95585A7E6A3CB;23451.
-
-Package biblatex Warning: Please (re)run Biber on the file:
-(biblatex)                EE-dyplom
-(biblatex)                and rerun LaTeX afterwards.
-
+Package rerunfilecheck Info: File `EE-dyplom.out' has not changed.
+(rerunfilecheck)             Checksum: 7B1DBC786A822DB5573956AED290FDA0;24562.
 Package logreq Info: Writing requests to 'EE-dyplom.run.xml'.
 \openout1 = `EE-dyplom.run.xml'.
 
  ) 
 Here is how much of TeX's memory you used:
- 46992 strings out of 468168
- 975487 string characters out of 5432816
- 2161473 words of memory out of 5000000
- 74912 multiletter control sequences out of 15000+600000
- 637669 words of font info for 155 fonts, out of 8000000 for 9000
+ 47282 strings out of 468168
+ 988743 string characters out of 5432816
+ 2164439 words of memory out of 5000000
+ 75206 multiletter control sequences out of 15000+600000
+ 637645 words of font info for 152 fonts, out of 8000000 for 9000
  1348 hyphenation exceptions out of 8191
- 114i,13n,131p,2615b,6984s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 114i,13n,131p,2615b,6839s stack positions out of 10000i,1000n,20000p,200000b,200000s
 
-Output written on EE-dyplom.pdf (89 pages).
+Output written on EE-dyplom.pdf (99 pages).

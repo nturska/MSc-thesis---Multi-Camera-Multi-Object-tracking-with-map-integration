@@ -24,46 +24,46 @@
 \contentsline {subsection}{\numberline {2.2.5}Detekcja w trudnych warunkach}{16}{subsection.2.2.5}%
 \contentsline {section}{\numberline {2.3}Śledzenie wielu obiektów w pojedynczej kamerze}{17}{section.2.3}%
 \contentsline {subsection}{\numberline {2.3.1}Paradygmat śledzenia ścieżek \textit {(ang. tracking-by-detection)}}{17}{subsection.2.3.1}%
-\contentsline {subsection}{\numberline {2.3.2}Metody predykcji stanu i algorytmy skojarzenia}{18}{subsection.2.3.2}%
+\contentsline {subsection}{\numberline {2.3.2}Metody predykcji stanu i algorytmy skojarzenia}{17}{subsection.2.3.2}%
 \contentsline {subsubsection}{Filtr Kalmana}{18}{section*.10}%
-\contentsline {subsubsection}{Algorytm węgierski}{19}{section*.11}%
-\contentsline {subsection}{\numberline {2.3.3}Ewolucja kluczowych algorytmów śledzenia}{20}{subsection.2.3.3}%
-\contentsline {subsubsection}{Tło historyczne i przejście z SOT do MOT}{20}{section*.12}%
+\contentsline {subsubsection}{Algorytm węgierski}{18}{section*.11}%
+\contentsline {subsection}{\numberline {2.3.3}Ewolucja kluczowych algorytmów śledzenia}{19}{subsection.2.3.3}%
+\contentsline {subsubsection}{Tło historyczne i przejście z SOT do MOT}{19}{section*.12}%
 \contentsline {subsubsection}{SORT \textit {(ang. Simple Online and Realtime Tracking)}, 2016}{20}{section*.13}%
-\contentsline {subsubsection}{Deep SORT, 2017}{21}{section*.14}%
-\contentsline {subsubsection}{Modele Onse-Shot -- JDE i FairMOT, 2020}{21}{section*.15}%
+\contentsline {subsubsection}{Deep SORT, 2017}{20}{section*.14}%
+\contentsline {subsubsection}{Modele Onse-Shot -- JDE i FairMOT, 2020}{20}{section*.15}%
 \contentsline {subsubsection}{ByteTrack, 2022}{21}{section*.16}%
-\contentsline {subsubsection}{BoT-SORT, 2022}{22}{section*.17}%
-\contentsline {subsubsection}{OC-SORT i Deep OC-SORT (2022-2023): Odporność na ruch nieliniowy}{22}{section*.18}%
-\contentsline {subsubsection}{Hybrid-SORT, 2023}{23}{section*.19}%
-\contentsline {subsubsection}{BoostTrack i BoostTrack++, 2024}{24}{section*.20}%
+\contentsline {subsubsection}{BoT-SORT, 2022}{21}{section*.17}%
+\contentsline {subsubsection}{OC-SORT i Deep OC-SORT (2022-2023): Odporność na ruch nieliniowy}{21}{section*.18}%
+\contentsline {subsubsection}{Hybrid-SORT, 2023}{22}{section*.19}%
+\contentsline {subsubsection}{BoostTrack i BoostTrack++, 2024}{23}{section*.20}%
 \contentsline {subsubsection}{TrackTrack, 2025}{24}{section*.21}%
 \contentsline {subsection}{\numberline {2.3.4}Ocena efektywności algorytmów MOT}{25}{subsection.2.3.4}%
-\contentsline {subsubsection}{Wymagania i metryki wydajności sprzętowej}{27}{section*.22}%
+\contentsline {subsubsection}{Wymagania i metryki wydajności sprzętowej}{26}{section*.22}%
 \contentsline {subsection}{\numberline {2.3.5}Standardowe benchmarki (MOTChallenge)}{27}{subsection.2.3.5}%
-\contentsline {section}{\numberline {2.4}Systemy wielokamerowe - MTMC}{28}{section.2.4}%
-\contentsline {subsection}{\numberline {2.4.1}Wprowadzenie do problematyki wielokamerowego śledzenia obiektów}{28}{subsection.2.4.1}%
-\contentsline {subsection}{\numberline {2.4.2}Standardowa architektura potoku przetwarzania danych MTMC}{29}{subsection.2.4.2}%
-\contentsline {subsection}{\numberline {2.4.3}Problem rzutowania geometrycznego}{30}{subsection.2.4.3}%
-\contentsline {subsection}{\numberline {2.4.4}Matematyczne sformułowanie algorytmu POM}{30}{subsection.2.4.4}%
+\contentsline {section}{\numberline {2.4}Systemy wielokamerowe - MTMC}{27}{section.2.4}%
+\contentsline {subsection}{\numberline {2.4.1}Wprowadzenie do problematyki wielokamerowego śledzenia obiektów}{27}{subsection.2.4.1}%
+\contentsline {subsection}{\numberline {2.4.2}Standardowa architektura potoku przetwarzania danych MTMC}{28}{subsection.2.4.2}%
+\contentsline {subsection}{\numberline {2.4.3}Problem rzutowania geometrycznego}{29}{subsection.2.4.3}%
+\contentsline {subsection}{\numberline {2.4.4}Matematyczne sformułowanie algorytmu POM}{29}{subsection.2.4.4}%
 \contentsline {paragraph}{Zmienne i założenia modelu}{30}{section*.23}%
-\contentsline {paragraph}{Interpretacja w kontekście wizji komputerowej}{32}{section*.24}%
-\contentsline {section}{\numberline {2.5}Reidentyfikacja obiektów - Re-ID}{32}{section.2.5}%
-\contentsline {subsection}{\numberline {2.5.1}Definicja i sformułowanie problemu reidentyfikacji}{32}{subsection.2.5.1}%
-\contentsline {subsection}{\numberline {2.5.2}Klasyczne podejścia oparte na cechach projektowanych ręcznie}{33}{subsection.2.5.2}%
+\contentsline {paragraph}{Interpretacja w kontekście wizji komputerowej}{31}{section*.24}%
+\contentsline {section}{\numberline {2.5}Reidentyfikacja obiektów - Re-ID}{31}{section.2.5}%
+\contentsline {subsection}{\numberline {2.5.1}Definicja i sformułowanie problemu reidentyfikacji}{31}{subsection.2.5.1}%
+\contentsline {subsection}{\numberline {2.5.2}Klasyczne podejścia oparte na cechach projektowanych ręcznie}{32}{subsection.2.5.2}%
 \contentsline {subsection}{\numberline {2.5.3}Uczenie reprezentacji metrycznych i sieci syjamskie}{33}{subsection.2.5.3}%
-\contentsline {subsection}{\numberline {2.5.4}Architektury splotowe (CNN) dedykowane do zadań Re-ID}{34}{subsection.2.5.4}%
-\contentsline {subsection}{\numberline {2.5.5}Architektury oparte na Transformerach (SOTA)}{35}{subsection.2.5.5}%
+\contentsline {subsection}{\numberline {2.5.4}Architektury splotowe (CNN) dedykowane do zadań Re-ID}{33}{subsection.2.5.4}%
+\contentsline {subsection}{\numberline {2.5.5}Architektury oparte na Transformerach (SOTA)}{34}{subsection.2.5.5}%
 \contentsline {subsection}{\numberline {2.5.6}Problem rozbieżności dziedzin i adaptacja bez nadzoru (UDA)}{35}{subsection.2.5.6}%
 \contentsline {subsection}{\numberline {2.5.7}Metryki oceny jakości reidentyfikacji}{36}{subsection.2.5.7}%
-\contentsline {subsection}{\numberline {2.5.8}Specyfika reidentyfikacji pojazdów w odniesieniu do osób}{38}{subsection.2.5.8}%
-\contentsline {subsection}{\numberline {2.5.9}Prywatność i alternatywne metody identyfikacji}{38}{subsection.2.5.9}%
-\contentsline {section}{\numberline {2.6}Rzutowanie na plan terenu (Bird’s-Eye View - BEV) i geometria sceny}{39}{section.2.6}%
-\contentsline {subsection}{\numberline {2.6.1}Geometryczne rzutowanie na plan terenu i Inverse Perspective Mapping}{39}{subsection.2.6.1}%
-\contentsline {subsection}{\numberline {2.6.2}Siatka BEV i probabilistyczne mapy zajętości}{40}{subsection.2.6.2}%
-\contentsline {subsection}{\numberline {2.6.3}Widok z lotu ptaka w systemach autonomicznej jazdy}{40}{subsection.2.6.3}%
-\contentsline {subsection}{\numberline {2.6.4}Metody BEV oparte na głębokim uczeniu}{41}{subsection.2.6.4}%
-\contentsline {subsection}{\numberline {2.6.5}Zastosowanie widoku z góry w systemach wielokamerowych MTMC}{41}{subsection.2.6.5}%
+\contentsline {subsection}{\numberline {2.5.8}Specyfika reidentyfikacji pojazdów w odniesieniu do osób}{37}{subsection.2.5.8}%
+\contentsline {subsection}{\numberline {2.5.9}Prywatność i alternatywne metody identyfikacji}{37}{subsection.2.5.9}%
+\contentsline {section}{\numberline {2.6}Rzutowanie na plan terenu (Bird’s-Eye View - BEV) i geometria sceny}{38}{section.2.6}%
+\contentsline {subsection}{\numberline {2.6.1}Geometryczne rzutowanie na plan terenu i Inverse Perspective Mapping}{38}{subsection.2.6.1}%
+\contentsline {subsection}{\numberline {2.6.2}Siatka BEV i probabilistyczne mapy zajętości}{39}{subsection.2.6.2}%
+\contentsline {subsection}{\numberline {2.6.3}Widok z lotu ptaka w systemach autonomicznej jazdy}{39}{subsection.2.6.3}%
+\contentsline {subsection}{\numberline {2.6.4}Metody BEV oparte na głębokim uczeniu}{40}{subsection.2.6.4}%
+\contentsline {subsection}{\numberline {2.6.5}Zastosowanie widoku z góry w systemach wielokamerowych MTMC}{40}{subsection.2.6.5}%
 \contentsline {chapter}{\numberline {3}Przegląd istniejących rozwiązań}{43}{chapter.3}%
 \contentsline {section}{\numberline {3.1}Środowisko programistyczne: Język Python oraz Miniforge}{43}{section.3.1}%
 \contentsline {subsection}{\numberline {3.1.1}Detekcja i śledzenie obiektów w pojedynczej kamerze}{44}{subsection.3.1.1}%
@@ -73,20 +73,24 @@
 \contentsline {subsubsection}{Wyniki eksperymentów porównawczych}{45}{section*.28}%
 \contentsline {subsubsection}{Analiza porównawcza i ostateczny wybór modeli}{45}{section*.30}%
 \contentsline {section}{\numberline {3.2}Reidentyfikacja obiektów (Re-ID)}{47}{section.3.2}%
-\contentsline {subsubsection}{Badania modeli reidentyfikacji obiektów (Re-ID)}{47}{section*.32}%
-\contentsline {paragraph}{Metodologia i plan testów}{49}{section*.33}%
-\contentsline {subsection}{\numberline {3.2.1}Wybór metod adaptacji domenowej i optymalizacji przestrzeni cech}{50}{subsection.3.2.1}%
+\contentsline {subsection}{\numberline {3.2.1}Badania modeli reidentyfikacji obiektów (Re-ID)}{47}{subsection.3.2.1}%
+\contentsline {paragraph}{Metodologia i plan testów}{48}{section*.32}%
+\contentsline {paragraph}{Podsumowanie oraz omówienie wyników}{49}{section*.33}%
 \contentsline {section}{\numberline {3.3}Geometria sceny, rzutowanie BEV i modelowanie tła poprzez bibliotekę OpenCV}{50}{section.3.3}%
+\contentsline {subsection}{\numberline {3.3.1}Biblioteka OpenCV}{50}{subsection.3.3.1}%
+\contentsline {subsection}{\numberline {3.3.2}Probabilistyczna mapa zajętości jako punkt odniesienia}{50}{subsection.3.3.2}%
+\contentsline {subsection}{\numberline {3.3.3}Modelowanie tła}{50}{subsection.3.3.3}%
+\contentsline {subsection}{\numberline {3.3.4}Rzutowanie geometryczne}{51}{subsection.3.3.4}%
 \contentsline {chapter}{\numberline {4}Implementacja systemu śledzenia i reidentyfikacji}{53}{chapter.4}%
 \contentsline {section}{\numberline {4.1}Architektura potoku przetwarzania danych}{53}{section.4.1}%
-\contentsline {subsection}{\numberline {4.1.1}Wielowątkowość i asynchroniczna wymiana komunikatów}{53}{subsection.4.1.1}%
+\contentsline {subsection}{\numberline {4.1.1}Wieloprocesowość i asynchroniczna wymiana komunikatów}{53}{subsection.4.1.1}%
 \contentsline {section}{\numberline {4.2}Moduł detekcji i śledzenia w pojedynczej kamerze (SCT)}{54}{section.4.2}%
 \contentsline {subsection}{\numberline {4.2.1}Inicjalizacja i wnioskowanie modelu YOLO}{54}{subsection.4.2.1}%
 \contentsline {subsubsection}{Heurystyczna walidacja detekcji z wykorzystaniem masek MOG2}{54}{section*.35}%
 \contentsline {subsection}{\numberline {4.2.2}Śledzenie lokalne z wykorzystaniem algorytmu Hybrid-SORT}{55}{subsection.4.2.2}%
-\contentsline {section}{\numberline {4.3}Ekstrakcja cech wizualnych i reidentyfikacja (Re-ID)}{55}{section.4.3}%
-\contentsline {subsection}{\numberline {4.3.1}Implementacja architektury Vision Transformer}{57}{subsection.4.3.1}%
-\contentsline {subsection}{\numberline {4.3.2}Generowanie i normalizacja wektorów cech (Embeddings)}{57}{subsection.4.3.2}%
+\contentsline {section}{\numberline {4.3}Ekstrakcja cech wizualnych i reidentyfikacja (Re-ID)}{56}{section.4.3}%
+\contentsline {subsection}{\numberline {4.3.1}Wspólny interfejs ekstraktora cech}{56}{subsection.4.3.1}%
+\contentsline {subsection}{\numberline {4.3.2}Przetwarzanie wstępne i generowanie wektorów cech (Embeddings)}{57}{subsection.4.3.2}%
 \contentsline {section}{\numberline {4.4}Globalna asocjacja danych (Multi-Camera Association)}{57}{section.4.4}%
 \contentsline {subsection}{\numberline {4.4.1}Konstrukcja macierzy kosztów i łączenie błędów}{57}{subsection.4.4.1}%
 \contentsline {subsection}{\numberline {4.4.2}Dopasowanie z użyciem algorytmu węgierskiego}{58}{subsection.4.4.2}%
@@ -99,14 +103,16 @@
 \contentsline {section}{\numberline {5.3}Modelowanie tła i ekstrakcja fizycznego ruchu}{62}{section.5.3}%
 \contentsline {subsection}{\numberline {5.3.1}Inicjalizacja algorytmu mieszanin gaussowskich (MOG2)}{62}{subsection.5.3.1}%
 \contentsline {subsection}{\numberline {5.3.2}Przetwarzanie morfologiczne masek binarnego ruchu}{63}{subsection.5.3.2}%
-\contentsline {section}{\numberline {5.4}Implementacja heurystycznej weryfikacji detekcji}{63}{section.5.4}%
-\contentsline {subsection}{\numberline {5.4.1}Generowanie rzutów syntetycznych (Obraz A)}{64}{subsection.5.4.1}%
+\contentsline {subsection}{\numberline {5.3.3}Kara globalna wynikająca z niespójności ruchu}{63}{subsection.5.3.3}%
+\contentsline {section}{\numberline {5.4}Implementacja heurystycznej weryfikacji detekcji}{64}{section.5.4}%
+\contentsline {subsection}{\numberline {5.4.1}Generowanie rzutów syntetycznych}{64}{subsection.5.4.1}%
+\contentsline {subsection}{\numberline {5.4.2}Porównanie z maską ruchu}{64}{subsection.5.4.2}%
 \contentsline {section}{\numberline {5.5}Fuzja w module asocjacji i globalna mapa BEV}{64}{section.5.5}%
-\contentsline {subsection}{\numberline {5.5.1}Kalkulacja kosztu przestrzennego}{64}{subsection.5.5.1}%
-\contentsline {subsection}{\numberline {5.5.2}Renderowanie ostatecznej, zunifikowanej przestrzeni MTMC}{64}{subsection.5.5.2}%
-\contentsline {chapter}{\numberline {6}Badanie i analiza efektywności systemu}{65}{chapter.6}%
-\contentsline {chapter}{\numberline {7}Podsumowanie i wnioski}{67}{chapter.7}%
-\contentsline {chapter}{Bibliografia}{69}{section*.39}%
-\contentsline {chapter}{Wykaz skrótów i symboli}{69}{chapter*.40}%
-\contentsline {chapter}{Spis rysunków}{71}{chapter*.41}%
-\contentsline {chapter}{Spis tabel}{73}{chapter*.42}%
+\contentsline {subsection}{\numberline {5.5.1}Rola dystansu przestrzennego w module asocjacji}{65}{subsection.5.5.1}%
+\contentsline {subsection}{\numberline {5.5.2}Format wyjściowy systemu}{65}{subsection.5.5.2}%
+\contentsline {chapter}{\numberline {6}Badanie i analiza efektywności systemu}{67}{chapter.6}%
+\contentsline {chapter}{\numberline {7}Podsumowanie i wnioski}{69}{chapter.7}%
+\contentsline {chapter}{Bibliografia}{71}{section*.39}%
+\contentsline {chapter}{Wykaz skrótów i symboli}{79}{chapter*.41}%
+\contentsline {chapter}{Spis rysunków}{81}{chapter*.42}%
+\contentsline {chapter}{Spis tabel}{83}{chapter*.43}%

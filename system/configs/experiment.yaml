@@ -1,6 +1,6 @@
 detection:
   model: yolov8m.pt
-  conf: 0.25
+  conf: 0.05
   iou: 0.5
   classes: [0]
 
@@ -28,13 +28,13 @@ bytetrack: {}
 
 # Klucze Ultralytics; aliasy paper→YAML też działają (det_thresh, alpha, lambda, tau_p, …)
 deepocsort:
-  track_high_thresh: 0.6   # alias: det_thresh
+  track_high_thresh: 0.6 # alias: det_thresh
   new_track_thresh: 0.6
   track_buffer: 30
-  match_thresh: 0.8        # alias paper: iou_threshold (inna semantyka — tu próg Ultralytics)
+  match_thresh: 0.8 # alias paper: iou_threshold (inna semantyka — tu próg Ultralytics)
   delta_t: 3
-  alpha_fixed_emb: 0.95    # alias: alpha
-  inertia: 0.2             # alias: lambda
+  alpha_fixed_emb: 0.95 # alias: alpha
+  inertia: 0.2 # alias: lambda
   use_byte: true
   with_reid: true
   appearance_thresh: 0.25
@@ -69,8 +69,8 @@ boosttrackpp:
 
 tracktrack:
   track_buffer: 60
-  penalty_p: 0.3           # alias: tau_p
-  penalty_q: 0.5           # alias: tau_q
+  penalty_p: 0.3 # alias: tau_p
+  penalty_q: 0.5 # alias: tau_q
   with_reid: true
   gmc_method: sparseOptFlow
 
@@ -108,8 +108,8 @@ motion_validation:
   strong_detection_confidence: 0.50
   existing_track_grace_frames: 30
   existing_track_iou: 0.30
-  soft_penalty_on_confidence: true   # obniża conf przed SCT
-  soft_penalty_on_global_cost: true  # dodatek do vis_cost w GlobalTracker
+  soft_penalty_on_confidence: true # obniża conf przed SCT
+  soft_penalty_on_global_cost: true # dodatek do vis_cost w GlobalTracker
   soft_penalty_confidence_max: 0.15
   soft_penalty_global_max: 0.15
   bottom_fraction: 0.35
