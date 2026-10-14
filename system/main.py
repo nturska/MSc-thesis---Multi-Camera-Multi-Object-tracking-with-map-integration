@@ -404,7 +404,34 @@ def run_sequence(config, run_info, start_method_set=True, max_frames=None):
         print(f"Zakończono: {run_info['dataset']}/{run_info['seq_name']}.")
 
 
-def main(config_path=None, dataset=None, seq_name=None, run_all=None, max_frames=None):
+def apply_reid_override(config, reid: str | None) -> None:
+    """
+    Nadpisuje config['reid'] według CLI / ablacji.
+
+    --reid none  → motion-only: brak ekstraktora SCT, GlobalTracker.motion_only=True
+                   (koszt wizualny / macierz Re-ID całkowicie pomijane).
+    --reid osnet → włącza OSNet (oraz appearance-gate w Hybrid-SORT / Deep OC-SORT).
+    """
+    if reid is None:
+        return
+    key = str(reid).strip().lower()
+    config.setdefault("reid", {})
+    config["reid"]["enabled"] = True
+    config["reid"]["extractor"] = key
+    if key == "none":
+        # Jawne wyłączenie wyglądu — reszta hiperparametrów trackera bez zmian.
+        return
+    config["reid"].setdefault("benchmark_config", "configs/reid_benchmark.yaml")
+
+
+def main(
+    config_path=None,
+    dataset=None,
+    seq_name=None,
+    run_all=None,
+    max_frames=None,
+    reid=None,
+):
     config = load_config(config_path)
     experiment_cfg = config["experiment"]
 
@@ -414,6 +441,8 @@ def main(config_path=None, dataset=None, seq_name=None, run_all=None, max_frames
         experiment_cfg["seq_name"] = seq_name
     if run_all is None:
         run_all = bool(experiment_cfg.get("run_all_sequences", False))
+
+    apply_reid_override(config, reid)
 
     try:
         mp.set_start_method("spawn")
@@ -428,7 +457,16 @@ def main(config_path=None, dataset=None, seq_name=None, run_all=None, max_frames
         sequences = [run["seq_name"]]
 
     sct_name = config.get("sct_tracker", {}).get("name", "BoT-SORT")
-    print(f"Dataset: {dataset_name} | sekwencje: {sequences} | SCT: {sct_name}")
+    reid_key = config.get("reid", {}).get("extractor", "?")
+    motion_only = (
+        reid_key == "none"
+        or not config.get("reid", {}).get("enabled", True)
+        or sct_name == "ByteTrack"
+    )
+    print(
+        f"Dataset: {dataset_name} | sekwencje: {sequences} | SCT: {sct_name} | "
+        f"Re-ID: {reid_key} | motion_only={motion_only}"
+    )
 
     for seq in sequences:
         run_info = resolve_run(config, dataset=dataset_name, seq_name=seq)
@@ -447,6 +485,12 @@ if __name__ == "__main__":
     parser.add_argument("--seq", dest="seq_name", default=None, help="Nazwa sekwencji (np. MOT17-02-FRCNN)")
     parser.add_argument("--all", dest="run_all", action="store_true", help="Wszystkie sekwencje zbioru")
     parser.add_argument(
+        "--reid",
+        default=None,
+        choices=["none", "osnet", "fastreid", "transreid", "personvit", "vit_legacy"],
+        help="Ekstraktor Re-ID: 'none' = motion-only (bez kosztu wizualnego), 'osnet' = OSNet",
+    )
+    parser.add_argument(
         "--max-frames",
         type=int,
         default=None,
@@ -459,4 +503,5 @@ if __name__ == "__main__":
         seq_name=args.seq_name,
         run_all=args.run_all if args.run_all else None,
         max_frames=args.max_frames,
+        reid=args.reid,
     )

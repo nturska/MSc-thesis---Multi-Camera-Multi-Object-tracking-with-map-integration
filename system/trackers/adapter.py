@@ -163,6 +163,13 @@ class SCTTrackerAdapter:
                 from reid_eval.feature_extraction import UltralyticsReIDBridge
 
                 self._backend.encoder = UltralyticsReIDBridge(reid_extractor)
+                # Po wstrzyknięciu wspólnego ekstraktora włącz ścieżkę appearance
+                # (build_encoder przy with_reid=False zwraca None — zastępujemy go bridge'em).
+                if hasattr(self._backend, "args"):
+                    try:
+                        self._backend.args.with_reid = True
+                    except Exception:
+                        pass
                 # Upewnij się, że progi appearance są na trackerze
                 if hasattr(self._backend, "appearance_thresh"):
                     self._backend.appearance_thresh = float(cfg_u.get("appearance_thresh", 0.25))
