@@ -9,7 +9,9 @@ MCMT pipeline — Decoupled Detection and Tracking.
 from __future__ import annotations
 
 import argparse
+import json
 import os
+import time
 from pathlib import Path
 
 import cv2
@@ -18,7 +20,7 @@ import multiprocessing as mp
 from queue import Empty
 from ultralytics import YOLO, RTDETR
 
-from src.config import load_config, resolve_run, list_sequences
+from src.config import load_config, resolve_detector_weights, resolve_run, list_sequences
 from src.device import get_torch_device
 from src.reid_extractor import ReIDExtractor
 from src.global_tracker import GlobalTracker
@@ -82,14 +84,7 @@ class _LegacyReIDAdapter:
 
 def load_detector(model_name: str, device):
     """Ładuje YOLO lub RT-DETR na podstawie nazwy wag."""
-    name = model_name.lower()
-    aliases = {
-        "rt-detr-l.pt": "rtdetr-l.pt",
-        "yolov11m.pt": "yolo11m.pt",
-        "yolov26m.pt": "yolo26m.pt",  # Ultralytics: bez „v” w nazwie pliku
-        "yolo26m.pt": "yolo26m.pt",
-    }
-    resolved = aliases.get(name, model_name)
+    resolved = resolve_detector_weights(model_name)
 
     if "rtdetr" in resolved.lower() or "rt-detr" in resolved.lower():
         model = RTDETR(resolved)
@@ -149,6 +144,15 @@ def _boxes_to_numpy(result) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     return xyxy, conf, cls
 
 
+def _write_timing(config, video_name, camera_id, timing) -> None:
+    """Czas przetwarzania klatek (bez ładowania modeli): detekcja, MOG2, SCT, Re-ID + BEV."""
+    tracker_name = config.get("experiment", {}).get("tracker_name", "MGR_Tracker")
+    out_dir = Path("results") / tracker_name / "timing"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    path = out_dir / f"{video_name}_cam{camera_id}.json"
+    path.write_text(json.dumps(timing, indent=2), encoding="utf-8")
+
+
 # 1. PROCES POJEDYNCZEJ KAMERY
 def camera_worker(camera_id, source, matrix_path, output_queue, worker_cfg, source_type="opencv", max_frames=None):
     device = get_torch_device()
@@ -187,10 +191,12 @@ def camera_worker(camera_id, source, matrix_path, output_queue, worker_cfg, sour
         print(f"[Kamera {camera_id}] BŁĄD: Brak macierzy {matrix_path}")
         return
     H = np.load(matrix_path)
+    timing = {"frames": 0, "det_s": 0.0, "motion_s": 0.0, "sct_s": 0.0, "reid_s": 0.0}
 
     try:
         for frame_idx, frame in iter_frames(source, source_type=source_type, max_frames=max_frames):
             # 1) Wyłącznie detekcja (niski próg conf — druga faza asocjacji ByteTrack/BoT-SORT)
+            t0 = time.perf_counter()
             results = model.predict(
                 frame,
                 device=device,
@@ -200,6 +206,7 @@ def camera_worker(camera_id, source, matrix_path, output_queue, worker_cfg, sour
                 iou=detection_cfg["iou"],
             )
             xyxy, conf, cls = _boxes_to_numpy(results[0])
+            t1 = time.perf_counter()
 
             # 1b) Heurystyczna walidacja YOLO vs maska MOG2 (przed SCT)
             motion_meta_by_box: dict[tuple, dict] = {}
@@ -214,8 +221,10 @@ def camera_worker(camera_id, source, matrix_path, output_queue, worker_cfg, sour
                     print(format_stats_log(camera_id, frame_idx, mv_stats, n_tracks=len(tracks_from_previous_frame)))
 
             # 2) Lokalny tracker SCT
+            t2 = time.perf_counter()
             tracks = sct_tracker.update(xyxy, conf, cls, frame)
             tracks_from_previous_frame = list(tracks)
+            t3 = time.perf_counter()
 
             frame_detections = []
             for trk in tracks:
@@ -282,12 +291,20 @@ def camera_worker(camera_id, source, matrix_path, output_queue, worker_cfg, sour
                             "motion_soft_penalty": global_pen,
                         })
 
+            t4 = time.perf_counter()
+            timing["frames"] += 1
+            timing["det_s"] += t1 - t0
+            timing["motion_s"] += t2 - t1
+            timing["sct_s"] += t3 - t2
+            timing["reid_s"] += t4 - t3
+
             if frame_detections:
                 output_queue.put({
                     "camera_id": camera_id,
                     "frame_idx": frame_idx,
                     "detections": frame_detections,
                 })
+        _write_timing(experiment_config, video_name, camera_id, timing)
     except FileNotFoundError as exc:
         print(f"[Kamera {camera_id}] BŁĄD: {exc}")
         return

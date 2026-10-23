@@ -407,13 +407,13 @@ wietrznych (IoU~=~0,33) oraz deszczowych (IoU~=~0,37), co wynika z~jego większe
 modelu -- stała liczba komponentów gaussowskich wolniej absorbuje szybkie
 zakłócenia~\cite{stauffer1999}.
 
-Spośród wszystkich badanych metod najwyższą średnią skuteczność osiąga SOM (IoU~=~0,47),
-a~najniższą -- MOG2 (IoU~=~0,25). Algorytm SOM (\textit{ang. Self-Organizing Map}) modeluje tło za
+Spośród wszystkich badanych metod najwyższą średnią skuteczność osiąga SOM (IoU~=~0,35),
+a~najniższą -- MOG2 (IoU~=~0,15). Algorytm SOM (\textit{ang. Self-Organizing Map}) modeluje tło za
 pomocą samoorganizacji poprzez szczutczną sieć neuronową~\cite{karbowiak2022}. Dzięki temu
 skuteczniej radzi sobie ze złożonymi problemami, takimi jak ruszające się tło czy zmiany w
 oświetleniu~\cite{karbowiak2022}.
 
-Algorytm GMG osiąga wysoką średnią (IoU~=~0,42) dzięki bayesowskiemu modelowi tła budowanemu na
+Algorytm GMG osiąga wysoką średnią (IoU~=~0,28) dzięki bayesowskiemu modelowi tła budowanemu na
 podstawie pierwszych klatek sekwencji (domyślnie 120 klatek w~OpenCV). Wysoka skuteczność przy
 śniegu (IoU~=~0,42) jest efektem dobrego odwzorowania statystycznej zmienności tła w~fazie
 inicjalizacji. Metoda ta ma jednak istotne ograniczenie -- wymaga stabilnej fazy uczenia i~słabo
@@ -686,8 +686,8 @@ a~jego sensoryczny odczyt definiuje równanie obserwacji~\cite{kalman1960}:
 \end{equation}
 gdzie $x_k$ reprezentuje poszukiwany wektor stanu systemu, $z_k$ oznacza dostarczany przez detektor rzeczywisty wektor pomiarowy, natomiast $F_k$ i~$H_k$ to kolejno: macierz przejścia stanu oraz macierz obserwacji~\cite{kalman1960}.
 
-Nieujemne zmienne losowe $w_k$ i~$v_k$ reprezentują niezależne od siebie szumy procesu oraz pomiaru
-o~wielowymiarowym rozkładzie Gaussa:
+Niezależne zmienne losowe $w_k$ i~$v_k$ reprezentują niezależne od siebie szumy procesu oraz
+pomiaru o~wielowymiarowym rozkładzie Gaussa:
 \begin{equation}
   w_k \sim \mathcal{N}(0, Q_k), \quad v_k \sim \mathcal{N}(0, R_k)
 \end{equation}
@@ -1636,27 +1636,71 @@ obliczenia zrealizowano na stacji roboczej wyposażonej w procesor graficzny wsp
 NVIDIA CUDA.
 
 \subsubsection{Charakterystyka zbioru danych i metryk oceny}
-Do oceny algorytmów jednokamerowych wykorzystano oficjalny zbiór testowy
-\textbf{MOT17}~\cite{milan2016}. Wybór tego benchmarku podyktowany był jego powszechnym uznaniem w
-środowisku naukowym jako standardu do ewaluacji systemów śledzenia pieszych w przestrzeni obrazu
-2D. MOT17 składa się z sekwencji charakteryzujących się zróżnicowaną dynamiką ruchu kamery:
+\subsubsection{Zbiór danych i podział sekwencji}
+\label{sec:podzial_danych}
+Do oceny algorytmów jednokamerowych wykorzystano wyłącznie część treningową zbioru
+MOT17~\cite{milan2016}, obejmującą siedem sekwencji z~publicznie dostępnymi adnotacjami.
+Oficjalna część testowa nie była używana, ponieważ jej adnotacje nie są publiczne, a~wyniki
+nie były przesyłane na serwer MOTChallenge. Uzyskane wartości metryk nie są zatem
+bezpośrednio porównywalne z~wynikami publikowanymi w~rankingu MOTChallenge.
 
-\begin{itemize}
-  \item \textbf{MOT17-02-FRCNN}: Kamera ruchoma, niska wysokość montażu, umiarkowana gęstość
-        tłumu, częste drgania i małe postaci w tle.
-  \item \textbf{MOT17-04-FRCNN}: Kamera stacjonarna umieszczona wysoko, bardzo wysokie
-        zagęszczenie tłumu, ciągłe i głębokie okluzje --- piesi zasłaniający się nawzajem.
-\end{itemize}
+Nie korzystano z~detekcji publicznych (DPM, Faster R-CNN, SDP) dołączonych do zbioru; wszystkie
+detekcje generowano badanymi detektorami. Katalogi sekwencji z~sufiksami -DPM, -FRCNN i~-SDP różnią
+się wyłącznie plikiem detekcji publicznych -- obrazy i~adnotacje są identyczne. Katalogi z~sufiksem
+-FRCNN służyły jedynie jako źródło obrazów i~adnotacji, a~każdą sekwencję uwzględniono
+jednokrotnie; w~dalszej części pracy sekwencje oznaczano skrótowo (np. MOT17-02).
+
+Sekwencje podzielono na dwa rozłączne zbiory (tabela~\ref{tab:podzial_sekwencji}). \textbf{Zbiór
+  strojenia} (MOT17-02, -04, -05, -09) wykorzystano do doboru progu ufności, wyboru detektora,
+trackera oraz konfiguracji modułu Re-ID. \textbf{Zbiór ewaluacji końcowej} (MOT17-10, -11, -13)
+wykorzystano jednokrotnie, wyłącznie do pomiaru jakości konfiguracji zamrożonej po zakończeniu
+strojenia.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Podział sekwencji MOT17 (część treningowa). Rozdzielczość i~liczba klatek na
+    sekundę według plików \texttt{seqinfo.ini}. Źródło: opracowanie własne.}
+  \label{tab:podzial_sekwencji}
+  \begin{tabular}{lccccl}
+    \toprule
+    Sekwencja & Rozdzielczość    & FPS & Liczba klatek & Kamera & Rola              \\
+    \midrule
+    MOT17-02  & 1920$\times$1080 & 30  & \ldots        & \ldots & strojenie         \\
+    MOT17-04  & 1920$\times$1080 & 30  & \ldots        & \ldots & strojenie         \\
+    MOT17-05  & 640$\times$480   & 14  & \ldots        & \ldots & strojenie         \\
+    MOT17-09  & 1920$\times$1080 & 30  & \ldots        & \ldots & strojenie         \\
+    MOT17-10  & 1920$\times$1080 & 30  & \ldots        & \ldots & ewaluacja końcowa \\
+    MOT17-11  & 1920$\times$1080 & 30  & \ldots        & \ldots & ewaluacja końcowa \\
+    MOT17-13  & 1920$\times$1080 & 25  & \ldots        & \ldots & ewaluacja końcowa \\
+    \bottomrule
+  \end{tabular}
+\end{table}
 
 Do oceny jakości śledzenia wykorzystano oficjalne, akademickie narzędzie \texttt{TrackEval}.
 Analizie poddano zestaw standardowych metryk opisanych we wcześniejszym rozdziale \ref{metryki}.
 
+\subsubsection{Protokół strojenia}
+\label{sec:protokol_strojenia}
+Strojenie objęło 5 detektorów, 6 trackerów SCT oraz trzy wartości progu ufności
+$conf \in \{0{,}05;\ 0{,}10;\ 0{,}25\}$, co daje 90 konfiguracji. Każdą konfigurację
+uruchomiono na wszystkich sekwencjach zbioru strojenia. Kryterium wyboru, ustalone przed
+rozpoczęciem eksperymentów, stanowiła średnia wartość HOTA z~sekwencji zbioru strojenia;
+remisy rozstrzygano według IDF1, a~następnie na korzyść niższego progu. W~implementacji
+Hybrid-SORT detekcje o~ufności nie większej niż 0,1 są odrzucane przez tracker, wobec czego
+progi 0,05 i~0,10 są dla niego równoważne.
+
+Wartości metryk uzyskane na zbiorze strojenia służą wyłącznie do wyboru konfiguracji. Ponieważ
+wybierano maksimum spośród wielu konfiguracji ocenianych na tych samych danych, są one obciążone
+optymistycznie i~nie stanowią oszacowania jakości systemu. Po wyborze konfigurację zamrożono (pełny
+zestaw parametrów wraz z~identyfikatorem wersji kodu) i~bez dalszych zmian oceniono na zbiorze
+ewaluacji końcowej (rozdział~\ref{sec:ewaluacja_koncowa}).
+
 \subsubsection{Wpływ progu ufności detekcji}
 
 Badania przeprowadzono dla trzech reprezentatywnych wartości progu ufności: $conf \in \{0.05, 0.10,
-  0.25\}$. Aby zapewnić przejrzystość prezentacji danych i uniknąć redundancji, w głównej
-Tabeli~\ref{tab:optimal_tracker_detector_hota} zestawiono wyniki uzyskane przez każdy detektor dla
-takiego progu ufności przy którym osiągnięto najwyższą wartość metryki HOTA.
+  0.25\}$. Dla każdej pary detektor--tracker wybrano osobno ten próg, przy którym osiągnięto
+najwyższą wartość metryki HOTA. Wyniki dla tych progów zestawiono w głównej
+Tabeli~\ref{tab:optimal_tracker_detector_hota}.
 
 Próg ufności detektora (ang. \textit{confidence threshold}, $conf$) jest powiązany z balansem
 pomiędzy czułością (ang. \textit{Recall}) a precyzją (ang. \textit{Precision}) układu detekcyjnego:
@@ -1665,12 +1709,17 @@ pomiędzy czułością (ang. \textit{Recall}) a precyzją (ang. \textit{Precisio
   \item \textbf{Wyższy próg ($conf \ge 0.25$):} Skuteczniej eliminuje szumy tła i fałszywe alarmy, ale stwarza ryzyko przedwczesnego odrzucenia prawdziwych postaci w trudnych warunkach oświetleniowych lub podczas okluzji.
 \end{itemize}
 
-\subsubsection{Wyniki eksperymentów porównawczych}
+\subsubsection{Wyniki strojenia}
 
 \begin{table}[htbp]
   \centering
-  \caption{Średnie wyniki dla sekwencji MOT17-02-FRCNN i MOT17-04-FRCNN przy optymalnym progu confidence (wybranym według HOTA). Wartości HOTA, MOTA, IDF1, AssA i DetA podano w procentach. IDSW podano jako sumę z dwóch sekwencji. Pogrubiono najlepsze wyniki dla każdej metryki.}
-  \label{tab:optimal_tracker_detector_hota}
+  \caption{Wyniki strojenia: średnie wartości metryk na zbiorze strojenia
+    (sekwencje MOT17-02, -04, -05, -09) dla progu ufności wybranego osobno dla każdej pary
+    detektor--tracker według HOTA. Wartości są obciążone optymistycznie przez procedurę
+    wyboru i~nie stanowią wyników końcowych (por. tabela~\ref{tab:wyniki_koncowe}).
+    IDSW -- suma z~sekwencji. Czas -- średni czas przetwarzania sekwencji [s].
+    Pogrubiono wartości najwyższe w~zbiorze strojenia.}
+  \label{tab:strojenie_detektor_tracker}
   \resizebox{\textwidth}{!}{%
     \begin{tabular}{llcrrrrrrrr}
       \toprule
@@ -1727,7 +1776,7 @@ poprawność śledzenia, jak i zachowanie tożsamości obiektów. Jednocześnie 
 zmian identyfikatora, czyli znacznie więcej niż dla pozostałych analizowanych konfiguracji.
 
 Wysokie wartości HOTA, MOTA i IDF1 uzyskano również dla \textbf{YOLOv8m z Deep OC-SORT}, a liczba
-zmian identyfikatora spadła do 86. W porównaniu z Hybrid-SORT konfiguracja ta ma nieco niższe
+zmian identyfikatora spadła do 73. W porównaniu z Hybrid-SORT konfiguracja ta ma nieco niższe
 wyniki jakościowe.
 
 Pod względem szybkości wyróżniło się zestawienie \textbf{YOLOv8m z ByteTrack} --- osiągnięto 11,7
@@ -1939,8 +1988,7 @@ klasycznej metody odwrotnego mapowania perspektywicznego (IPM, \textit{ang. Inve
 \begin{equation}
   \lambda \begin{bmatrix} x' \\ y' \\ 1 \end{bmatrix} = \mathbf{H} \begin{bmatrix} x \\ y \\ 1 \end{bmatrix}
 \end{equation}
-W systemie transformacji poddawany jest pojedynczy punkt reprezentujący styk sylwetki z podłożem (a
-nie cały obraz), za pomocą funkcji \texttt{cv2.perspectiveTransform} -- operacji o pomijalnym koszcie
+W systemie transformacji poddawany jest pojedynczy punkt reprezentujący styk sylwetki z podłożem, za pomocą funkcji \texttt{cv2.perspectiveTransform} -- operacji o pomijalnym koszcie
 obliczeniowym rzędu pojedynczego mnożenia macierzy $3\times3$. Pełne przekształcenie obrazu
 (\texttt{cv2.warpPerspective}) wykorzystywane jest jedynie jednorazowo, w procesie kalibracji, do
 wizualnej weryfikacji poprawności wyznaczonej macierzy $\mathbf{H}$.
@@ -2010,19 +2058,20 @@ na lokalizowanie przestrzenne obiektów oraz późniejsze łączenie ich w ciąg
 \subsection{Inicjalizacja i wnioskowanie modelu YOLO}
 
 Jako fundament modułu lokalizacji przestrzennej wybrano model z rodziny YOLOv8 w wariancie
-\texttt{Medium} -- YOLOv8m. Przeprowadzone testy rozdział~\ref{chap:przegląd_rozwiązań},
-tabela~\ref{tab:optimal_tracker_detector_hota} dowiodły, że wariant ten daje najkorzystniejsze
-wyniki spośród porównywanych modeli detekcyjnych w budowanym systemie.
+\texttt{Medium} -- YOLOv8m. Decyzję oparto na wynikach eksperymentów porównawczych przedstawionych
+w rozdziale~\ref{chap:przegląd_rozwiązań} (Tabela~\ref{tab:optimal_tracker_detector_hota}).
+Najlepsze z badanych konfiguracji systemu śledzenia, czyli par detektor--tracker, osiągały
+najwyższe wartości metryki HOTA właśnie z wykorzystaniem YOLOv8m.
 
-Dla optymalizacji obciążenia logiki decyzyjnej procesu detekcji, ograniczono ilość danych
+Dla optymalizacji obciążenia logiki decyzyjnej procesu detekcji ograniczono ilość danych
 wejściowych. Próg ufności (\textit{confidence score}) sieci splotowej ustalono na poziomie $5\%$,
-odrzucając predykcje o bardzo niskim stopniu pewności -- niski próg celowo dopuszcza słabsze
+odrzucając predykcje o bardzo niskim stopniu pewności. Tak niski próg celowo dopuszcza słabsze
 detekcje do drugiej fazy asocjacji trackera SCT, zgodnie z logiką stosowaną m.in. w ByteTrack.
 Następnie nałożono filtr semantyczny, redukując wyjściową przestrzeń wyników ze wszystkich $80$
-klas zbioru COCO, na którym wytrenowany był model bazowy, wyłącznie do klasy $0$, odpowiadającej
+klas zbioru COCO, na którym wytrenowano model bazowy, wyłącznie do klasy $0$, odpowiadającej
 osobom. Wynikiem działania sieci jest wektor współrzędnych ramki otaczającej $b = [x_1, y_1, x_2,
-      y_2]^T$, na podstawie którego wyznaczany jest centralny punkt dolnej krawędzi reprezentujący
-fizyczny styk obiektu z podłożem.
+      y_2]^T$, na podstawie którego wyznaczany jest środek dolnej krawędzi ramki, reprezentujący fizyczny
+styk obiektu z podłożem.
 
 \subsubsection{Heurystyczna walidacja detekcji z wykorzystaniem masek MOG2}
 

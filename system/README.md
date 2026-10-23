@@ -128,143 +128,100 @@ Wyniki (format MOT Challenge) trafiają do `results/{tracker_name}/data/*.txt`, 
 
 ## Odtworzenie eksperymentów z pracy
 
-### Etap 1: dobór detektora i trackera SCT (rozdział 3)
+Wszystkie eksperymenty MOT17 korzystają wyłącznie ze splitu `train` (oficjalny `test`
+nie ma publicznego GT). Podział sekwencji, siatka strojenia i reguła wyboru są zapisane
+w jednym miejscu: **`configs/protocol.yaml`**.
 
-Metodologia opisana w pracy: 5 detektorów × 6 trackerów × 2 sekwencje MOT17 × 3 progi
-detekcji (`conf ∈ {0.05, 0.10, 0.25}`), z wyborem -- dla każdej pary detektor+tracker
--- progu dającego najwyższe HOTA.
+| Zbiór | Sekwencje | Do czego |
+|-------|-----------|----------|
+| strojenie (`tuning`) | MOT17-02, -04, -05, -09 | wybór detektora, trackera, `conf`, ablacja Re-ID |
+| ewaluacja końcowa (`final_eval`) | MOT17-10, -11, -13 | jednokrotny pomiar zamrożonej konfiguracji |
 
-```bash
-# Smoke test (1 model, 1 tracker, 30 klatek) -- odpal to najpierw:
-python run.py grid-search --smoke
+Sufiks `-FRCNN` wybiera tylko katalog — publiczne detekcje (`det.txt`) nie są używane;
+detekcje pochodzą z wag COCO Ultralytics.
 
-# Pełny grid search dla wszystkich trzech progów (długo, godziny na GPU):
-python run.py grid-search --conf-values 0.05 0.10 0.25
-
-# Wyniki per próg lądują w:
-#   results-model-tracker/experiments_summary-0.05.csv
-#   results-model-tracker/experiments_summary-0.1.csv
-#   results-model-tracker/experiments_summary-0.25.csv
-
-# Połączenie trzech progów w tabelę "optymalny próg per kombinacja"
-# (dokładnie tabela z rozdziału 3 pracy):
-python run.py select-threshold
-```
-
-`select-threshold` zapisuje `results-model-tracker/optimal_tracker_detector_hota.csv`
-oraz gotowy fragment LaTeX (`.tex`) do wklejenia w pracy.
-
-> **Uwaga metodologiczna** (opisana też w pracy): w samym gridzie Etapu 1 próg jest
-> dobierany na MOT17-02 + MOT17-04. Do **uczciwego raportowania** końcowych metryk
-> użyj holdoutu poniżej (`mot17-holdout`): parametry zamrażasz na VAL (02/04), a
-> HOTA/MOTA/IDF1 liczysz wyłącznie na lokalnym TEST (05/09/10/11/13).
-
-> **Uwaga techniczna**: `experiments_summary-{conf}.csv` są dopisywane (append), nie
-> nadpisywane. Przed ponownym uruchomieniem tego samego progu usuń odpowiedni plik,
-> inaczej wyniki się zdublują.
-
-### Holdout MOT17 (VAL → freeze → lokalny TEST)
-
-Oficjalny split `MOT17/test` nie ma publicznego GT, więc holdout robimy wewnątrz
-`data/MOT17/train`:
-
-| Rola | Sekwencje |
-|------|-----------|
-| VAL (dobór hiperparametrów, poza skryptem) | `MOT17-02-FRCNN`, `MOT17-04-FRCNN` |
-| TEST (raportowane COMBINED) | `MOT17-05-FRCNN`, `MOT17-09-FRCNN`, `MOT17-10-FRCNN`, `MOT17-11-FRCNN`, `MOT17-13-FRCNN` |
-
-Zamrożone domyślnie: `detection.conf=0.05`, `iou_threshold=0.30` (Hybrid-SORT /
-BoostTrack++). Skrypt **nie** tunuje nic na TEST.
-
-```bash
-# Pełny holdout (tracking 5 sekwencji + jedno TrackEval COMBINED):
-python run.py mot17-holdout --tracker Hybrid-SORT --model yolov8m.pt
-
-# Tylko ewaluacja, gdy .txt już leżą w results/holdout__*/data/:
-python run.py mot17-holdout --tracker Hybrid-SORT --model yolov8m.pt --skip-track
-
-# Smoke (plan bez uruchamiania):
-python run.py mot17-holdout --dry-run
-```
-
-Struktura wyników (TrackEval z `--SKIP_SPLIT_FOL True`):
+### Przepływ
 
 ```text
-results/holdout__yolov8m__Hybrid-SORT/
-  holdout_config.yaml          # kopia YAML z zamrożonymi progami (nie mutuje experiment.yaml)
-  holdout_test_summary.csv     # HOTA / MOTA / IDF1 COMBINED
-  data/
-    MOT17-05-FRCNN.txt
-    MOT17-09-FRCNN.txt
-    MOT17-10-FRCNN.txt
-    MOT17-11-FRCNN.txt
-    MOT17-13-FRCNN.txt
-  pedestrian_summary.txt       # generuje TrackEval
-  pedestrian_detailed.csv
+check-data → tune → reid-ablation → select-config → (git commit) → final-eval
+  dane        siatka   ten sam tracker   ranking na       zapis       jednokrotnie,
+  kompletne?  na 02-09  none vs OSNet     strojeniu +      stanu       tylko 10/11/13
+                                          zamrożenie
 ```
 
-GT musi być dostępne pod `data/MOT17/train/{seq}/gt/gt.txt` (ten sam split `train`
-co dla VAL). Jedno wywołanie TrackEval obejmuje **wszystkie** pięć sekwencji naraz —
-inaczej wiersz COMBINED jest niepoprawny.
-### Etap 2: dobór i ewaluacja modułu Re-ID (rozdział 3 / 6)
-
-Na podstawie Etapu 1 do dalszych testów wybrano **Hybrid-SORT** i **Deep OC-SORT**.
-
-**Ablacja Re-ID (Tabela 4 — poprawna metodologia):** porównanie w obrębie tego samego
-trackera, z wyłączonym (`--reid none`) vs włączonym (`--reid osnet`) ekstraktorem.
-Hiperparametry detektora/trackera są zamrożone; jedyna zmienna to aktywacja Re-ID.
-Sekwencje = lokalny TEST holdoutu (05/09/10/11/13), nie VAL używany do strojenia.
-
 ```bash
-# 1. Wagi ekstraktora (domyślnie tylko OSNet -- jedyny w pełni zautomatyzowany backend;
-#    FastReID/TransReID/PersonViT wymagają ręcznego eksportu do ONNX, patrz
-#    reid_eval/export_to_onnx.py):
+# 0. Dane i wagi (pełne 7 sekwencji w data/MOT17/train/, OSNet)
+python run.py download-data
 python run.py reid-download-weights --models osnet
+python run.py check-data                      # musi wypisać "Dane kompletne"
 
-# 2. Izolowany benchmark ekstraktora (Rank-1 / mAP, niezależnie od trackera):
-python run.py reid-isolated --models osnet --datasets mot17
+# 1. Strojenie: model × tracker × conf (Re-ID = OSNet; ByteTrack zawsze bez Re-ID)
+python run.py tune --dry-run                  # lista konfiguracji
+python run.py tune --smoke                    # 1 konfiguracja z Re-ID, 30 klatek MOT17-02
+python run.py tune                            # pełna siatka (wznawialna)
+python run.py tune --trackers Hybrid-SORT --models yolov8m.pt   # wycinek siatki
 
-# 3. Ablacja Re-ID → results/reid_ablation/reid_ablation_results.csv
-#    (Hybrid-SORT × none/osnet + Deep_OC-SORT × none/osnet, TrackEval COMBINED):
+# 2. Ablacja Re-ID na zbiorze strojenia: najlepsza konfiguracja danego trackera
+#    uruchomiona drugi raz z reid=none (wszystko inne identyczne)
 python run.py reid-ablation
-python run.py reid-ablation --smoke          # 1 sekwencja, 30 klatek
-python run.py track --dataset mot17 --seq MOT17-05-FRCNN --reid none   # ręcznie
-python run.py track --dataset mot17 --seq MOT17-05-FRCNN --reid osnet
+python run.py reid-ablation --model yolov8m.pt --conf 0.05      # stała para zamiast najlepszej
 
-# 4. Smoke test starszego e2e (ByteTrack vs Hybrid/Deep+OSNet — NIE jest to ablacja):
-python run.py reid-e2e --smoke
+# 3. Wybór i zamrożenie (czyta wyłącznie wyniki zbioru strojenia)
+python run.py select-config
+git add configs/frozen results/tuning && git commit -m "Zamrożenie konfiguracji"
 
-# 5. Pełny test end-to-end (legacy porównanie między trackerami):
-python run.py reid-e2e
-
-# 6. Czytelna tabela porównawcza z reid-e2e:
-python run.py reid-comparison-table
+# 4. Ewaluacja końcowa (raz) + bliźniak z przełączonym Re-ID
+python run.py final-eval --dry-run
+python run.py final-eval --smoke --reid-ablation     # bez blokady, 30 klatek MOT17-10
+python run.py final-eval --reid-ablation
 ```
 
-Wyniki ablacji:
+### Co powstaje
 
 ```text
-results/reid_ablation/reid_ablation_results.csv
-results/ablation__Hybrid-SORT__none/data/*.txt
-results/ablation__Hybrid-SORT__osnet/data/*.txt
-results/ablation__Deep_OC-SORT__none/data/*.txt
-results/ablation__Deep_OC-SORT__osnet/data/*.txt
+results/tuning/
+  per_sequence.csv        # każdy przebieg: wiersz na sekwencję + COMBINED, sha configu,
+                          # commit git, czasy det/SCT/Re-ID na klatkę
+  tuning_ranking.csv      # ranking wszystkich kompletnych kandydatów (średnia HOTA po sekwencjach)
+  tuning_table.tex        # tab:strojenie_detektor_tracker (najlepszy conf per para)
+  reid_ablation.csv/.tex  # tab:reid_ablacja_strojenie (none vs OSNet, delta)
+results/tune__<model>__<tracker>__conf<c>__reid-<r>__<sha8>/
+  run_config.yaml         # dokładna konfiguracja przebiegu
+  data/*.txt, timing/*.json, pedestrian_detailed.csv
+configs/frozen/frozen_config.yaml   # zwycięzca + pochodzenie (commit, sha protokołu, wersje, wagi)
+results/final/<frozen_id>/
+  manifest.json           # blokada: status completed => ponowne uruchomienie odmówi
+  per_sequence.csv, final_table.tex (tab:wyniki_koncowe)
+  reid_ablation.csv/.tex  # tab:reid_ablacja_koncowa (z --reid-ablation)
 ```
 
-Przy `--reid none`: SCT bez appearance-gate, `GlobalTracker(motion_only=True)` —
-koszt wizualny (Re-ID) jest całkowicie pomijany; asocjacja globalna tylko przestrzenna (BEV).
+### Zabezpieczenia przed przeciekiem
 
-Zakres testowanych trackerów/ekstraktorów kontroluje `configs/reid_benchmark.yaml`
-(`e2e.trackers_with_reid`, `e2e.reid_extractors`, `e2e.baseline`) -- domyślnie
-zawężony do konfiguracji faktycznie opisanej w pracy (OSNet, bez FastReID/TransReID/
-PersonViT).
+- `tune` i `reid-ablation` mogą uruchamiać tylko sekwencje zbioru strojenia;
+  `final-eval` — tylko zbioru końcowego i tylko z zamrożoną konfiguracją.
+- `select-config` odrzuca wyniki zawierające sekwencje spoza strojenia i wybiera
+  spośród **wszystkich** kompletnych kandydatów (remis: IDF1, potem niższy `conf`).
+- Zamrożenia nie da się nadpisać bez `--force --reason`; ręczna edycja
+  `frozen_config.yaml` lub zmiana `protocol.yaml` po zamrożeniu blokuje `final-eval`.
+- `final-eval` odmawia przy niezatwierdzonych zmianach w kodzie (`--allow-dirty`
+  odnotowuje to w manifeście) i przy powtórzeniu zakończonej ewaluacji.
 
-`reid-comparison-table` wymaga, żeby ewaluacja TrackEval dla każdej kombinacji objęła
-**obie** sekwencje MOT17 naraz (patrz `run.py eval --seq MOT17-02-FRCNN
-MOT17-04-FRCNN --tracker-name <folder>`) -- w przeciwnym razie wiersz `COMBINED` w
-wynikach odpowiada tylko jednej, ostatnio ewaluowanej sekwencji. `reid-e2e` robi to
-poprawnie automatycznie; ręczne odpalanie `run.py eval` per sekwencja wymaga
-świadomego przeewaluowania obu naraz na końcu.
+### Ablacja Re-ID
+
+Wpływ Re-ID mierzymy wyłącznie jako różnicę **tego samego** trackera z tymi samymi
+parametrami (detektor, `conf`, progi) bez Re-ID i z OSNet. Para jest ważna tylko, gdy
+odciski konfiguracji bez sekcji `reid` są identyczne (`config_sha_no_reid`) — skrypty
+to sprawdzają. Przy `reid: none` SCT działa bez cech wyglądu, a `GlobalTracker` w
+trybie `motion_only`. Porównanie różnych trackerów (`reid-e2e`) **nie** jest ablacją.
+
+Uwaga: w Hybrid-SORT progi 0.05 i 0.10 są równoważne (wewnętrzny `track_low_thresh=0.1`).
+
+### Narzędzia archiwalne
+
+`grid-search`, `select-threshold`, `reid-e2e`, `reid-comparison-table` pochodzą ze
+starszego protokołu (wybór i raportowanie na MOT17-02/04). Ich wyniki nie są wynikami
+końcowymi. Izolowany benchmark ekstraktora (`reid-isolated`, Rank-1/mAP) pozostaje
+aktualny.
 
 ### Ewaluacja TrackEval
 
@@ -279,11 +236,14 @@ Wymaga uprzednio wygenerowanych wyników trackingu (`run.py track`) dla wskazane
 ## Testy jednostkowe
 
 ```bash
-python run.py test
+python run.py test                              # wszystkie (bez GPU i bez danych)
+python run.py test -k "protocol or selection or freeze or experiment_runner"
 ```
 
 Obejmują m.in. logikę heurystycznej walidacji detekcji względem maski MOG2
-(`src/pom_fusion.py`) i integrację z `GlobalTracker`.
+(`src/pom_fusion.py`), integrację z `GlobalTracker` oraz protokół eksperymentów:
+rozłączność zbiorów, blokadę sekwencji spoza zbioru, regułę wyboru i remisy,
+parowanie ablacji Re-ID, integralność zamrożenia i blokadę ewaluacji końcowej.
 
 ## Struktura repozytorium
 
@@ -292,13 +252,17 @@ Obejmują m.in. logikę heurystycznej walidacji detekcji względem maski MOG2
 ├── run.py                        # program wiodący -- pojedynczy punkt wejścia
 ├── main.py                       # główny potok śledzenia (SCT -> Re-ID -> GlobalTracker)
 ├── run_eval.py                   # wrapper TrackEval
-├── run_grid_experiments.py       # Etap 1: grid search detektor x tracker x conf
-├── run_mot17_holdout_eval.py     # Holdout VAL/TEST na MOT17/train + TrackEval COMBINED
-├── run_reid_ablation.py          # Ablacja Re-ID (Tabela 4): Hybrid/Deep × none/osnet
+├── run_tuning.py                 # strojenie: model x tracker x conf (zbiór strojenia)
+├── run_reid_ablation.py          # ablacja Re-ID: ten sam tracker, none vs OSNet
+├── select_config.py              # ranking na zbiorze strojenia + zamrożenie
+├── run_final_eval.py             # jednokrotna ewaluacja zamrożonej konfiguracji
+├── run_grid_experiments.py       # archiwalny grid na MOT17-02/04
 ├── run_mot_challenge_compat.py   # patch NumPy dla TrackEval
 ├── summarize_reid_results.py     # tabela porównawcza wyników Re-ID (Etap 2)
 ├── configs/
 │   ├── experiment.yaml           # główny config (detektor, tracker, Re-ID, progi)
+│   ├── protocol.yaml             # podział sekwencji, siatka strojenia, reguła wyboru
+│   ├── frozen/                   # zamrożona konfiguracja (generowana przez select-config)
 │   └── reid_benchmark.yaml       # config Etapu 1 (izolowany) i 2 (e2e) testów Re-ID
 ├── src/                          # detekcja, kalibracja, walidacja MOG2, GlobalTracker
 ├── trackers/                     # adapter SCT + lokalne implementacje (Hybrid-SORT, BoostTrack++)
@@ -330,8 +294,10 @@ rozdziały 3-5 pracy.
   (Fleuret i in.) -- to uproszczona, jednokamerowa heurystyka porównania masek
   YOLO/MOG2, wpływająca na `conf` detekcji i koszt wizualny w `GlobalTracker`, nie na
   współrzędne rzutu BEV.
-- Grid Etapu 1 nadal tunuje `conf` na MOT17-02/04; do raportowania bez przecieku
-  walidacji użyj `run.py mot17-holdout` (lokalny TEST 05/09/10/11/13).
+- Archiwalny `grid-search` tunuje `conf` na MOT17-02/04; wyniki do pracy pochodzą z
+  protokołu `tune → select-config → final-eval` (`configs/protocol.yaml`).
+- Zbiór końcowy to tylko 3 sekwencje MOT17 — wynik jest szacunkiem na tej próbie,
+  nie wynikiem oficjalnego benchmarku MOTChallenge.
 - Tylko backend OSNet jest w pełni zautomatyzowany (natywny PyTorch + pobieranie wag
   z Hugging Face). FastReID / TransReID / PersonViT wymagają ręcznego eksportu do
   ONNX w osobnym środowisku -- patrz `reid_eval/export_to_onnx.py`.

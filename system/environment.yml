@@ -41,6 +41,7 @@ dependencies:
       - jinja2==3.1.6
       - kiwisolver==1.5.0
       - lap==0.5.13
+      - lapx
       - markdown-it-py==4.2.0
       - markupsafe==3.0.3
       - matplotlib==3.10.9
@@ -49,6 +50,7 @@ dependencies:
       - networkx==3.4.2
       - numpy==2.2.6
       - nvidia-ml-py==13.610.43
+      - onnxruntime
       - opencv-python==5.0.0.93
       - pandas==2.3.3
       - pillow==12.3.0
@@ -56,6 +58,7 @@ dependencies:
       - polars-runtime-32==1.43.2
       - psutil==7.2.2
       - py-cpuinfo==9.0.0
+      - pycocotools
       - pygments==2.20.0
       - pyparsing==3.3.2
       - python-dateutil==2.9.0.post0
@@ -69,6 +72,7 @@ dependencies:
       - scipy==1.15.3
       - shellingham==1.5.4
       - six==1.17.0
+      - supervision
       - sympy==1.14.0
       - tokenizers==0.22.2
       - torch==2.13.0
@@ -82,4 +86,3 @@ dependencies:
       - ultralytics==8.4.115
       - ultralytics-thop==2.1.6
       - urllib3==2.7.0
-prefix: /Users/natalia/miniforge3/envs/mtmc_env

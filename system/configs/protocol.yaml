@@ -1,0 +1,49 @@
+# Protokół eksperymentów MOT17 — jedyne źródło prawdy o podziale sekwencji,
+# siatce strojenia i regule wyboru konfiguracji.
+#
+# Zmiana tego pliku po zamrożeniu konfiguracji unieważnia zamrożenie
+# (run_final_eval.py porównuje hash protokołu z hashem zapisanym w frozen_config.yaml).
+
+version: 1
+dataset: mot17
+data_root: data/MOT17
+split_dir: train # oficjalny MOT17/test nie ma publicznego GT — nieużywany
+# Sufiks wybiera tylko katalog z obrazami i GT (identyczne dla DPM/FRCNN/SDP).
+# Detekcje publiczne (det/det.txt) nie są używane — detekcje generuje badany detektor.
+folder_suffix: FRCNN
+
+# Oficjalne długości sekwencji; sprawdzane przed każdym przebiegiem,
+# żeby nie policzyć metryk na niepełnej lub przyciętej kopii danych.
+expected_frames:
+  MOT17-02: 600
+  MOT17-04: 1050
+  MOT17-05: 837
+  MOT17-09: 525
+  MOT17-10: 654
+  MOT17-11: 900
+  MOT17-13: 750
+
+splits:
+  tuning: [MOT17-02, MOT17-04, MOT17-05, MOT17-09]
+  final_eval: [MOT17-10, MOT17-11, MOT17-13]
+
+# Etap 1 strojenia: detektor × tracker × próg conf (× ekstraktor Re-ID).
+# ByteTrack jest zawsze motion-only (efektywne reid = none).
+tuning_grid:
+  models: [yolov8m.pt, yolov10m.pt, yolov11m.pt, yolov26m.pt, rt-detr-l.pt]
+  trackers: [ByteTrack, BoT-SORT, Deep_OC-SORT, Hybrid-SORT, BoostTrack++, TrackTrack]
+  # Hybrid-SORT odrzuca detekcje o score <= 0.1 (trackers/hybridsort/hybrid_sort.py),
+  # więc dla niego 0.05 i 0.10 dają identyczny wynik — remis rozstrzyga tie_break.
+  conf_values: [0.05, 0.10, 0.25]
+  reid: [osnet]
+
+# Etap 2 strojenia: ablacja Re-ID — ten sam tracker, detektor i conf; zmienia się
+# wyłącznie ekstraktor (none vs extractor).
+reid_ablation:
+  trackers: [Hybrid-SORT, Deep_OC-SORT]
+  extractor: osnet
+
+selection:
+  metric: HOTA
+  aggregate: mean_per_sequence # średnia nieważona po sekwencjach zbioru strojenia
+  tie_break: [IDF1, lower_conf]

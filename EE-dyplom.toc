@@ -69,24 +69,26 @@
 \contentsline {subsection}{\numberline {3.1.1}Detekcja i śledzenie obiektów w pojedynczej kamerze}{44}{subsection.3.1.1}%
 \contentsline {subsubsection}{Metodologia i środowisko eksperymentalne}{44}{section*.25}%
 \contentsline {subsubsection}{Charakterystyka zbioru danych i metryk oceny}{45}{section*.26}%
-\contentsline {subsubsection}{Wpływ progu ufności detekcji}{45}{section*.27}%
-\contentsline {subsubsection}{Wyniki eksperymentów porównawczych}{45}{section*.28}%
-\contentsline {subsubsection}{Analiza porównawcza i ostateczny wybór modeli}{45}{section*.30}%
-\contentsline {section}{\numberline {3.2}Reidentyfikacja obiektów (Re-ID)}{47}{section.3.2}%
-\contentsline {subsection}{\numberline {3.2.1}Badania modeli reidentyfikacji obiektów (Re-ID)}{47}{subsection.3.2.1}%
-\contentsline {paragraph}{Metodologia i plan testów}{48}{section*.32}%
-\contentsline {paragraph}{Podsumowanie oraz omówienie wyników}{49}{section*.33}%
+\contentsline {subsubsection}{Zbiór danych i podział sekwencji}{45}{section*.27}%
+\contentsline {subsubsection}{Protokół strojenia}{45}{section*.29}%
+\contentsline {subsubsection}{Wpływ progu ufności detekcji}{46}{section*.30}%
+\contentsline {subsubsection}{Wyniki strojenia}{46}{section*.31}%
+\contentsline {subsubsection}{Analiza porównawcza i ostateczny wybór modeli}{46}{section*.33}%
+\contentsline {section}{\numberline {3.2}Reidentyfikacja obiektów (Re-ID)}{48}{section.3.2}%
+\contentsline {subsection}{\numberline {3.2.1}Badania modeli reidentyfikacji obiektów (Re-ID)}{48}{subsection.3.2.1}%
+\contentsline {paragraph}{Metodologia i plan testów}{49}{section*.35}%
+\contentsline {paragraph}{Podsumowanie oraz omówienie wyników}{49}{section*.36}%
 \contentsline {section}{\numberline {3.3}Geometria sceny, rzutowanie BEV i modelowanie tła poprzez bibliotekę OpenCV}{50}{section.3.3}%
 \contentsline {subsection}{\numberline {3.3.1}Biblioteka OpenCV}{50}{subsection.3.3.1}%
-\contentsline {subsection}{\numberline {3.3.2}Probabilistyczna mapa zajętości jako punkt odniesienia}{50}{subsection.3.3.2}%
-\contentsline {subsection}{\numberline {3.3.3}Modelowanie tła}{50}{subsection.3.3.3}%
-\contentsline {subsection}{\numberline {3.3.4}Rzutowanie geometryczne}{51}{subsection.3.3.4}%
+\contentsline {subsection}{\numberline {3.3.2}Probabilistyczna mapa zajętości jako punkt odniesienia}{51}{subsection.3.3.2}%
+\contentsline {subsection}{\numberline {3.3.3}Modelowanie tła}{51}{subsection.3.3.3}%
+\contentsline {subsection}{\numberline {3.3.4}Rzutowanie geometryczne}{52}{subsection.3.3.4}%
 \contentsline {chapter}{\numberline {4}Implementacja systemu śledzenia i reidentyfikacji}{53}{chapter.4}%
 \contentsline {section}{\numberline {4.1}Architektura potoku przetwarzania danych}{53}{section.4.1}%
 \contentsline {subsection}{\numberline {4.1.1}Wieloprocesowość i asynchroniczna wymiana komunikatów}{53}{subsection.4.1.1}%
 \contentsline {section}{\numberline {4.2}Moduł detekcji i śledzenia w pojedynczej kamerze (SCT)}{54}{section.4.2}%
 \contentsline {subsection}{\numberline {4.2.1}Inicjalizacja i wnioskowanie modelu YOLO}{54}{subsection.4.2.1}%
-\contentsline {subsubsection}{Heurystyczna walidacja detekcji z wykorzystaniem masek MOG2}{54}{section*.35}%
+\contentsline {subsubsection}{Heurystyczna walidacja detekcji z wykorzystaniem masek MOG2}{54}{section*.38}%
 \contentsline {subsection}{\numberline {4.2.2}Śledzenie lokalne z wykorzystaniem algorytmu Hybrid-SORT}{55}{subsection.4.2.2}%
 \contentsline {section}{\numberline {4.3}Ekstrakcja cech wizualnych i reidentyfikacja (Re-ID)}{56}{section.4.3}%
 \contentsline {subsection}{\numberline {4.3.1}Wspólny interfejs ekstraktora cech}{56}{subsection.4.3.1}%
@@ -112,7 +114,7 @@
 \contentsline {subsection}{\numberline {5.5.2}Format wyjściowy systemu}{65}{subsection.5.5.2}%
 \contentsline {chapter}{\numberline {6}Badanie i analiza efektywności systemu}{67}{chapter.6}%
 \contentsline {chapter}{\numberline {7}Podsumowanie i wnioski}{69}{chapter.7}%
-\contentsline {chapter}{Bibliografia}{71}{section*.39}%
-\contentsline {chapter}{Wykaz skrótów i symboli}{79}{chapter*.41}%
-\contentsline {chapter}{Spis rysunków}{81}{chapter*.42}%
-\contentsline {chapter}{Spis tabel}{83}{chapter*.43}%
+\contentsline {chapter}{Bibliografia}{71}{section*.42}%
+\contentsline {chapter}{Wykaz skrótów i symboli}{79}{chapter*.44}%
+\contentsline {chapter}{Spis rysunków}{81}{chapter*.45}%
+\contentsline {chapter}{Spis tabel}{83}{chapter*.46}%

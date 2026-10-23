@@ -2,12 +2,13 @@
 \addvspace {10\p@ }
 \contentsline {table}{\numberline {1}{\ignorespaces \xpg@aux {}{polish}\ignorespaces Średnie wartości współczynnika IoU wybranych algorytmów BGS. Żródło: opracowanie własne na podstawie danych z~\blx@tocontentsinit {0}\cite {karbowiak2022}.}}{11}{table.caption.8}%
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {2}{\ignorespaces \xpg@aux {}{polish}\ignorespaces Średnie wyniki dla sekwencji MOT17-02-FRCNN i MOT17-04-FRCNN przy optymalnym progu confidence (wybranym według HOTA). Wartości HOTA, MOTA, IDF1, AssA i DetA podano w procentach. IDSW podano jako sumę z dwóch sekwencji. Pogrubiono najlepsze wyniki dla każdej metryki.}}{46}{table.caption.29}%
-\contentsline {table}{\numberline {3}{\ignorespaces \xpg@aux {}{polish}\ignorespaces Zestawienie wybranych kombinacji detektora i trackera na zbiorze MOT17. zródło: opracowanie własne}}{47}{table.caption.31}%
-\contentsline {table}{\numberline {4}{\ignorespaces \xpg@aux {}{polish}\ignorespaces Porównanie metryk TrackEval: baseline motion-only (ByteTrack) vs. trackery z re-identyfikacją (OSNet) na zbiorze MOT17. Źródło: opracowanie własne.}}{49}{table.caption.34}%
+\contentsline {table}{\numberline {2}{\ignorespaces \xpg@aux {}{polish}\ignorespaces Podział sekwencji MOT17 (część treningowa). Rozdzielczość i~liczba klatek na sekundę według plików \texttt {seqinfo.ini}. Źródło: opracowanie własne.}}{45}{table.caption.28}%
+\contentsline {table}{\numberline {3}{\ignorespaces \xpg@aux {}{polish}\ignorespaces Wyniki strojenia: średnie wartości metryk na zbiorze strojenia (sekwencje MOT17-02, -04, -05, -09) dla progu ufności wybranego osobno dla każdej pary detektor--tracker według HOTA. Wartości są obciążone optymistycznie przez procedurę wyboru i~nie stanowią wyników końcowych (por. tabela~\ref {tab:wyniki_koncowe}). IDSW -- suma z~sekwencji. Czas -- średni czas przetwarzania sekwencji [s]. Pogrubiono wartości najwyższe w~zbiorze strojenia.}}{47}{table.caption.32}%
+\contentsline {table}{\numberline {4}{\ignorespaces \xpg@aux {}{polish}\ignorespaces Zestawienie wybranych kombinacji detektora i trackera na zbiorze MOT17. zródło: opracowanie własne}}{48}{table.caption.34}%
+\contentsline {table}{\numberline {5}{\ignorespaces \xpg@aux {}{polish}\ignorespaces Porównanie metryk TrackEval: baseline motion-only (ByteTrack) vs. trackery z re-identyfikacją (OSNet) na zbiorze MOT17. Źródło: opracowanie własne.}}{50}{table.caption.37}%
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {5}{\ignorespaces \xpg@aux {}{polish}\ignorespaces Parametry detektora i trackera lokalnego. Źródło: opracowanie własne.}}{56}{table.caption.36}%
+\contentsline {table}{\numberline {6}{\ignorespaces \xpg@aux {}{polish}\ignorespaces Parametry detektora i trackera lokalnego. Źródło: opracowanie własne.}}{56}{table.caption.39}%
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {6}{\ignorespaces \xpg@aux {}{polish}\ignorespaces Parametry konfiguracyjne modułu analizy tła MOG2 i operacji morfologicznych. Źródło: opracowanie własne.}}{63}{table.caption.38}%
+\contentsline {table}{\numberline {7}{\ignorespaces \xpg@aux {}{polish}\ignorespaces Parametry konfiguracyjne modułu analizy tła MOG2 i operacji morfologicznych. Źródło: opracowanie własne.}}{63}{table.caption.41}%
 \addvspace {10\p@ }
 \addvspace {10\p@ }

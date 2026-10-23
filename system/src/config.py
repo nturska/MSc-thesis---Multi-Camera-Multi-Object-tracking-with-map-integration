@@ -45,6 +45,18 @@ TRACKER_CONFIG_SECTIONS: dict[str, str] = {
     "TrackTrack": "tracktrack",
 }
 
+# Nazwy wag w eksperymentach → nazwy plików Ultralytics
+DETECTOR_ALIASES: dict[str, str] = {
+    "rt-detr-l.pt": "rtdetr-l.pt",
+    "yolov11m.pt": "yolo11m.pt",
+    "yolov26m.pt": "yolo26m.pt",
+}
+
+
+def resolve_detector_weights(model_name: str) -> str:
+    return DETECTOR_ALIASES.get(model_name.lower(), model_name)
+
+
 # Aliasów z artykułów → klucze YAML Ultralytics
 _TRACKER_KEY_ALIASES: dict[str, str] = {
     "det_thresh": "track_high_thresh",

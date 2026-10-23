@@ -15,19 +15,20 @@ Dostępne komendy (w kolejności typowego przepływu pracy):
     reid-download-weights     Pobiera wagi modeli Re-ID (domyślnie: OSNet)
     test                      Uruchamia testy jednostkowe (pytest)
 
-  Etap 1: dobór modelu detekcji i trackera SCT (rozdział 3 pracy)
-    grid-search               Grid search: detektor x tracker SCT x sekwencja x próg conf
-    select-threshold          Wybiera optymalny próg conf per kombinacja (na podstawie
-                               wyników grid-search) -- odtwarza główną tabelę wyników rozdz. 3
-    mot17-holdout             Holdout MOT17: zamrożone parametry z VAL (02/04), ewaluacja
-                               COMBINED wyłącznie na lokalnym TEST (05/09/10/11/13)
+  Protokół strojenie → zamrożenie → ewaluacja końcowa (configs/protocol.yaml)
+    check-data                Sprawdza kompletność sekwencji obu zbiorów (strojenie / ewaluacja)
+    tune                      Etap 1: siatka detektor x tracker x conf na zbiorze strojenia
+    reid-ablation             Etap 2: ten sam tracker bez Re-ID i z OSNet (zbiór strojenia)
+    select-config             Ranking na zbiorze strojenia + zamrożenie konfiguracji
+    final-eval                Jednokrotna ewaluacja zamrożonej konfiguracji (zbiór końcowy)
 
-  Etap 2: dobór i ewaluacja ekstraktora Re-ID (rozdział 3/6 pracy)
+  Starsze narzędzia (wyniki NIE są wynikami końcowymi)
+    grid-search               Dawny grid na MOT17-02/04 (stała MIN_DETECTION_CONF)
+    select-threshold          Dawna tabela "optymalny conf" z experiments_summary-*.csv
     reid-isolated             Izolowany benchmark ekstraktorów Re-ID (Rank-1 / mAP)
-    reid-ablation             Ablacja Re-ID (Tabela 4): Hybrid/Deep × none/osnet na TEST_SEQ
-    reid-e2e                  End-to-end porównanie tracker x Re-ID (HOTA / MOTA / IDF1 / IDSW)
-    reid-comparison-table     Buduje czytelną tabelę porównawczą z wyników reid-e2e
-    reid-summary              Generuje zbiorcze podsumowanie Etapu 1 + 2 pod pracę
+    reid-e2e                  Porównanie systemów tracker x Re-ID (różne trackery -- nie ablacja)
+    reid-comparison-table     Tabela porównawcza z wyników reid-e2e
+    reid-summary              Zbiorcze podsumowanie benchmarku Re-ID
 
   Główny system (rozdziały 4-5 pracy)
     track                     Uruchamia pełny potok śledzenia wieloobiektowego i re-identyfikacji
@@ -39,13 +40,12 @@ Przykłady:
     python run.py track --dataset mot17 --seq MOT17-02-FRCNN
     python run.py track --dataset wildtrack
     python run.py eval --dataset mot17 --seq MOT17-02-FRCNN MOT17-04-FRCNN --tracker-name MGR_Tracker
-    python run.py grid-search --smoke
-    python run.py grid-search --conf-values 0.05 0.10 0.25
-    python run.py select-threshold
-    python run.py mot17-holdout --tracker Hybrid-SORT --model yolov8m.pt
+    python run.py check-data
+    python run.py tune --smoke
+    python run.py tune
     python run.py reid-ablation
-    python run.py reid-e2e --smoke
-    python run.py reid-comparison-table
+    python run.py select-config
+    python run.py final-eval --reid-ablation
 
 Pełny, opisany krok po kroku przepływ znajduje się w README.md.
 """
@@ -68,12 +68,15 @@ COMMANDS: dict[str, list[str]] = {
     "test": [sys.executable, "-m", "pytest", str(ROOT / "tests")],
     "track": [sys.executable, str(ROOT / "main.py")],
     "eval": [sys.executable, str(ROOT / "run_eval.py")],
+    "check-data": [sys.executable, "-m", "src.protocol"],
+    "tune": [sys.executable, str(ROOT / "run_tuning.py")],
+    "reid-ablation": [sys.executable, str(ROOT / "run_reid_ablation.py")],
+    "select-config": [sys.executable, str(ROOT / "select_config.py")],
+    "final-eval": [sys.executable, str(ROOT / "run_final_eval.py")],
     "grid-search": [sys.executable, str(ROOT / "run_grid_experiments.py")],
-    "select-threshold": [sys.executable, str(ROOT / "results-model-tracker" / "select_optimal_threshold.py")],
-    "mot17-holdout": [sys.executable, str(ROOT / "run_mot17_holdout_eval.py")],
+    "select-threshold": [sys.executable, str(ROOT / "results-model-tracker" / "process_results.py")],
     "reid-download-weights": [sys.executable, "-m", "reid_eval.download_weights"],
     "reid-isolated": [sys.executable, "-m", "reid_eval.isolated_benchmark"],
-    "reid-ablation": [sys.executable, str(ROOT / "run_reid_ablation.py")],
     "reid-e2e": [sys.executable, "-m", "reid_eval.e2e_evaluation"],
     "reid-summary": [sys.executable, "-m", "reid_eval.summarize_results"],
     "reid-comparison-table": [sys.executable, str(ROOT / "summarize_reid_results.py")],

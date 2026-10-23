@@ -1,4 +1,4 @@
-This is XeTeX, Version 3.141592653-2.6-0.999998 (TeX Live 2026) (preloaded format=xelatex 2026.7.6)  13 SEP 2026 22:21
+This is XeTeX, Version 3.141592653-2.6-0.999998 (TeX Live 2026) (preloaded format=xelatex 2026.7.6)  14 OCT 2026 16:07
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
@@ -1609,76 +1609,105 @@ LaTeX Warning: Citation '' on page 15 undefined on input line 570.
 ]
 Rozdział 3.
 [43] [44]
-Underfull \hbox (badness 4353) in paragraph at lines 1656--1660
+Underfull \hbox (badness 3503) in paragraph at lines 1641--1646
+\TU/LatinModernSans(1)/m/n/10.95 Do oceny algorytmów jednokamerowych wykorzystano wyłącznie część treningową zbioru
+ []
+
+[45]
+
+LaTeX Warning: Reference `sec:ewaluacja_koncowa' on page 46 undefined on input line 1696.
+
+
+LaTeX Warning: Reference `tab:optimal_tracker_detector_hota' on page 46 undefined on input line 1703.
+
+
+Underfull \hbox (badness 4353) in paragraph at lines 1700--1704
 \TU/LatinModernSans(1)/m/n/10.95 Badania przeprowadzono dla trzech reprezentatywnych wartości progu ufności: $[][][][] \OMS/cmsy/m/n/10.95 2
  []
 
-[45] [46] [47]
+
+LaTeX Warning: Reference `tab:wyniki_koncowe' on page 46 undefined on input line 1721.
+
+
+LaTeX Warning: Reference `tab:wyniki_koncowe' on page 46 undefined on input line 1721.
+
+[46] [47] [48]
 
 LaTeX Font Warning: Font shape `TU/LatinModernMono(0)/b/n' undefined
-(Font)              using `TU/LatinModernMono(0)/m/n' instead on input line 1786.
+(Font)              using `TU/LatinModernMono(0)/m/n' instead on input line 1835.
 
-[48] [49] [50]
-Underfull \hbox (badness 2644) in paragraph at lines 1926--1932
+
+LaTeX Warning: Reference `tab:optimal_tracker_detector_hota' on page 49 undefined on input line 1859.
+
+[49]
+
+LaTeX Warning: Reference `tab:optimal_tracker_detector_hota' on page 50 undefined on input line 1906.
+
+[50] [51]
+Underfull \hbox (badness 2644) in paragraph at lines 1975--1981
 \TU/LatinModernSans(1)/m/n/10.95 Mechanizm ten gwarantuje szybkie usunięcie przestarzałych klastrów tła (tzw. eliminacja
  []
 
 
-Underfull \hbox (badness 5217) in paragraph at lines 1926--1932
+Underfull \hbox (badness 5217) in paragraph at lines 1975--1981
 \TU/LatinModernSans(1)/m/n/10.95 temie wykorzystano gotową implementację tego algorytmu udostępnianą przez OpenCV
  []
 
 
-Underfull \hbox (badness 1478) in paragraph at lines 1926--1932
+Underfull \hbox (badness 1478) in paragraph at lines 1975--1981
 \TU/LatinModernSans(1)/m/n/10.95 (\TU/LatinModernMono(0)/m/n/10.95 cv2.createBackgroundSubtractorMOG2\TU/LatinModernSans(1)/m/n/10.95 ), rozszerzoną o operację otwarcia morfologicznego
  []
 
-[51] [52]
+[52]
 Rozdział 4.
 [53
 
-] [54]
-Underfull \hbox (badness 1558) in paragraph at lines 2097--2097
+]
+
+LaTeX Warning: Reference `tab:optimal_tracker_detector_hota' on page 54 undefined on input line 2062.
+
+[54]
+Underfull \hbox (badness 1558) in paragraph at lines 2146--2146
 []|\TU/LatinModernSans(1)/m/n/10.95 Minimalne prawdopodobieństwo uznania ramki
  []
 
 
-Overfull \hbox (18.10658pt too wide) in paragraph at lines 2114--2120
+Overfull \hbox (18.10658pt too wide) in paragraph at lines 2163--2169
 \TU/LatinModernSans(1)/m/n/10.95 gdzie $[][]$ to udział aktywnych pikseli maski MOG2 w obrębie ramki, $[][]$ to próg \TU/LatinModernMono(0)/b/n/10.95 min_foreground_ratio\TU/LatinModernSans(1)/m/n/10.95 ,
  []
 
 [55]
-Overfull \hbox (11.4472pt too wide) in paragraph at lines 2139--2145
+Overfull \hbox (11.4472pt too wide) in paragraph at lines 2188--2194
 []\TU/LatinModernSans(1)/m/n/10.95 W ramach pracy jako docelowy, dedykowany ekstraktor cech wykorzystano OSNet (\TU/LatinModernMono(0)/b/n/10.95 osnet_x1_0\TU/LatinModernSans(1)/m/n/10.95 ) [[][]84[][]]
  []
 
 [56]
-Underfull \hbox (badness 1038) in paragraph at lines 2175--2181
+Underfull \hbox (badness 1038) in paragraph at lines 2224--2230
 []\TU/LatinModernSans(1)/b/n/10.95 Koszt wizualny: \TU/LatinModernSans(1)/m/n/10.95 Wyliczany przy pomocy zoptymalizowanej funkcji z biblioteki SciPy,
  []
 
 [57]
-Overfull \hbox (15.28941pt too wide) in paragraph at lines 2187--2191
+Overfull \hbox (15.28941pt too wide) in paragraph at lines 2236--2240
 []\TU/LatinModernSans(1)/m/n/10.95 W celu redukcji obciążenia obliczeniowego wprowadzono zaporowe progi odcięcia (\TU/LatinModernMono(0)/b/n/10.95 max_visual_cost\TU/LatinModernSans(1)/m/n/10.95 ,
  []
 
 
-Underfull \hbox (badness 1297) in paragraph at lines 2199--2206
+Underfull \hbox (badness 1297) in paragraph at lines 2248--2255
 \TU/LatinModernSans(1)/m/n/10.95 Wygenerowana hybrydowa macierz kosztów stanowi wejście dla dyskretnej optymalizacji al-
  []
 
 
-Underfull \hbox (badness 1552) in paragraph at lines 2199--2206
+Underfull \hbox (badness 1552) in paragraph at lines 2248--2255
 \TU/LatinModernSans(1)/m/n/10.95 gorytmu węgierskiego (metody Kuhna-- Munkresa). Wykorzystano w tym celu implementację
  []
 
 
-Underfull \hbox (badness 1112) in paragraph at lines 2213--2221
+Underfull \hbox (badness 1112) in paragraph at lines 2262--2270
 []\TU/LatinModernSans(1)/m/n/10.95 Nowe wykrycia, dla których algorytm węgierski nie zdołał dopasować istniejącej historii,
  []
 
 
-Overfull \hbox (0.13719pt too wide) in paragraph at lines 2213--2221
+Overfull \hbox (0.13719pt too wide) in paragraph at lines 2262--2270
 \TU/LatinModernSans(1)/m/n/10.95 za radzenie sobie z problemem martwych stref między polami widzenia kamer: gdy przechodzień trwale
  []
 
@@ -1686,23 +1715,23 @@ Overfull \hbox (0.13719pt too wide) in paragraph at lines 2213--2221
 File: tikzlibrarypositioning.code.tex 2025-08-29 v3.1.11a (3.1.11a)
 )
 LaTeX Font Info:    Font shape `TU/LatinModernMath(1)/m/n' will be
-(Font)              scaled to size 10.0pt on input line 2232.
+(Font)              scaled to size 10.0pt on input line 2281.
 LaTeX Font Info:    Font shape `TU/LatinModernMath(1)/m/n' will be
-(Font)              scaled to size 7.0pt on input line 2232.
+(Font)              scaled to size 7.0pt on input line 2281.
 LaTeX Font Info:    Font shape `TU/LatinModernMath(1)/m/n' will be
-(Font)              scaled to size 5.0pt on input line 2232.
+(Font)              scaled to size 5.0pt on input line 2281.
 LaTeX Font Info:    Font shape `TU/LatinModernMath(1)/m/it' will be
-(Font)              scaled to size 10.0pt on input line 2232.
+(Font)              scaled to size 10.0pt on input line 2281.
 LaTeX Font Info:    Font shape `TU/LatinModernMath(1)/m/it' will be
-(Font)              scaled to size 7.0pt on input line 2232.
+(Font)              scaled to size 7.0pt on input line 2281.
 LaTeX Font Info:    Font shape `TU/LatinModernMath(1)/m/it' will be
-(Font)              scaled to size 5.0pt on input line 2232.
+(Font)              scaled to size 5.0pt on input line 2281.
 LaTeX Font Info:    Font shape `TU/LatinModernMath(1)/m/n' will be
-(Font)              scaled to size 9.0pt on input line 2239.
+(Font)              scaled to size 9.0pt on input line 2288.
 LaTeX Font Info:    Font shape `TU/LatinModernMath(1)/m/it' will be
-(Font)              scaled to size 9.0pt on input line 2239.
+(Font)              scaled to size 9.0pt on input line 2288.
 
-Overfull \hbox (9.19786pt too wide) in paragraph at lines 2246--2247
+Overfull \hbox (9.19786pt too wide) in paragraph at lines 2295--2296
  [][] 
  []
 
@@ -1711,9 +1740,9 @@ Overfull \hbox (9.19786pt too wide) in paragraph at lines 2246--2247
 ]
 Rozdział 5.
 LaTeX Font Info:    Font shape `TU/LatinModernMath(1)/m/it' will be
-(Font)              scaled to size 10.95pt on input line 2263.
+(Font)              scaled to size 10.95pt on input line 2312.
 [61] [62]
-Overfull \hbox (18.10658pt too wide) in paragraph at lines 2352--2361
+Overfull \hbox (18.10658pt too wide) in paragraph at lines 2401--2410
 \TU/LatinModernSans(1)/m/n/10.95 gdzie $[][]$ to udział aktywnych pikseli maski MOG2 w obrębie ramki, $[][]$ to próg \TU/LatinModernMono(0)/b/n/10.95 min_foreground_ratio\TU/LatinModernSans(1)/m/n/10.95 ,
  []
 
@@ -1743,7 +1772,11 @@ No file EE-dyplom.sls.
 
  [81] [82
 
-] (./EE-dyplom.lot)
+] (./EE-dyplom.lot
+
+LaTeX Warning: Reference `tab:wyniki_koncowe' on page 83 undefined on input line 6.
+
+)
 \tf@lot=\write12
 \openout12 = `EE-dyplom.lot'.
 
@@ -1766,18 +1799,21 @@ L3 programming layer <2026-01-19>
 
 LaTeX Font Warning: Some font shapes were not available, defaults substituted.
 
+
+LaTeX Warning: There were undefined references.
+
 Package rerunfilecheck Info: File `EE-dyplom.out' has not changed.
-(rerunfilecheck)             Checksum: 7B1DBC786A822DB5573956AED290FDA0;24562.
+(rerunfilecheck)             Checksum: 17290BC2731E4FA53E4FCF151477B53F;24562.
 Package logreq Info: Writing requests to 'EE-dyplom.run.xml'.
 \openout1 = `EE-dyplom.run.xml'.
 
  ) 
 Here is how much of TeX's memory you used:
- 47282 strings out of 468168
- 988743 string characters out of 5432816
- 2164439 words of memory out of 5000000
- 75206 multiletter control sequences out of 15000+600000
- 637645 words of font info for 152 fonts, out of 8000000 for 9000
+ 47294 strings out of 468168
+ 989149 string characters out of 5432816
+ 2163904 words of memory out of 5000000
+ 75214 multiletter control sequences out of 15000+600000
+ 637677 words of font info for 156 fonts, out of 8000000 for 9000
  1348 hyphenation exceptions out of 8191
  114i,13n,131p,2615b,6839s stack positions out of 10000i,1000n,20000p,200000b,200000s
 

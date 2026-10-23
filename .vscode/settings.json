@@ -18,6 +18,8 @@
     "-y=defaultIndent: '%INDENT%'"
   ],
   "latex-workshop.latex.rootFile.doNotPrompt": true,
+  // LW 10.x default = onFileChange → pętla: xelatex pisze .aux/.synctex → znowu build
+  "latex-workshop.latex.autoBuild.run": "onSave",
   "latex-workshop.latex.autoBuild.cleanAndRetry.enabled": false,
   "latex-workshop.latex.recipe.default": "xelatex -> biber -> xelatex*2",
   "latex-workshop.latex.tools": [

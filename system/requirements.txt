@@ -1,3 +1,9 @@
+# UWAGA: dla akceleracji NVIDIA CUDA zainstaluj torch/torchvision PRZED resztą,
+# używając odpowiedniego indeksu z https://pytorch.org/get-started/locally/, np.:
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cu121
+# Zwykłe `pip install -r requirements.txt` bez tego kroku może pobrać build CPU-only.
+torch>=2.1.0
+torchvision>=0.16.0
 ultralytics>=8.2.0
 transformers>=4.38.0
 huggingface-hub
@@ -12,6 +18,5 @@ filterpy>=1.4.5
 python-dotenv
 pycocotools
 onnxruntime
-# Opcjonalnie (natywny OSNet bez vendored arch):
-# boxmot
-# torchreid
+pandas
+pytest
