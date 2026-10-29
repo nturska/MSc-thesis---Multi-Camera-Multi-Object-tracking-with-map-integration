@@ -40,7 +40,7 @@ tuning_grid:
 # Etap 2 strojenia: ablacja Re-ID — ten sam tracker, detektor i conf; zmienia się
 # wyłącznie ekstraktor (none vs extractor).
 reid_ablation:
-  trackers: [Hybrid-SORT, Deep_OC-SORT]
+  trackers: [BoT-SORT, Deep_OC-SORT, Hybrid-SORT, TrackTrack, BoostTrack++]
   extractor: osnet
 
 selection:
