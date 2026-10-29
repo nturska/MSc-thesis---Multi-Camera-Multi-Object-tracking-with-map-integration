@@ -1,0 +1,30 @@
+\begin{table}[htbp]
+  \centering
+  \caption{Ablacja Re-ID na zbiorze strojenia (MOT17-02, MOT17-04, MOT17-05, MOT17-09): ten sam detektor, próg ufności i~tracker; zmienia się wyłącznie ekstraktor cech. Średnie po sekwencjach (IDSW -- suma); $\Delta$ -- różnica wariantu z~Re-ID względem wariantu bez Re-ID.}
+  \label{tab:reid_ablacja_strojenie}
+  \begin{tabular}{llrrrrrr}
+    \toprule
+    Tracker & Re-ID & HOTA & AssA & DetA & MOTA & IDF1 & IDSW \\
+    \midrule
+    BoT-SORT & none & 33.33 & 37.86 & 34.23 & 39.09 & 35.92 & 167 \\
+    BoT-SORT & osnet & 40.81 & 50.96 & 34.91 & 39.33 & 47.76 & 106 \\
+    & $\Delta$ & +7.47 & +13.10 & +0.68 & +0.24 & +11.85 & -61 \\
+    \midrule
+    BoostTrack++ & none & 32.72 & 35.36 & 33.73 & 38.89 & 35.50 & 168 \\
+    BoostTrack++ & osnet & 40.21 & 50.32 & 34.25 & 39.13 & 47.62 & 98 \\
+    & $\Delta$ & +7.49 & +14.96 & +0.52 & +0.24 & +12.12 & -70 \\
+    \midrule
+    Deep\_OC-SORT & none & 34.26 & 36.44 & 35.99 & 41.08 & 38.07 & 185 \\
+    Deep\_OC-SORT & osnet & 40.79 & 48.67 & 36.29 & 41.25 & 49.36 & 142 \\
+    & $\Delta$ & +6.53 & +12.23 & +0.30 & +0.16 & +11.30 & -43 \\
+    \midrule
+    Hybrid-SORT & none & 34.23 & 35.00 & 36.74 & 41.44 & 39.10 & 187 \\
+    Hybrid-SORT & osnet & 41.56 & 48.79 & 36.96 & 41.28 & 50.27 & 152 \\
+    & $\Delta$ & +7.33 & +13.80 & +0.22 & -0.16 & +11.16 & -35 \\
+    \midrule
+    TrackTrack & none & 32.50 & 37.11 & 34.48 & 39.72 & 36.38 & 208 \\
+    TrackTrack & osnet & 40.62 & 51.32 & 34.90 & 39.78 & 47.77 & 203 \\
+    & $\Delta$ & +8.12 & +14.21 & +0.43 & +0.05 & +11.38 & -5 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
