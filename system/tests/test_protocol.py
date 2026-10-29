@@ -10,6 +10,7 @@ from src.protocol import (
     check_sequence_data,
     config_fingerprint,
     load_protocol,
+    parse_porcelain,
 )
 
 
@@ -67,6 +68,17 @@ def test_missing_sequence_blocks_run(make_protocol):
     protocol = make_protocol()
     with pytest.raises(ProtocolError, match="MOT17-04"):
         assert_data_ready(protocol, ["MOT17-04"])
+
+
+def test_parse_porcelain_keeps_full_paths_and_ignores_outputs():
+    status = (
+        " M system/configs/protocol.yaml\n"
+        "?? system/results/tune__x/run_config.yaml\n"
+        "M  system/src/protocol.py\n"
+        "R  system/old.py -> system/new.py\n"
+        "?? system/configs/frozen/frozen_config.yaml"
+    )
+    assert parse_porcelain(status) == ["system/configs/protocol.yaml", "system/src/protocol.py", "system/new.py"]
 
 
 def _cfg(**overrides):
