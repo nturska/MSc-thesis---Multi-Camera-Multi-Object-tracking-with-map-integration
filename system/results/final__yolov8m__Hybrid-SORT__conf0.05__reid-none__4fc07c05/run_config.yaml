@@ -1,0 +1,137 @@
+detection:
+  model: yolov8m.pt
+  conf: 0.05
+  iou: 0.5
+  classes:
+  - 0
+sct_tracker:
+  name: Hybrid-SORT
+botsort:
+  track_high_thresh: 0.6
+  track_low_thresh: 0.05
+  new_track_thresh: 0.7
+  track_buffer: 30
+  match_thresh: 0.8
+  proximity_thresh: 0.5
+  appearance_thresh: 0.25
+  with_reid: true
+  gmc_method: sparseOptFlow
+  fuse_score: true
+bytetrack: {}
+deepocsort:
+  track_high_thresh: 0.6
+  new_track_thresh: 0.6
+  track_buffer: 30
+  match_thresh: 0.8
+  delta_t: 3
+  alpha_fixed_emb: 0.95
+  inertia: 0.2
+  use_byte: true
+  with_reid: true
+  appearance_thresh: 0.25
+  proximity_thresh: 0.5
+  gmc_method: sparseOptFlow
+hybridsort:
+  det_thresh: 0.6
+  track_buffer: 30
+  iou_threshold: 0.3
+  delta_t: 3
+  hmiou_weight: 1.0
+  use_byte: true
+  asso_func: Height_Modulated_IoU
+  appearance_thresh: 0.25
+  proximity_thresh: 0.5
+  alpha_fixed_emb: 0.95
+boosttrackpp:
+  det_thresh: 0.6
+  iou_threshold: 0.3
+  beta_high: 0.95
+  beta_low: 0.8
+  varying_frames: 20
+  track_buffer: 30
+  use_embedding: false
+  use_ecc: false
+tracktrack:
+  track_buffer: 60
+  penalty_p: 0.3
+  penalty_q: 0.5
+  with_reid: true
+  gmc_method: sparseOptFlow
+global_tracker:
+  max_visual_cost: 0.4
+  max_spatial_dist: 150.0
+  max_missed_frames: 300
+reid:
+  enabled: true
+  extractor: none
+  model_name: google/vit-base-patch16-224-in21k
+  min_crop_size: 10
+  benchmark_config: configs/reid_benchmark.yaml
+appearance:
+  appearance_thresh: 0.25
+  proximity_thresh: 0.5
+  alpha_fixed_emb: 0.95
+motion_validation:
+  enabled: true
+  history: 500
+  var_threshold: 16.0
+  detect_shadows: true
+  morphology_kernel: 3
+  warmup_frames: 30
+  min_foreground_ratio: 0.05
+  min_bottom_ratio: 0.02
+  strong_detection_confidence: 0.5
+  existing_track_grace_frames: 30
+  existing_track_iou: 0.3
+  soft_penalty_on_confidence: true
+  soft_penalty_on_global_cost: true
+  soft_penalty_confidence_max: 0.15
+  soft_penalty_global_max: 0.15
+  bottom_fraction: 0.35
+experiment:
+  dataset: mot17
+  bev_size:
+  - 500
+  - 500
+  run_all_sequences: false
+  tracker_name: final__yolov8m__Hybrid-SORT__conf0.05__reid-none__4fc07c05
+  seq_name: MOT17-10-FRCNN
+datasets:
+  mot17:
+    split: train
+    root: data/MOT17
+    video_pattern: data/MOT17/{split}/{seq_name}/img1/%06d.jpg
+    homography_dir: data/calibration/mot17
+    source_type: opencv
+    sequences:
+    - MOT17-10-FRCNN
+    - MOT17-11-FRCNN
+    - MOT17-13-FRCNN
+  wildtrack:
+    root: data/WILDTRACK
+    sequences:
+    - WILDTRACK
+    source_type: image_dir
+    homography_dir: data/calibration/wildtrack
+    cameras:
+    - id: 1
+      name: C1
+      source: data/WILDTRACK/Image_subsets/C1
+    - id: 2
+      name: C2
+      source: data/WILDTRACK/Image_subsets/C2
+    - id: 3
+      name: C3
+      source: data/WILDTRACK/Image_subsets/C3
+    - id: 4
+      name: C4
+      source: data/WILDTRACK/Image_subsets/C4
+    - id: 5
+      name: C5
+      source: data/WILDTRACK/Image_subsets/C5
+    - id: 6
+      name: C6
+      source: data/WILDTRACK/Image_subsets/C6
+    - id: 7
+      name: C7
+      source: data/WILDTRACK/Image_subsets/C7

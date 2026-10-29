@@ -1,0 +1,14 @@
+\begin{table}[htbp]
+  \centering
+  \caption{Ablacja Re-ID na zbiorze ewaluacji końcowej (MOT17-10, MOT17-11, MOT17-13): ten sam detektor, próg ufności i~tracker; zmienia się wyłącznie ekstraktor cech. Średnie po sekwencjach (IDSW -- suma); $\Delta$ -- różnica wariantu z~Re-ID względem wariantu bez Re-ID.}
+  \label{tab:reid_ablacja_koncowa}
+  \begin{tabular}{llrrrrrr}
+    \toprule
+    Tracker & Re-ID & HOTA & AssA & DetA & MOTA & IDF1 & IDSW \\
+    \midrule
+    Hybrid-SORT & none & 36.77 & 38.73 & 35.33 & 39.13 & 42.23 & 188 \\
+    Hybrid-SORT & osnet & 40.02 & 45.61 & 36.02 & 39.20 & 47.05 & 315 \\
+    & $\Delta$ & +3.25 & +6.88 & +0.69 & +0.07 & +4.83 & +127 \\
+    \bottomrule
+  \end{tabular}
+\end{table}

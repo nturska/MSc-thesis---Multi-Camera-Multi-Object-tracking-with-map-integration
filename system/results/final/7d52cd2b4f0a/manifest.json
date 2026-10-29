@@ -1,0 +1,25 @@
+{
+  "frozen_id": "7d52cd2b4f0a",
+  "status": "completed",
+  "started_at": "2026-10-29T12:13:41+00:00",
+  "sequences": [
+    "MOT17-10",
+    "MOT17-11",
+    "MOT17-13"
+  ],
+  "git": {
+    "commit": "efb0e3df073dd71943d4980b54672c7868d28654",
+    "branch": "main",
+    "dirty": false,
+    "dirty_files": [],
+    "trackeval_commit": "12c8791b303e0a0b50f753af204249e622d0281a"
+  },
+  "frozen_commit": "af22485a88b50b89ab45fbd790f548351b602ea1",
+  "attempts": [
+    {
+      "started_at": "2026-10-29T12:13:41+00:00",
+      "reason": null
+    }
+  ],
+  "finished_at": "2026-10-29T12:27:44+00:00"
+}
