@@ -214,19 +214,26 @@ def _git(args: list[str], cwd: Path) -> str | None:
         out = subprocess.run(["git", *args], cwd=str(cwd), capture_output=True, text=True, check=True)
     except (OSError, subprocess.CalledProcessError):
         return None
-    return out.stdout.strip()
+    return out.stdout.rstrip()
+
+
+def parse_porcelain(status: str) -> list[str]:
+    """Ścieżki z `git status --porcelain` (format `XY ścieżka`; X bywa spacją)."""
+    dirty_files = []
+    for line in status.splitlines():
+        path = line[3:].strip().strip('"')
+        if " -> " in path:
+            path = path.split(" -> ", 1)[1]
+        if not path or path.endswith(".DS_Store") or path.startswith(_DIRTY_IGNORED_PREFIXES):
+            continue
+        dirty_files.append(path)
+    return dirty_files
 
 
 def git_info(repo_dir: Path = REPO_DIR) -> dict[str, Any]:
     """Commit, gałąź i lista niezatwierdzonych zmian w kodzie systemu."""
     commit = _git(["rev-parse", "HEAD"], repo_dir)
-    status = _git(["status", "--porcelain", "--", "system"], repo_dir) or ""
-    dirty_files = []
-    for line in status.splitlines():
-        path = line[3:].strip().strip('"')
-        if path.endswith(".DS_Store") or path.startswith(_DIRTY_IGNORED_PREFIXES):
-            continue
-        dirty_files.append(path)
+    dirty_files = parse_porcelain(_git(["status", "--porcelain", "--ignore-submodules=dirty", "--", "system"], repo_dir) or "")
     return {
         "commit": commit or "unknown",
         "branch": _git(["rev-parse", "--abbrev-ref", "HEAD"], repo_dir) or "unknown",
