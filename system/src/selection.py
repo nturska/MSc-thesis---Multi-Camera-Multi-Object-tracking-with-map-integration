@@ -6,6 +6,7 @@ oraz parowanie przebiegów ablacji Re-ID (ten sam tracker: none vs ekstraktor).
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from pathlib import Path
 from statistics import mean
 from typing import Any
 
@@ -231,24 +232,25 @@ def ablation_table_tex(pairs: list[AblationPair], split_label: str, label: str) 
     lines = [
         r"\begin{table}[htbp]",
         r"  \centering",
-        r"  \caption{Ablacja Re-ID na " + split_label + r": ten sam detektor, próg ufności i~tracker; "
-        r"zmienia się wyłącznie ekstraktor cech. Średnie po sekwencjach (IDSW -- suma); "
-        r"$\Delta$ -- różnica wariantu z~Re-ID względem wariantu bez Re-ID.}",
+        r"  \caption{Ablacja Re-ID na " + split_label + r": dla każdego trackera ten sam detektor i~próg ufności "
+        r"(najlepsze dla tego trackera na zbiorze strojenia); zmienia się wyłącznie ekstraktor cech. "
+        r"Średnie po sekwencjach (IDSW -- suma); $\Delta$ -- różnica wariantu z~Re-ID względem wariantu bez Re-ID.}",
         rf"  \label{{{label}}}",
-        r"  \begin{tabular}{llrrrrrr}",
+        r"  \begin{tabular}{llclrrrrrr}",
         r"    \toprule",
-        r"    Tracker & Re-ID & HOTA & AssA & DetA & MOTA & IDF1 & IDSW \\",
+        r"    Tracker & Detektor & Conf & Re-ID & HOTA & AssA & DetA & MOTA & IDF1 & IDSW \\",
         r"    \midrule",
     ]
     for p in pairs:
         a, b = p.without, p.with_reid
+        detector = _tex(Path(a.model).stem)
         for name, c in (("none", a), (p.extractor, b)):
             lines.append(
-                f"    {_tex(p.tracker)} & {_tex(name)} & {c.mean('HOTA'):.2f} & {c.mean('AssA'):.2f} & "
+                f"    {_tex(p.tracker)} & {detector} & {c.conf:.2f} & {_tex(name)} & {c.mean('HOTA'):.2f} & {c.mean('AssA'):.2f} & "
                 f"{c.mean('DetA'):.2f} & {c.mean('MOTA'):.2f} & {c.mean('IDF1'):.2f} & {int(c.total('IDSW'))} \\\\"
             )
         lines.append(
-            f"    & $\\Delta$ & {b.mean('HOTA') - a.mean('HOTA'):+.2f} & {b.mean('AssA') - a.mean('AssA'):+.2f} & "
+            f"    & & & $\\Delta$ & {b.mean('HOTA') - a.mean('HOTA'):+.2f} & {b.mean('AssA') - a.mean('AssA'):+.2f} & "
             f"{b.mean('DetA') - a.mean('DetA'):+.2f} & {b.mean('MOTA') - a.mean('MOTA'):+.2f} & "
             f"{b.mean('IDF1') - a.mean('IDF1'):+.2f} & {int(b.total('IDSW') - a.total('IDSW')):+d} \\\\"
         )

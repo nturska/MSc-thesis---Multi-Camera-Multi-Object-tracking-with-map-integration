@@ -18,7 +18,8 @@ botsort:
   track_buffer: 30
   match_thresh: 0.8
   proximity_thresh: 0.5
-  appearance_thresh: 0.25
+  # Minimalne podobieństwo wyglądu (Ultralytics botsort.yaml: 0.8)
+  appearance_thresh: 0.8
   with_reid: true
   gmc_method: sparseOptFlow
   fuse_score: true
@@ -37,7 +38,8 @@ deepocsort:
   inertia: 0.2 # alias: lambda
   use_byte: true
   with_reid: true
-  appearance_thresh: 0.25
+  # Minimalne podobieństwo wyglądu (Ultralytics deepocsort.yaml: 0.9)
+  appearance_thresh: 0.9
   proximity_thresh: 0.5
   gmc_method: sparseOptFlow
   # aw (adaptive weighting) — brak w Ultralytics, pomijane
@@ -88,7 +90,7 @@ reid:
   min_crop_size: 10
   benchmark_config: configs/reid_benchmark.yaml
 
-# Wspólne progi appearance-gate (Deep OC-SORT + Hybrid-SORT)
+# Wartości zapasowe appearance-gate (sekcja trackera ma pierwszeństwo)
 appearance:
   appearance_thresh: 0.25
   proximity_thresh: 0.5
@@ -134,6 +136,9 @@ datasets:
     video_pattern: "data/MOT17/{split}/{seq_name}/img1/%06d.jpg"
     homography_dir: data/calibration/mot17
     source_type: opencv
+    # sct: w wynikach ID lokalnego trackera (jedna kamera, bez homografii);
+    # global: ID z GlobalTracker (Re-ID + BEV) — sens ma dopiero przy wielu kamerach
+    output_ids: sct
 
   wildtrack:
     root: data/WILDTRACK
@@ -141,6 +146,7 @@ datasets:
       - WILDTRACK
     source_type: image_dir
     homography_dir: data/calibration/wildtrack
+    output_ids: global
     # Zsynchronizowane podzbiory obrazów (C1–C7)
     cameras:
       - id: 1

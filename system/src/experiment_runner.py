@@ -21,7 +21,7 @@ from pathlib import Path
 from typing import Any
 
 from src.config import save_config
-from src.protocol import SYSTEM_DIR, Protocol, config_fingerprint, utc_now
+from src.protocol import SYSTEM_DIR, Protocol, ProtocolError, config_fingerprint, utc_now
 
 RESULTS_DIR = SYSTEM_DIR / "results"
 COMBINED = "COMBINED"
@@ -64,7 +64,9 @@ RESULT_FIELDS = [
     "timestamp",
 ]
 
-TRACKERS_WITHOUT_REID = {"ByteTrack"}
+# Trackery, w których OSNet nie wpływa na ID w trybie output_ids=sct:
+# ByteTrack nie ma gałęzi wyglądu, BoostTrack++ ma ją wyłączoną (boosttrackpp.use_embedding=false).
+TRACKERS_WITHOUT_REID = {"ByteTrack", "BoostTrack++"}
 
 
 @dataclass(frozen=True)
@@ -76,7 +78,7 @@ class Candidate:
 
     @classmethod
     def effective(cls, model: str, tracker: str, conf: float, reid: str) -> Candidate:
-        """ByteTrack nie korzysta z Re-ID — zapisujemy faktycznie użyty wariant."""
+        """Trackery bez gałęzi wyglądu zapisujemy jako `none` — faktycznie użyty wariant."""
         reid_eff = "none" if tracker in TRACKERS_WITHOUT_REID else str(reid).lower()
         return cls(model=model, tracker=tracker, conf=float(conf), reid=reid_eff)
 
@@ -151,6 +153,32 @@ def append_rows(csv_path: Path, rows: list[dict[str, Any]]) -> None:
             writer.writeheader()
         for row in rows:
             writer.writerow({k: row.get(k, "") for k in RESULT_FIELDS})
+
+
+def output_ids_of(cfg: dict[str, Any]) -> str:
+    return str(cfg.get("datasets", {}).get("mot17", {}).get("output_ids", "global"))
+
+
+def foreign_runs(rows: list[dict[str, str]], expected_output_ids: str, results_dir: Path = RESULTS_DIR) -> list[str]:
+    """Przebiegi z CSV policzone w innym trybie ID niż bieżący (np. stare wyniki z GlobalTracker)."""
+    from src.config import load_config
+
+    foreign = []
+    for folder in sorted({r["run_folder"] for r in rows if r.get("status") == "ok"}):
+        path = results_dir / folder / "run_config.yaml"
+        if not path.is_file() or output_ids_of(load_config(path)) != expected_output_ids:
+            foreign.append(folder)
+    return foreign
+
+
+def assert_no_foreign_runs(csv_path: Path, expected_output_ids: str, results_dir: Path = RESULTS_DIR) -> None:
+    foreign = foreign_runs(read_rows(csv_path), expected_output_ids, results_dir)
+    if foreign:
+        raise ProtocolError(
+            f"{csv_path} zawiera {len(foreign)} przebiegów policzonych w innym trybie ID niż "
+            f"output_ids={expected_output_ids!r} (np. {foreign[0]}). Zarchiwizuj stare wyniki "
+            "(README: „Archiwizacja wyników”), zanim policzysz nowe."
+        )
 
 
 def completed_rows(rows: list[dict[str, str]], config_sha: str, split: str, seqs: list[str]) -> list[dict[str, str]] | None:

@@ -31,8 +31,10 @@ from src.config import load_config
 from src.experiment_runner import (
     TRACKERS_WITHOUT_REID,
     Candidate,
+    assert_no_foreign_runs,
     build_run_config,
     osnet_weights_missing,
+    output_ids_of,
     read_rows,
     run_config,
     set_reid,
@@ -124,6 +126,11 @@ def main(argv: list[str] | None = None) -> int:
     if args.smoke and args.model is None:
         args.model = protocol.tuning_grid["models"][0]
         args.conf = float(protocol.tuning_grid["conf_values"][0])
+    try:
+        assert_no_foreign_runs(TUNING_CSV, output_ids_of(load_config(args.config)))
+    except ProtocolError as exc:
+        logging.error("%s", exc)
+        return 1
 
     if args.report_only:
         return write_report(protocol, trackers, extractor)

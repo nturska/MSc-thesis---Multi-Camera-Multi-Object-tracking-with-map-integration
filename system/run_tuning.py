@@ -25,8 +25,10 @@ from pathlib import Path
 from src.config import TRACKER_SOURCES, load_config
 from src.experiment_runner import (
     Candidate,
+    assert_no_foreign_runs,
     build_run_config,
     osnet_weights_missing,
+    output_ids_of,
     run_config,
 )
 from src.protocol import SYSTEM_DIR, ProtocolError, assert_data_ready, git_info, load_protocol
@@ -113,6 +115,11 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     base = load_config(args.config)
+    try:
+        assert_no_foreign_runs(csv_path, output_ids_of(base))
+    except ProtocolError as exc:
+        logging.error("%s", exc)
+        return 1
     git = git_info()
     if git["dirty"]:
         logging.warning("Niezatwierdzone zmiany w kodzie (zostaną odnotowane w CSV): %s", git["dirty_files"])

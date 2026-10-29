@@ -3,7 +3,9 @@ MCMT pipeline — Decoupled Detection and Tracking.
 
 1) Ultralytics YOLO / RT-DETR: wyłącznie detekcja (`predict`, niski conf).
 2) SCTTrackerAdapter: ramki detekcji → lokalny tracker SCT (`.update()`).
-3) GlobalTracker + zapis MOT Challenge (bez zmian formatu).
+3) Zapis MOT Challenge z ID wybranymi przez `datasets.<ds>.output_ids`:
+   `sct` — ID lokalnego trackera (jedna kamera, np. MOT17),
+   `global` — ID z GlobalTracker (Re-ID + BEV, wiele kamer, np. WILDTRACK).
 """
 
 from __future__ import annotations
@@ -162,6 +164,7 @@ def camera_worker(camera_id, source, matrix_path, output_queue, worker_cfg, sour
     experiment_config = worker_cfg["config"]
     sct_name = worker_cfg["sct_name"]
     video_name = worker_cfg.get("video_name")
+    sct_ids_only = worker_cfg.get("output_ids") == "sct"
 
     model = load_detector(detection_cfg["model"], device)
     reid_extractor, motion_only = worker_cfg.get("reid_bundle", (None, False))
@@ -230,6 +233,13 @@ def camera_worker(camera_id, source, matrix_path, output_queue, worker_cfg, sour
             for trk in tracks:
                 x1, y1, x2, y2 = trk["box"]
                 x1_i, y1_i, x2_i, y2_i = map(int, (x1, y1, x2, y2))
+                if sct_ids_only:
+                    frame_detections.append({
+                        "box": (x1_i, y1_i, x2_i, y2_i),
+                        "camera_id": camera_id,
+                        "local_track_id": trk["track_id"],
+                    })
+                    continue
 
                 u, v = int((x1 + x2) / 2), int(y2)
                 point_camera = np.array([[[u, v]]], dtype=np.float32)
@@ -327,6 +337,13 @@ def run_sequence(config, run_info, start_method_set=True, max_frames=None):
         except RuntimeError:
             pass
 
+    output_ids = config.get("datasets", {}).get(run_info["dataset"], {}).get("output_ids", "global")
+    if output_ids not in ("sct", "global"):
+        raise ValueError(f"datasets.{run_info['dataset']}.output_ids musi być 'sct' albo 'global', jest {output_ids!r}")
+    if output_ids == "sct" and len(run_info["cameras"]) != 1:
+        raise ValueError("output_ids='sct' wymaga jednej kamery; dla wielu kamer użyj 'global'")
+    print(f"ID w wynikach: {output_ids} ({'lokalny tracker SCT' if output_ids == 'sct' else 'GlobalTracker'})")
+
     data_queue = mp.Queue()
     global_tracker = GlobalTracker(
         max_visual_cost=global_cfg["max_visual_cost"],
@@ -345,6 +362,7 @@ def run_sequence(config, run_info, start_method_set=True, max_frames=None):
         "config": config,
         "sct_name": sct_name,
         "video_name": run_info["seq_name"],
+        "output_ids": output_ids,
         "reid_bundle": (None, False),  # budowane w camera_worker
     }
 
@@ -385,6 +403,8 @@ def run_sequence(config, run_info, start_method_set=True, max_frames=None):
         results_files[None] = open(path, "w", encoding="utf-8")
         print(f"Rozpoczęto śledzenie [{run_info['dataset']}/{run_info['seq_name']}]. Wyniki: {path}")
 
+    # Lokalne ID trackera → kolejne dodatnie liczby (format MOT wymaga ID >= 1)
+    sct_output_ids: dict[int, int] = {}
     try:
         while True:
             try:
@@ -398,7 +418,12 @@ def run_sequence(config, run_info, start_method_set=True, max_frames=None):
             camera_id = packet["camera_id"]
             detections = packet["detections"]
 
-            matched_targets = global_tracker.update(detections)
+            if output_ids == "sct":
+                matched_targets = detections
+                for det in detections:
+                    det["global_id"] = sct_output_ids.setdefault(det["local_track_id"], len(sct_output_ids) + 1)
+            else:
+                matched_targets = global_tracker.update(detections)
 
             out_file = results_files.get(camera_id) or results_files.get(None)
             for target in matched_targets:

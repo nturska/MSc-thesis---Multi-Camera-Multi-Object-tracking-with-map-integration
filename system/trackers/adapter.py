@@ -165,11 +165,10 @@ class SCTTrackerAdapter:
                 self._backend.encoder = UltralyticsReIDBridge(reid_extractor)
                 # Po wstrzyknięciu wspólnego ekstraktora włącz ścieżkę appearance
                 # (build_encoder przy with_reid=False zwraca None — zastępujemy go bridge'em).
-                if hasattr(self._backend, "args"):
-                    try:
-                        self._backend.args.with_reid = True
-                    except Exception:
-                        pass
+                # Przy model="auto" Ultralytics podaje enkoderowi cechy backbone'u zamiast klatki
+                # (BYTETracker._input_for), a bez nich — None, więc OSNet nie byłby wywołany.
+                self._backend.args.with_reid = True
+                self._backend.args.model = "external"
                 # Upewnij się, że progi appearance są na trackerze
                 if hasattr(self._backend, "appearance_thresh"):
                     self._backend.appearance_thresh = float(cfg_u.get("appearance_thresh", 0.25))

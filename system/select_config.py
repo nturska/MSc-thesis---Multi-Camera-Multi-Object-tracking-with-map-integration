@@ -23,10 +23,11 @@ from pathlib import Path
 
 from src.config import load_config
 from src.freeze import DEFAULT_FROZEN_PATH, build_frozen_document, write_frozen
-from src.experiment_runner import read_rows
+from src.experiment_runner import assert_no_foreign_runs, output_ids_of, read_rows
 from src.protocol import SYSTEM_DIR, ProtocolError, git_info, load_protocol
 from src.selection import best_per_group, rank, summarize, tuning_table_tex
 
+DEFAULT_BASE_CONFIG = SYSTEM_DIR / "configs" / "experiment.yaml"
 TUNING_DIR = SYSTEM_DIR / "results" / "tuning"
 TUNING_CSV = TUNING_DIR / "per_sequence.csv"
 
@@ -70,6 +71,7 @@ def main(argv: list[str] | None = None) -> int:
     seqs = protocol.sequences("tuning")
 
     try:
+        assert_no_foreign_runs(tuning_csv, output_ids_of(load_config(DEFAULT_BASE_CONFIG)))
         candidates, incomplete = summarize(read_rows(tuning_csv), protocol, "tuning")
     except ProtocolError as exc:
         logging.error("%s", exc)
@@ -83,7 +85,7 @@ def main(argv: list[str] | None = None) -> int:
     ranked = rank(candidates, protocol.selection)
     TUNING_DIR.mkdir(parents=True, exist_ok=True)
     write_ranking(TUNING_DIR / "tuning_ranking.csv", ranked, seqs)
-    best = best_per_group(ranked, ("model", "tracker", "reid"))
+    best = best_per_group([c for c in ranked if c.stage == "grid"], ("model", "tracker", "reid"))
     (TUNING_DIR / "tuning_table.tex").write_text(tuning_table_tex(best, seqs), encoding="utf-8")
 
     winner = ranked[0]

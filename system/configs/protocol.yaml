@@ -28,7 +28,9 @@ splits:
   final_eval: [MOT17-10, MOT17-11, MOT17-13]
 
 # Etap 1 strojenia: detektor × tracker × próg conf (× ekstraktor Re-ID).
-# ByteTrack jest zawsze motion-only (efektywne reid = none).
+# ByteTrack i BoostTrack++ (use_embedding=false) nie mają gałęzi wyglądu w SCT —
+# zapisywane jako reid = none. ID w wynikach MOT17 pochodzą z trackera SCT
+# (experiment.yaml: datasets.mot17.output_ids = sct).
 tuning_grid:
   models: [yolov8m.pt, yolov10m.pt, yolov11m.pt, yolov26m.pt, rt-detr-l.pt]
   trackers: [ByteTrack, BoT-SORT, Deep_OC-SORT, Hybrid-SORT, BoostTrack++, TrackTrack]
@@ -40,7 +42,7 @@ tuning_grid:
 # Etap 2 strojenia: ablacja Re-ID — ten sam tracker, detektor i conf; zmienia się
 # wyłącznie ekstraktor (none vs extractor).
 reid_ablation:
-  trackers: [BoT-SORT, Deep_OC-SORT, Hybrid-SORT, TrackTrack, BoostTrack++]
+  trackers: [BoT-SORT, Deep_OC-SORT, Hybrid-SORT, TrackTrack]
   extractor: osnet
 
 selection:

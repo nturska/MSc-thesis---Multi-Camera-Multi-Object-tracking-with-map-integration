@@ -4,27 +4,55 @@ from __future__ import annotations
 
 import json
 
+import pytest
+
 from src.config import load_config, save_config
 from src.experiment_runner import (
     COMBINED,
     Candidate,
     append_rows,
+    assert_no_foreign_runs,
     build_run_config,
     completed_rows,
+    foreign_runs,
+    output_ids_of,
     parse_trackeval_detailed,
     read_rows,
     read_timing,
     run_folder_name,
     set_reid,
 )
-from src.protocol import SYSTEM_DIR, config_fingerprint
+from src.protocol import SYSTEM_DIR, ProtocolError, config_fingerprint
 
 BASE = load_config(SYSTEM_DIR / "configs" / "experiment.yaml")
 
 
-def test_bytetrack_is_recorded_as_motion_only():
+def test_trackers_without_appearance_are_recorded_as_motion_only():
     assert Candidate.effective("yolov8m.pt", "ByteTrack", 0.05, "osnet").reid == "none"
+    assert Candidate.effective("yolov8m.pt", "BoostTrack++", 0.05, "osnet").reid == "none"
     assert Candidate.effective("yolov8m.pt", "Hybrid-SORT", 0.05, "OSNet").reid == "osnet"
+
+
+def test_mot17_results_use_sct_ids():
+    assert output_ids_of(BASE) == "sct"
+    assert BASE["datasets"]["wildtrack"]["output_ids"] == "global"
+
+
+def test_runs_from_other_id_mode_are_detected(make_protocol, tmp_path):
+    protocol = make_protocol()
+    results = tmp_path / "results"
+    csv_path = tmp_path / "per_sequence.csv"
+    for folder, mode in (("tune__new", "sct"), ("tune__old", "global")):
+        cfg = build_run_config(BASE, protocol, Candidate("yolov8m.pt", "Hybrid-SORT", 0.05, "osnet"))
+        cfg["datasets"]["mot17"]["output_ids"] = mode
+        save_config(cfg, results / folder / "run_config.yaml")
+        append_rows(csv_path, [{"run_folder": folder, "seq": COMBINED, "status": "ok"}])
+    append_rows(csv_path, [{"run_folder": "tune__missing", "seq": COMBINED, "status": "ok"}])
+
+    assert foreign_runs(read_rows(csv_path), "sct", results) == ["tune__missing", "tune__old"]
+    with pytest.raises(ProtocolError, match="Zarchiwizuj"):
+        assert_no_foreign_runs(csv_path, "sct", results)
+    assert_no_foreign_runs(tmp_path / "brak.csv", "sct", results)
 
 
 def test_build_run_config_sets_candidate(make_protocol):

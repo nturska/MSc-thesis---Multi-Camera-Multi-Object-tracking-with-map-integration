@@ -206,6 +206,27 @@ results/final/<frozen_id>/
 - `final-eval` odmawia przy niezatwierdzonych zmianach w kodzie (`--allow-dirty`
   odnotowuje to w manifeście) i przy powtórzeniu zakończonej ewaluacji.
 
+### ID w wynikach MOT17
+
+MOT17 to jedna kamera, więc do plików wynikowych trafiają ID lokalnego trackera SCT
+(`datasets.mot17.output_ids: sct`). `GlobalTracker` (Re-ID + BEV) jest używany tylko
+przy wielu kamerach (`datasets.wildtrack.output_ids: global`). Przy `sct` koszt Re-ID
+mieści się w czasie SCT (`sct_ms_per_frame`), a `reid_ms_per_frame` jest bliskie zera.
+
+### Archiwizacja wyników
+
+Skrypty odmówią pracy, jeśli `results/tuning/per_sequence.csv` zawiera przebiegi
+policzone w innym trybie ID. Stare wyniki przenieś do archiwum (z katalogu `system/`):
+
+```bash
+ARCH=results/archive/2026-10-29_global-ids
+mkdir -p "$ARCH"
+mv results/tune__* results/final__* results/tuning results/final "$ARCH"/
+mv configs/frozen/frozen_config.yaml "$ARCH"/
+echo "ID z GlobalTracker zamiast SCT; OSNet nie trafiał do trackerów Ultralytics" > "$ARCH/REASON.txt"
+git add -A results configs/frozen && git commit -m "Archiwizacja wyników z ID GlobalTracker"
+```
+
 ### Ablacja Re-ID
 
 Wpływ Re-ID mierzymy wyłącznie jako różnicę **tego samego** trackera z tymi samymi

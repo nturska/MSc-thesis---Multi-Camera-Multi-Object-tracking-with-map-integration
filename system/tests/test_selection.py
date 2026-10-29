@@ -6,7 +6,7 @@ import pytest
 
 from src.experiment_runner import COMBINED
 from src.protocol import ProtocolError
-from src.selection import ablation_rows, best_per_group, pair_reid_ablation, rank, summarize
+from src.selection import ablation_rows, ablation_table_tex, best_per_group, pair_reid_ablation, rank, summarize
 
 SELECTION = {"metric": "HOTA", "aggregate": "mean_per_sequence", "tie_break": ["IDF1", "lower_conf"]}
 
@@ -90,6 +90,9 @@ def test_ablation_pairs_only_identical_configs(make_protocol):
     )
     pairs = pair_reid_ablation(summarize(rows, protocol, "tuning")[0], "osnet")
     assert [(p.tracker, p.without.config_sha, p.with_reid.config_sha) for p in pairs] == [("Hybrid-SORT", "h_no", "h_os")]
+
+    tex = ablation_table_tex(pairs, "zbiorze strojenia", "tab:x")
+    assert "Hybrid-SORT & yolov8m & 0.05 & none" in tex
 
     mean_row = next(r for r in ablation_rows(pairs) if r["seq"] == "MEAN")
     assert mean_row["HOTA_none"] == 35.0
