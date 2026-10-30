@@ -1,0 +1,14 @@
+\begin{table}[htbp]
+  \centering
+  \caption{Ablacja Re-ID na zbiorze ewaluacji końcowej (MOT17-10, MOT17-11, MOT17-13): dla każdego trackera ten sam detektor i~próg ufności (najlepsze dla tego trackera na zbiorze strojenia); zmienia się wyłącznie ekstraktor cech. Średnie po sekwencjach (IDSW -- suma); $\Delta$ -- różnica wariantu z~Re-ID względem wariantu bez Re-ID.}
+  \label{tab:reid_ablacja_koncowa}
+  \begin{tabular}{llclrrrrrr}
+    \toprule
+    Tracker & Detektor & Conf & Re-ID & HOTA & AssA & DetA & MOTA & IDF1 & IDSW \\
+    \midrule
+    TrackTrack & yolov8m & 0.05 & none & 38.81 & 47.38 & 33.53 & 36.64 & 44.02 & 47 \\
+    TrackTrack & yolov8m & 0.05 & osnet & 39.98 & 50.12 & 33.59 & 36.69 & 46.27 & 34 \\
+    & & & $\Delta$ & +1.18 & +2.74 & +0.06 & +0.05 & +2.24 & -13 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
