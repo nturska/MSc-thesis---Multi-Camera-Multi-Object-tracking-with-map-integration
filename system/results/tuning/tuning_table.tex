@@ -1,0 +1,43 @@
+\begin{table}[htbp]
+  \centering
+  \caption{Wyniki strojenia: średnie wartości metryk na zbiorze strojenia (MOT17-02, MOT17-04, MOT17-05, MOT17-09) dla progu ufności wybranego osobno dla każdej pary detektor--tracker według HOTA. Wartości są obciążone optymistycznie przez procedurę wyboru i~nie stanowią wyników końcowych. HOTA, MOTA, IDF1, AssA i~DetA w~procentach; IDSW -- suma z~sekwencji.}
+  \label{tab:strojenie_detektor_tracker}
+  \resizebox{\textwidth}{!}{%
+    \begin{tabular}{lllcrrrrrr}
+      \toprule
+      Detektor & Tracker & Re-ID & Conf & HOTA & MOTA & IDF1 & IDSW & AssA & DetA \\
+      \midrule
+      rt-detr-l & BoT-SORT & osnet & 0.25 & 39.13 & 40.16 & 45.90 & 107 & 48.36 & 34.98 \\
+      rt-detr-l & BoostTrack++ & none & 0.25 & 39.10 & 40.19 & 47.17 & 153 & 46.80 & 34.53 \\
+      rt-detr-l & ByteTrack & none & 0.25 & 38.01 & 39.41 & 44.92 & 144 & 46.15 & 34.29 \\
+      rt-detr-l & Deep\_OC-SORT & osnet & 0.25 & 39.91 & 42.24 & 48.55 & 125 & 46.31 & 36.53 \\
+      rt-detr-l & Hybrid-SORT & osnet & 0.25 & 40.78 & 41.47 & 50.25 & 144 & 47.56 & 36.79 \\
+      rt-detr-l & TrackTrack & osnet & 0.25 & 41.08 & 40.30 & 48.85 & 81 & 52.27 & 35.12 \\
+      yolov10m & BoT-SORT & osnet & 0.05 & 37.51 & 35.17 & 42.63 & 92 & 51.02 & 31.41 \\
+      yolov10m & BoostTrack++ & none & 0.05 & 36.84 & 34.47 & 43.09 & 104 & 48.47 & 30.24 \\
+      yolov10m & ByteTrack & none & 0.05 & 36.76 & 35.65 & 41.18 & 108 & 49.96 & 30.86 \\
+      yolov10m & Deep\_OC-SORT & osnet & 0.10 & 38.42 & 37.95 & 44.69 & 103 & 50.27 & 33.08 \\
+      yolov10m & Hybrid-SORT & osnet & 0.05 & 38.92 & 37.52 & 45.60 & 89 & 50.13 & 33.00 \\
+      yolov10m & TrackTrack & osnet & 0.05 & 40.23 & 35.67 & 47.00 & 53 & 57.28 & 31.61 \\
+      yolov11m & BoT-SORT & osnet & 0.10 & 39.46 & 37.45 & 45.54 & 95 & 51.62 & 33.34 \\
+      yolov11m & BoostTrack++ & none & 0.10 & 38.43 & 36.47 & 45.88 & 105 & 50.06 & 31.84 \\
+      yolov11m & ByteTrack & none & 0.25 & 37.93 & 36.99 & 44.45 & 106 & 49.09 & 32.25 \\
+      yolov11m & Deep\_OC-SORT & osnet & 0.05 & 39.40 & 39.41 & 46.64 & 102 & 48.43 & 34.64 \\
+      yolov11m & Hybrid-SORT & osnet & 0.05 & 39.94 & 39.39 & 47.44 & 111 & 49.45 & 34.80 \\
+      yolov11m & TrackTrack & osnet & 0.05 & 40.57 & 37.76 & 47.38 & 65 & 54.85 & 33.32 \\
+      yolov26m & BoT-SORT & osnet & 0.25 & 40.32 & 37.92 & 47.13 & 74 & 53.77 & 33.54 \\
+      yolov26m & BoostTrack++ & none & 0.05 & 38.91 & 36.57 & 46.11 & 102 & 51.01 & 32.16 \\
+      yolov26m & ByteTrack & none & 0.10 & 38.98 & 37.65 & 45.53 & 107 & 50.66 & 33.10 \\
+      yolov26m & Deep\_OC-SORT & osnet & 0.10 & 40.10 & 39.72 & 47.97 & 107 & 50.28 & 34.77 \\
+      yolov26m & Hybrid-SORT & osnet & 0.05 & 40.39 & 39.62 & 48.08 & 97 & 50.34 & 34.89 \\
+      yolov26m & TrackTrack & osnet & 0.10 & 41.22 & 38.56 & 48.40 & 63 & 54.40 & 33.97 \\
+      yolov8m & BoT-SORT & osnet & 0.25 & 40.81 & 39.37 & 47.84 & 89 & 51.80 & 34.88 \\
+      yolov8m & BoostTrack++ & none & 0.25 & 39.69 & 39.17 & 47.79 & 121 & 48.81 & 34.29 \\
+      yolov8m & ByteTrack & none & 0.25 & 39.45 & 39.03 & 46.63 & 123 & 49.51 & 34.09 \\
+      yolov8m & Deep\_OC-SORT & osnet & 0.05 & 40.18 & 41.52 & 48.34 & 125 & 47.06 & 36.46 \\
+      yolov8m & Hybrid-SORT & osnet & 0.05 & 41.29 & 41.30 & 49.30 & 124 & 48.72 & 36.72 \\
+      yolov8m & TrackTrack & osnet & 0.05 & 41.78 & 39.39 & 49.26 & 68 & 53.96 & 35.08 \\
+      \bottomrule
+    \end{tabular}%
+  }
+\end{table}
