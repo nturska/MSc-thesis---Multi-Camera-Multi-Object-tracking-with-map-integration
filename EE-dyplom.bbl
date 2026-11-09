@@ -314,6 +314,77 @@
       \field{pages}{8126\bibrangedash 8133}
       \range{pages}{8}
     \endentry
+    \entry{chavdarova2018wildtrack}{inproceedings}{}{}
+      \name{author}{10}{}{%
+        {{hash=36a1a4df6c26e1e77493dbb7f2278e03}{%
+           family={Chavdarova},
+           familyi={C\bibinitperiod},
+           given={Tatjana},
+           giveni={T\bibinitperiod}}}%
+        {{hash=2731edd8e9fc2cf7e4ea5a547216123d}{%
+           family={Baqué},
+           familyi={B\bibinitperiod},
+           given={Pierre},
+           giveni={P\bibinitperiod}}}%
+        {{hash=359a560223de6a728d53da6a7c5e9aef}{%
+           family={Bouquet},
+           familyi={B\bibinitperiod},
+           given={Stéphane},
+           giveni={S\bibinitperiod}}}%
+        {{hash=8a9727c95ff8ed82e5d254da560a2640}{%
+           family={Maksai},
+           familyi={M\bibinitperiod},
+           given={Andrii},
+           giveni={A\bibinitperiod}}}%
+        {{hash=5522d280149545ef2624c258e372b826}{%
+           family={Jose},
+           familyi={J\bibinitperiod},
+           given={Cijo},
+           giveni={C\bibinitperiod}}}%
+        {{hash=f0e21ad6263b3d1662789802f103f9db}{%
+           family={Bagautdinov},
+           familyi={B\bibinitperiod},
+           given={Timur},
+           giveni={T\bibinitperiod}}}%
+        {{hash=4a9a185163c8885922d7c6f108c158c5}{%
+           family={Lettry},
+           familyi={L\bibinitperiod},
+           given={Louis},
+           giveni={L\bibinitperiod}}}%
+        {{hash=c5304d4d3b616054451f1a8db2a3974f}{%
+           family={Fua},
+           familyi={F\bibinitperiod},
+           given={Pascal},
+           giveni={P\bibinitperiod}}}%
+        {{hash=d3bc7b9be5061411a87f19fcdf39499c}{%
+           family={Van\bibnamedelima Gool},
+           familyi={V\bibinitperiod\bibinitdelim G\bibinitperiod},
+           given={Luc},
+           giveni={L\bibinitperiod}}}%
+        {{hash=def3560de15608bae049e94de457b966}{%
+           family={Fleuret},
+           familyi={F\bibinitperiod},
+           given={François},
+           giveni={F\bibinitperiod}}}%
+      }
+      \strng{namehash}{673f66f155bc1359d3c765d5f2515578}
+      \strng{fullhash}{db32c157c3803a568110716d72204215}
+      \strng{fullhashraw}{db32c157c3803a568110716d72204215}
+      \strng{bibnamehash}{673f66f155bc1359d3c765d5f2515578}
+      \strng{authorbibnamehash}{673f66f155bc1359d3c765d5f2515578}
+      \strng{authornamehash}{673f66f155bc1359d3c765d5f2515578}
+      \strng{authorfullhash}{db32c157c3803a568110716d72204215}
+      \strng{authorfullhashraw}{db32c157c3803a568110716d72204215}
+      \field{sortinit}{C}
+      \field{sortinithash}{4d103a86280481745c9c897c925753c0}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR)}
+      \field{title}{{WILDTRACK}: A Multi-camera {HD} Dataset for Dense Unscripted Pedestrian Detection}
+      \field{year}{2018}
+      \field{pages}{5030\bibrangedash 5039}
+      \range{pages}{10}
+    \endentry
     \entry{chen2018}{inproceedings}{}{}
       \name{author}{5}{}{%
         {{hash=60c211e96482650d70a199a11f7b82dc}{%

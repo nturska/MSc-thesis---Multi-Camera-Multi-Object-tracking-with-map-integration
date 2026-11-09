@@ -2751,18 +2751,25 @@
     <bcf:citekey order="313" intorder="1">woo2024</bcf:citekey>
     <bcf:citekey order="313" intorder="2">riu2024</bcf:citekey>
     <bcf:citekey order="314" intorder="1">milan2016</bcf:citekey>
-    <bcf:citekey order="315" intorder="1">zhou2019osnet</bcf:citekey>
-    <bcf:citekey order="316" intorder="1">opencv_changelog</bcf:citekey>
-    <bcf:citekey order="317" intorder="1">fleuret2008</bcf:citekey>
-    <bcf:citekey order="318" intorder="1">fleuret2008</bcf:citekey>
-    <bcf:citekey order="319" intorder="1">zivkovic2004</bcf:citekey>
-    <bcf:citekey order="320" intorder="1">zivkovic2004</bcf:citekey>
-    <bcf:citekey order="321" intorder="1">mallot1991</bcf:citekey>
-    <bcf:citekey order="322" intorder="1">philion2020</bcf:citekey>
-    <bcf:citekey order="323" intorder="1">li2022bevformer</bcf:citekey>
-    <bcf:citekey order="324" intorder="1">zivkovic2006</bcf:citekey>
-    <bcf:citekey order="325" intorder="1">opencv_changelog</bcf:citekey>
-    <bcf:citekey order="326" intorder="1">zhou2019osnet</bcf:citekey>
+    <bcf:citekey order="315" intorder="1">milan2016</bcf:citekey>
+    <bcf:citekey order="316" intorder="1">milan2016</bcf:citekey>
+    <bcf:citekey order="317" intorder="1">zhou2019osnet</bcf:citekey>
+    <bcf:citekey order="318" intorder="1">opencv_changelog</bcf:citekey>
+    <bcf:citekey order="319" intorder="1">fleuret2008</bcf:citekey>
+    <bcf:citekey order="320" intorder="1">fleuret2008</bcf:citekey>
+    <bcf:citekey order="321" intorder="1">zivkovic2004</bcf:citekey>
+    <bcf:citekey order="322" intorder="1">zivkovic2004</bcf:citekey>
+    <bcf:citekey order="323" intorder="1">mallot1991</bcf:citekey>
+    <bcf:citekey order="324" intorder="1">philion2020</bcf:citekey>
+    <bcf:citekey order="325" intorder="1">li2022bevformer</bcf:citekey>
+    <bcf:citekey order="326" intorder="1">zivkovic2006</bcf:citekey>
+    <bcf:citekey order="327" intorder="1">opencv_changelog</bcf:citekey>
+    <bcf:citekey order="328" intorder="1">shim2025tracktrack</bcf:citekey>
+    <bcf:citekey order="329" intorder="1">zhou2019osnet</bcf:citekey>
+    <bcf:citekey order="330" intorder="1">chavdarova2018wildtrack</bcf:citekey>
+    <bcf:citekey order="331" intorder="1">chavdarova2018wildtrack</bcf:citekey>
+    <bcf:citekey order="332" intorder="1">ristani2016</bcf:citekey>
+    <bcf:citekey order="333" intorder="1">luiten2021hota</bcf:citekey>
   </bcf:section>
   <!-- SORTING TEMPLATES -->
   <bcf:sortingtemplate name="nyt">

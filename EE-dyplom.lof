@@ -3,7 +3,7 @@
 \contentsline {figure}{\numberline {1}{\ignorespaces \xpg@aux {}{polish}\ignorespaces Wizualizacja procesu odejmowania tła. Źródło:~\blx@tocontentsinit {0}\cite {background_subtraction}}}{6}{figure.caption.2}%
 \addvspace {10\p@ }
 \addvspace {10\p@ }
-\contentsline {figure}{\numberline {2}{\ignorespaces \xpg@aux {}{polish}\ignorespaces Ilustracja procesu globalnej asocjacji danych za pomocą grafu dwudzielnego. Algorytm węgierski szuka takich połączeń (pogrubione zielone linie), które minimalizują sumę kosztów $C$ opartych na odległości Re-ID oraz geometrii BEV. Detekcja $D_{c2,2}$ przekracza próg $C_{max}$ względem obu istniejących tożsamości i inicjuje nowy identyfikator $G_3$.}}{59}{figure.caption.40}%
+\contentsline {figure}{\numberline {2}{\ignorespaces \xpg@aux {}{polish}\ignorespaces Ilustracja globalnej asocjacji trackletów za pomocą grafu dwudzielnego. Algorytm węgierski szuka połączeń (pogrubione zielone linie) minimalizujących sumę kosztów $C$; w wariancie Re-ID + BEV koszt to odległość wyglądu, a pary poza bramką przestrzenną są niedopuszczalne. Tracklet $T_{c2,2}$ nie ma dopuszczalnego dopasowania i zakłada nową tożsamość $G_3$.}}{63}{figure.caption.46}%
 \addvspace {10\p@ }
 \addvspace {10\p@ }
 \addvspace {10\p@ }
