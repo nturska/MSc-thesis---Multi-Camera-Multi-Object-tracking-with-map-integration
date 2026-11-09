@@ -1,0 +1,91 @@
+{
+  "split": "final_eval",
+  "frame_range": [
+    201,
+    206
+  ],
+  "smoke": true,
+  "observations_sha256": "ece327ab5371148b7573e42feef165f48d4c14a1333af3f87afc61c1e0235bc5",
+  "source_config": "configs/frozen/frozen_config.yaml",
+  "frozen_id": "f97a8d493175",
+  "frozen_config_sha": "f97a8d49317586a4e9443b1e76075d312189b6c87820ec18af1a9c98c38e5815",
+  "extract_config_sha": "9b6567896c34a57a6bff1e469978a931f21651625fe76b68d5e39da4eacd22b9",
+  "homography_sha256": {
+    "C1": "4463d8db27e782b3316643ea2f1a654bccb9b40fd605f4e67dc673e78e7c3299",
+    "C2": "0d81886ff4e519ad60d51c6d25e0ab9da960aeb5cdb4b7f2edf366bf864816a9",
+    "C3": "3e394989134e322ecaa144dbeff04b2db6f81c7d5a7dceb8238c96d64c5726bb",
+    "C4": "e18f6558a423412e57a33e53db321b18296250ab2d90f83daa0d123469ab60a3",
+    "C5": "14ac5c2784c80a830200f5392e59a95cddbe9a9a9e13aa4ae5c8d5e8afeacec9",
+    "C6": "b08f3828228180a9e73ba1a215e594120d1ea05a5b9f826e4bfd9cfbe800220a",
+    "C7": "4a4bf1747def9919a2064ba40d30707d48f7a2786a4e8f4e09fd5eda5d9310e2"
+  },
+  "protocol_sha256": "aee1f75680df1c78df38547b202fa9042512daea7fd3b174fef00f743e3e51c7",
+  "git": {
+    "commit": "3296ae6f5e6fddbe655707dae340657ec4dc766e",
+    "branch": "main",
+    "dirty": false,
+    "dirty_files": [],
+    "trackeval_commit": "12c8791b303e0a0b50f753af204249e622d0281a"
+  },
+  "packages": {
+    "python": "3.10.21",
+    "ultralytics": "8.4.145",
+    "torch": "2.14.0",
+    "numpy": "2.2.6",
+    "opencv-python": "5.0.0.93",
+    "scipy": "1.15.3"
+  },
+  "timing_per_camera": {
+    "WILDTRACK_cam1": {
+      "frames": 6,
+      "det_s": 0.6411482729017735,
+      "motion_s": 0.45849820924922824,
+      "sct_s": 0.358732583001256,
+      "reid_s": 0.6220716126263142
+    },
+    "WILDTRACK_cam2": {
+      "frames": 6,
+      "det_s": 0.7386658350005746,
+      "motion_s": 0.4597967667505145,
+      "sct_s": 0.3845915049314499,
+      "reid_s": 0.7166184997186065
+    },
+    "WILDTRACK_cam3": {
+      "frames": 6,
+      "det_s": 0.6504955571144819,
+      "motion_s": 0.4014366390183568,
+      "sct_s": 0.35862578079104424,
+      "reid_s": 0.49884837958961725
+    },
+    "WILDTRACK_cam4": {
+      "frames": 6,
+      "det_s": 0.6460574008524418,
+      "motion_s": 0.40550502808764577,
+      "sct_s": 0.3816180881112814,
+      "reid_s": 0.4753695228137076
+    },
+    "WILDTRACK_cam5": {
+      "frames": 6,
+      "det_s": 0.7251169779337943,
+      "motion_s": 0.41650894936174154,
+      "sct_s": 0.3514072629623115,
+      "reid_s": 0.6064642556011677
+    },
+    "WILDTRACK_cam6": {
+      "frames": 6,
+      "det_s": 0.6902233376167715,
+      "motion_s": 0.4528765329159796,
+      "sct_s": 0.34203832503408194,
+      "reid_s": 0.38005883479490876
+    },
+    "WILDTRACK_cam7": {
+      "frames": 6,
+      "det_s": 0.6506191124208272,
+      "motion_s": 0.47089791065081954,
+      "sct_s": 0.3520856178365648,
+      "reid_s": 0.6760688931681216
+    }
+  },
+  "wall_time_s": 12.9,
+  "created_at": "2026-11-09T21:05:01+00:00"
+}

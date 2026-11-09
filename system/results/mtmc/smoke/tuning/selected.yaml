@@ -1,0 +1,115 @@
+selection:
+  metric: MTMC_IDF1
+  tie_break:
+  - MTMC_HOTA
+frame_range:
+- 1
+- 6
+modes:
+  none:
+    params: {}
+    tuning:
+      MTMC_IDF1: 21.0329
+      MTMC_HOTA: 14.1977
+      MTMC_AssA: 15.7239
+      MTMC_DetA: 13.2788
+      MTMC_MOTA: 11.0855
+      MTMC_IDSW: 27
+      MTMC_IDs: 53
+      GT_IDs: 44
+      SCT_IDF1: 28.3568
+      SCT_HOTA: 27.2556
+      SCT_AssA: 57.3473
+      SCT_DetA: 13.2788
+      SCT_MOTA: 13.5104
+      SCT_IDSW: 6
+      handover_events: 9
+      handover_acc: 0.0
+      cross_cam_pairs: 48
+      cross_cam_consistency: 0.0
+      ids_per_person: 1.839
+      assoc_ms_per_frame: 0.655
+  reid:
+    params:
+      max_visual_cost: 0.2
+    tuning:
+      MTMC_IDF1: 21.9718
+      MTMC_HOTA: 14.6556
+      MTMC_AssA: 16.7324
+      MTMC_DetA: 13.2788
+      MTMC_MOTA: 11.4319
+      MTMC_IDSW: 24
+      MTMC_IDs: 50
+      GT_IDs: 44
+      SCT_IDF1: 28.3568
+      SCT_HOTA: 27.2556
+      SCT_AssA: 57.3473
+      SCT_DetA: 13.2788
+      SCT_MOTA: 13.5104
+      SCT_IDSW: 6
+      handover_events: 9
+      handover_acc: 22.22
+      cross_cam_pairs: 48
+      cross_cam_consistency: 6.25
+      ids_per_person: 1.742
+      assoc_ms_per_frame: 1.852
+  bev:
+    params:
+      max_spatial_dist: 50.0
+    tuning:
+      MTMC_IDF1: 26.8545
+      MTMC_HOTA: 16.5217
+      MTMC_AssA: 21.1151
+      MTMC_DetA: 13.2017
+      MTMC_MOTA: 12.2402
+      MTMC_IDSW: 17
+      MTMC_IDs: 34
+      GT_IDs: 44
+      SCT_IDF1: 28.169
+      SCT_HOTA: 27.1137
+      SCT_AssA: 56.6285
+      SCT_DetA: 13.2788
+      SCT_MOTA: 13.5104
+      SCT_IDSW: 6
+      handover_events: 9
+      handover_acc: 55.56
+      cross_cam_pairs: 48
+      cross_cam_consistency: 75.0
+      ids_per_person: 1.452
+      assoc_ms_per_frame: 0.999
+  reid_bev:
+    params:
+      max_spatial_dist: 50.0
+      max_visual_cost: 0.2
+    tuning:
+      MTMC_IDF1: 21.4085
+      MTMC_HOTA: 14.5875
+      MTMC_AssA: 16.5903
+      MTMC_DetA: 13.2788
+      MTMC_MOTA: 11.3164
+      MTMC_IDSW: 25
+      MTMC_IDs: 51
+      GT_IDs: 44
+      SCT_IDF1: 28.3568
+      SCT_HOTA: 27.2556
+      SCT_AssA: 57.3473
+      SCT_DetA: 13.2788
+      SCT_MOTA: 13.5104
+      SCT_IDSW: 6
+      handover_events: 9
+      handover_acc: 11.11
+      cross_cam_pairs: 48
+      cross_cam_consistency: 6.25
+      ids_per_person: 1.774
+      assoc_ms_per_frame: 1.819
+provenance:
+  protocol_sha256: aee1f75680df1c78df38547b202fa9042512daea7fd3b174fef00f743e3e51c7
+  observations_sha256: d7559be552f4889a6812a6b47ce4500f0811a6231127c7a358e46c5e872c3808
+  grid_csv_sha256: 1e1846cd4eb240bd058b4f37094a6ec85f4aac7e7aa2086419ce636a0e6627b3
+  git:
+    commit: 3296ae6f5e6fddbe655707dae340657ec4dc766e
+    branch: main
+    dirty: false
+    dirty_files: []
+    trackeval_commit: 12c8791b303e0a0b50f753af204249e622d0281a
+  created_at: '2026-11-09T21:05:09+00:00'

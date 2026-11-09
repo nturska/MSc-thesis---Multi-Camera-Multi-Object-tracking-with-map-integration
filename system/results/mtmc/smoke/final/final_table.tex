@@ -1,0 +1,17 @@
+\begin{table}[htbp]
+  \centering
+  \caption{Ablacja asocjacji globalnej na zakresie ewaluacji końcowej WILDTRACK (klatki 201--206, 7 kamer). Detekcja, tracker SCT i~cechy Re-ID identyczne we wszystkich wariantach. MTMC -- metryki liczone łącznie dla wszystkich kamer; SCT -- średnio per kamera (agregacja TrackEval). Źródło: opracowanie własne.}
+  \label{tab:mtmc_ablacja}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{lrrrrrrrr}
+    \toprule
+    Wariant & IDF1\textsubscript{MTMC} & HOTA\textsubscript{MTMC} & AssA\textsubscript{MTMC} & IDSW\textsubscript{MTMC} & Przejścia [\%] & Zgodność [\%] & Global ID / osobę & IDF1\textsubscript{SCT} \\
+    \midrule
+    Bez asocjacji globalnej & 25,39 & 17,11 & 14,81 & 29 & 0,0 & 0,0 & 1,85 & 43,78 \\
+    Re-ID bez BEV & 30,12 & 18,78 & 17,72 & 22 & 15,4 & 17,7 & 1,65 & 43,78 \\
+    BEV bez Re-ID & 38,53 & 21,86 & 23,56 & 11 & 69,2 & 62,7 & 1,26 & 43,43 \\
+    Re-ID + BEV & 29,42 & 18,58 & 17,39 & 23 & 15,4 & 15,2 & 1,68 & 43,78 \\
+    \bottomrule
+  \end{tabular}%
+  }
+\end{table}
