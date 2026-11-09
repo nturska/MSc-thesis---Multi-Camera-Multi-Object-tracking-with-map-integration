@@ -81,6 +81,16 @@ def image_to_ground_homography(K: np.ndarray, rvec: np.ndarray, tvec: np.ndarray
 def load_homographies(root: Path = DEFAULT_ROOT) -> dict[str, np.ndarray]:
     """{C1..C7: H obraz→plan [cm]}; obrazy Image_subsets są bez dystorsji (intrinsic_zero)."""
     calib = root / "calibrations"
+    missing = [
+        str(p) for stem in CAMERA_FILES
+        for p in (calib / "intrinsic_zero" / f"intr_{stem}.xml", calib / "extrinsic" / f"extr_{stem}.xml")
+        if not p.is_file()
+    ]
+    if missing:
+        raise FileNotFoundError(
+            f"Brak {len(missing)} plików kalibracji WILDTRACK, np. {missing[0]}. "
+            f"Oczekiwany układ: {calib}/intrinsic_zero/intr_<kamera>.xml i {calib}/extrinsic/extr_<kamera>.xml"
+        )
     out = {}
     for name, stem in zip(CAMERA_NAMES, CAMERA_FILES):
         K = _read_intrinsics(calib / "intrinsic_zero" / f"intr_{stem}.xml")
