@@ -111,7 +111,7 @@ class SCTTrackerAdapter:
     - Dla ByteTrack / BoT-SORT (oraz Deep_OC-SORT / TrackTrack) używa klas Ultralytics.
     - Dla Hybrid-SORT / BoostTrack++ używa `system/trackers/`.
     - `update(xyxy, conf, cls, frame)` → lista dict {box, track_id, score}.
-    - Opcjonalny `reid_extractor`: wspólny interfejs Re-ID (SCT appearance + GlobalTracker).
+    - Opcjonalny `reid_extractor`: wspólny interfejs Re-ID (SCT appearance + asocjacja globalna).
     """
 
     def __init__(

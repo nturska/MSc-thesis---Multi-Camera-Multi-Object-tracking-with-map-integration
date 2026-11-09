@@ -1,0 +1,4 @@
+
+# Ablacja MTMC: strumień obserwacji (duży, odtwarzalny z `mtmc-ablation extract`; skrót SHA-256 w manifest.json)
+system/results/mtmc/**/observations.pkl
+system/results/mtmc/tuning/work/

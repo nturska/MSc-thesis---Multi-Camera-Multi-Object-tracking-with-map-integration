@@ -29,9 +29,9 @@ jednokamerowego (SCT), oraz ewaluację modułu reidentyfikacji (Re-ID).
 
 Potok przetwarzania jest rozdzielony na proces per kamera (detekcja YOLO → heurystyczna
 walidacja detekcji względem maski ruchu MOG2 → lokalny tracker SCT → ekstrakcja cech
-Re-ID → rzut na płaszczyznę BEV) oraz proces główny (`GlobalTracker`), łączący dane ze
-wszystkich kamer w globalne tożsamości za pomocą macierzy kosztów i algorytmu
-węgierskiego. Pełny opis architektury, wzory i uzasadnienie decyzji projektowych
+Re-ID → rzut na płaszczyznę BEV) oraz proces główny, który składa klatki ze wszystkich
+kamer i łączy tracklety SCT w globalne tożsamości (`src/mtmc_association.py`, macierz
+kosztów i algorytm węgierski). Pełny opis architektury, wzory i uzasadnienie decyzji projektowych
 znajdują się w pracy (rozdziały 4-5); ten plik dokumentuje wyłącznie **jak to
 uruchomić**.
 
@@ -42,8 +42,9 @@ Kluczowe moduły:
 | Detekcja + walidacja  | `main.py`, `src/pom_fusion.py`                             | YOLO/RT-DETR + heurystyka spójności z maską MOG2                                                                   |
 | Tracker lokalny (SCT) | `trackers/adapter.py`, `trackers/hybridsort/`              | Ujednolicony interfejs nad 6 trackerami (ByteTrack, BoT-SORT, Deep OC-SORT, Hybrid-SORT, BoostTrack++, TrackTrack) |
 | Re-ID                 | `reid_eval/feature_extraction.py`, `src/reid_extractor.py` | Wspólny interfejs ekstraktora cech (domyślnie OSNet; ViT jako wsteczna kompatybilność)                             |
-| Asocjacja globalna    | `src/global_tracker.py`                                    | Macierz kosztów (wygląd + BEV) + algorytm węgierski                                                                |
-| Geometria / BEV       | `src/calibration.py`                                       | Kalibracja i macierz homografii (IPM)                                                                              |
+| Asocjacja globalna    | `src/mtmc_association.py`                                  | Tracklety SCT → Global ID; tryby `none` / `reid` / `bev` / `reid_bev`                                              |
+| Geometria / BEV       | `src/wildtrack_geometry.py`, `src/calibration.py`          | Homografie obraz → plan terenu z kalibracji WILDTRACK; kalibracja interaktywna                                     |
+| Ewaluacja MTMC        | `src/mtmc_eval.py`, `run_mtmc_ablation.py`                 | IDF1/HOTA wielokamerowe, przejścia między kamerami, ablacja Re-ID / BEV                                            |
 | Ewaluacja             | `run_eval.py`, `TrackEval/` (zewnętrzne)                   | Metryki HOTA / MOTA / IDF1 w formacie MOT Challenge                                                                |
 
 ## Wymagania i instalacja
@@ -209,7 +210,7 @@ results/final/<frozen_id>/
 ### ID w wynikach MOT17
 
 MOT17 to jedna kamera, więc do plików wynikowych trafiają ID lokalnego trackera SCT
-(`datasets.mot17.output_ids: sct`). `GlobalTracker` (Re-ID + BEV) jest używany tylko
+(`datasets.mot17.output_ids: sct`). Asocjacja globalna jest używana tylko
 przy wielu kamerach (`datasets.wildtrack.output_ids: global`). Przy `sct` koszt Re-ID
 mieści się w czasie SCT (`sct_ms_per_frame`), a `reid_ms_per_frame` jest bliskie zera.
 
@@ -232,10 +233,40 @@ git add -A results configs/frozen && git commit -m "Archiwizacja wyników z ID G
 Wpływ Re-ID mierzymy wyłącznie jako różnicę **tego samego** trackera z tymi samymi
 parametrami (detektor, `conf`, progi) bez Re-ID i z OSNet. Para jest ważna tylko, gdy
 odciski konfiguracji bez sekcji `reid` są identyczne (`config_sha_no_reid`) — skrypty
-to sprawdzają. Przy `reid: none` SCT działa bez cech wyglądu, a `GlobalTracker` w
-trybie `motion_only`. Porównanie różnych trackerów (`reid-e2e`) **nie** jest ablacją.
+to sprawdzają. Przy `reid: none` SCT działa bez cech wyglądu. Porównanie różnych trackerów (`reid-e2e`) **nie** jest ablacją.
 
 Uwaga: w Hybrid-SORT progi 0.05 i 0.10 są równoważne (wewnętrzny `track_low_thresh=0.1`).
+
+### Ablacja systemu wielokamerowego (WILDTRACK)
+
+Cel: pokazać utrzymanie Global ID przy przejściu osoby między kamerami i wpływ mapy
+(BEV) oraz Re-ID. Detektor, tracker SCT i OSNet pochodzą z `configs/frozen/frozen_config.yaml`
+i są takie same we wszystkich wariantach; zmienia się wyłącznie asocjacja globalna:
+
+| Wariant    | Koszt asocjacji trackletów                          |
+| ---------- | --------------------------------------------------- |
+| `none`     | brak — każdy tracklet SCT dostaje nowe Global ID    |
+| `reid`     | odległość kosinusowa cech OSNet (bez położenia)     |
+| `bev`      | odległość na planie terenu [cm] (bez wyglądu)       |
+| `reid_bev` | wygląd, dopuszczalne tylko pary blisko na planie    |
+
+```bash
+python run.py wildtrack-calibrate          # homografie z oficjalnej kalibracji + błąd rzutu GT
+python run.py mtmc-ablation all --smoke 6  # szybki test całego przepływu (results/mtmc/smoke)
+python run.py mtmc-ablation extract        # GPU: detekcja + SCT + cechy dla klatek 1-200 i 201-400
+python run.py mtmc-ablation tune           # siatka progów na klatkach 1-200 → tuning/selected.yaml
+python run.py mtmc-ablation final-eval     # jednokrotnie na klatkach 201-400 → final/results.csv
+```
+
+`extract` zapisuje strumień trackletów (`results/mtmc/cache/<zakres>/observations.pkl`,
+skrót SHA-256 w `manifest.json`); `tune` i `final-eval` tylko go odtwarzają, więc
+wszystkie warianty mają identyczne wejście. Metryki: `MTMC_*` — TrackEval na wszystkich
+kamerach złożonych w jedną sekwencję (jedno przypisanie ID dla całego systemu);
+`SCT_*` — per kamera; `handover_acc` — odsetek wejść osoby do kolejnej kamery z tym
+samym Global ID; `cross_cam_consistency` — zgodność Global ID tej samej osoby
+widzianej jednocześnie w dwóch kamerach; `ids_per_person` — średnia liczba Global ID
+na osobę (ideał 1). Ramki, których rzut wypada poza obszarem adnotacji WILDTRACK,
+są odrzucane we wszystkich wariantach. Powtórzenie `final-eval` wymaga `--force --reason`.
 
 ### Narzędzia archiwalne
 
@@ -262,7 +293,7 @@ python run.py test -k "protocol or selection or freeze or experiment_runner"
 ```
 
 Obejmują m.in. logikę heurystycznej walidacji detekcji względem maski MOG2
-(`src/pom_fusion.py`), integrację z `GlobalTracker` oraz protokół eksperymentów:
+(`src/pom_fusion.py`), asocjację globalną i miary MTMC (`tests/test_mtmc.py`) oraz protokół eksperymentów:
 rozłączność zbiorów, blokadę sekwencji spoza zbioru, regułę wyboru i remisy,
 parowanie ablacji Re-ID, integralność zamrożenia i blokadę ewaluacji końcowej.
 
@@ -271,21 +302,23 @@ parowanie ablacji Re-ID, integralność zamrożenia i blokadę ewaluacji końcow
 ```
 .
 ├── run.py                        # program wiodący -- pojedynczy punkt wejścia
-├── main.py                       # główny potok śledzenia (SCT -> Re-ID -> GlobalTracker)
+├── main.py                       # główny potok śledzenia (SCT -> Re-ID -> asocjacja globalna)
 ├── run_eval.py                   # wrapper TrackEval
 ├── run_tuning.py                 # strojenie: model x tracker x conf (zbiór strojenia)
 ├── run_reid_ablation.py          # ablacja Re-ID: ten sam tracker, none vs OSNet
 ├── select_config.py              # ranking na zbiorze strojenia + zamrożenie
 ├── run_final_eval.py             # jednokrotna ewaluacja zamrożonej konfiguracji
+├── run_mtmc_ablation.py          # ablacja systemu wielokamerowego (WILDTRACK)
 ├── run_grid_experiments.py       # archiwalny grid na MOT17-02/04
 ├── run_mot_challenge_compat.py   # patch NumPy dla TrackEval
 ├── summarize_reid_results.py     # tabela porównawcza wyników Re-ID (Etap 2)
 ├── configs/
 │   ├── experiment.yaml           # główny config (detektor, tracker, Re-ID, progi)
 │   ├── protocol.yaml             # podział sekwencji, siatka strojenia, reguła wyboru
+│   ├── mtmc_protocol.yaml        # ablacja MTMC: zakresy klatek, ROI, siatka progów
 │   ├── frozen/                   # zamrożona konfiguracja (generowana przez select-config)
 │   └── reid_benchmark.yaml       # config Etapu 1 (izolowany) i 2 (e2e) testów Re-ID
-├── src/                          # detekcja, kalibracja, walidacja MOG2, GlobalTracker
+├── src/                          # detekcja, kalibracja, walidacja MOG2, asocjacja i ewaluacja MTMC
 ├── trackers/                     # adapter SCT + lokalne implementacje (Hybrid-SORT, BoostTrack++)
 ├── reid_eval/                    # benchmark i integracja modeli Re-ID
 ├── results-model-tracker/        # wyniki Etapu 1 (CSV) + select_optimal_threshold.py
@@ -299,8 +332,11 @@ parowanie ablacji Re-ID, integralność zamrożenia i blokadę ewaluacji końcow
 
 - **`configs/experiment.yaml`** -- główny config systemu: model detekcji, próg `conf`,
   wybrany tracker SCT (`sct_tracker.name`), progi asocjacji per tracker, ekstraktor
-  Re-ID (`reid.extractor`), progi modułu walidacji MOG2 (`motion_validation`), progi
-  asocjacji globalnej (`global_tracker`), zbiory danych.
+  Re-ID (`reid.extractor`), progi modułu walidacji MOG2 (`motion_validation`), zbiory
+  danych. Sekcja `global_tracker` nie jest już używana (pozostawiona, by nie zmieniać
+  odcisków konfiguracji MOT17); asocjację globalną konfiguruje sekcja `mtmc`
+  (`association`, `params`), którą dla ablacji wypełnia `run_mtmc_ablation.py`.
+- **`configs/mtmc_protocol.yaml`** -- protokół ablacji MTMC.
 - **`configs/reid_benchmark.yaml`** -- config testów Etapu 1/2 Re-ID: lista modeli,
   ścieżki do wag, zakres testowanych kombinacji tracker×ekstraktor w e2e.
 
@@ -313,7 +349,8 @@ rozdziały 3-5 pracy.
 
 - Moduł nazwany w kodzie `pom_fusion.py` **nie jest** pełnym probabilistycznym POM
   (Fleuret i in.) -- to uproszczona, jednokamerowa heurystyka porównania masek
-  YOLO/MOG2, wpływająca na `conf` detekcji i koszt wizualny w `GlobalTracker`, nie na
+  YOLO/MOG2, wpływająca na `conf` detekcji (opcjonalnie też na koszt wyglądu w asocjacji
+  globalnej, `use_motion_penalty`; w ablacji MTMC wyłączone), nie na
   współrzędne rzutu BEV.
 - Archiwalny `grid-search` tunuje `conf` na MOT17-02/04; wyniki do pracy pochodzą z
   protokołu `tune → select-config → final-eval` (`configs/protocol.yaml`).

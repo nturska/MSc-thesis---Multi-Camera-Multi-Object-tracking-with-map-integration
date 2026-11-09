@@ -173,7 +173,7 @@ class MotionMaskValidator:
 
     Dwie niezależne kary (włączane osobno w YAML):
       soft_penalty_on_confidence — obniża conf przed SCT
-      soft_penalty_on_global_cost — soft_penalty_global → GlobalTracker
+      soft_penalty_on_global_cost — soft_penalty_global → koszt wyglądu w asocjacji globalnej (use_motion_penalty)
     """
 
     def __init__(self, cfg: dict[str, Any] | None = None):

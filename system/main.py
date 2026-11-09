@@ -5,7 +5,8 @@ MCMT pipeline — Decoupled Detection and Tracking.
 2) SCTTrackerAdapter: ramki detekcji → lokalny tracker SCT (`.update()`).
 3) Zapis MOT Challenge z ID wybranymi przez `datasets.<ds>.output_ids`:
    `sct` — ID lokalnego trackera (jedna kamera, np. MOT17),
-   `global` — ID z GlobalTracker (Re-ID + BEV, wiele kamer, np. WILDTRACK).
+   `global` — Global ID z asocjacji trackletów między kamerami (np. WILDTRACK),
+              tryb `mtmc.association`: none / reid / bev / reid_bev.
 """
 
 from __future__ import annotations
@@ -13,6 +14,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import pickle
 import time
 from pathlib import Path
 
@@ -25,25 +27,30 @@ from ultralytics import YOLO, RTDETR
 from src.config import load_config, resolve_detector_weights, resolve_run, list_sequences
 from src.device import get_torch_device
 from src.reid_extractor import ReIDExtractor
-from src.global_tracker import GlobalTracker
+from src.mtmc_association import MultiCameraAssociator
 from src.pom_fusion import MotionMaskValidator, format_stats_log, iou_xyxy
 from trackers.adapter import SCTTrackerAdapter
 
 
+def _reid_disabled(config) -> bool:
+    reid_cfg = config.get("reid", {})
+    extractor_key = reid_cfg.get("extractor") or reid_cfg.get("name")
+    sct_name = config.get("sct_tracker", {}).get("name", "")
+    return sct_name == "ByteTrack" or extractor_key == "none" or not bool(reid_cfg.get("enabled", True))
+
+
 def _build_runtime_reid(config):
     """
-    Buduje wspólny ekstraktor Re-ID dla SCT + GlobalTracker.
+    Buduje wspólny ekstraktor Re-ID dla SCT i asocjacji globalnej.
     Preferuje reid_eval.factory gdy `reid.extractor` jest ustawione;
     w przeciwnym razie legacy HF ViT (wsteczna kompatybilność).
     Zwraca (extractor, motion_only).
     """
     reid_cfg = config.get("reid", {})
-    sct_name = config.get("sct_tracker", {}).get("name", "")
     extractor_key = reid_cfg.get("extractor") or reid_cfg.get("name")
-    enabled = bool(reid_cfg.get("enabled", True))
 
     # ByteTrack zawsze motion-only (baseline)
-    if sct_name == "ByteTrack" or extractor_key == "none" or not enabled:
+    if _reid_disabled(config):
         from reid_eval.feature_extraction import NoneExtractor
 
         return NoneExtractor(min_crop_size=int(reid_cfg.get("min_crop_size", 10))), True
@@ -96,8 +103,12 @@ def load_detector(model_name: str, device):
     return model
 
 
-def iter_frames(source: str, source_type: str = "opencv", max_frames: int | None = None):
-    """Iterator (frame_idx, frame) — OpenCV pattern/wideo albo katalog obrazów (WILDTRACK)."""
+def iter_frames(source: str, source_type: str = "opencv", max_frames: int | None = None, start_frame: int = 1):
+    """Iterator (frame_idx, frame) — OpenCV pattern/wideo albo katalog obrazów (WILDTRACK).
+
+    Numeracja klatek jest bezwzględna (od 1); klatki przed `start_frame` są pomijane,
+    a `max_frames` to numer ostatniej klatki.
+    """
     if source_type == "image_dir":
         if not os.path.isdir(source):
             raise FileNotFoundError(f"Brak katalogu obrazów: {source}")
@@ -110,6 +121,8 @@ def iter_frames(source: str, source_type: str = "opencv", max_frames: int | None
         for frame_idx, name in enumerate(files, start=1):
             if max_frames is not None and frame_idx > max_frames:
                 break
+            if frame_idx < start_frame:
+                continue
             frame = cv2.imread(os.path.join(source, name))
             if frame is None:
                 continue
@@ -126,7 +139,8 @@ def iter_frames(source: str, source_type: str = "opencv", max_frames: int | None
         ret, frame = cap.read()
         if not ret:
             break
-        yield frame_idx, frame
+        if frame_idx >= start_frame:
+            yield frame_idx, frame
         frame_idx += 1
     cap.release()
 
@@ -157,6 +171,13 @@ def _write_timing(config, video_name, camera_id, timing) -> None:
 
 # 1. PROCES POJEDYNCZEJ KAMERY
 def camera_worker(camera_id, source, matrix_path, output_queue, worker_cfg, source_type="opencv", max_frames=None):
+    try:
+        _camera_loop(camera_id, source, matrix_path, output_queue, worker_cfg, source_type, max_frames)
+    finally:
+        output_queue.put({"camera_id": camera_id, "done": True})
+
+
+def _camera_loop(camera_id, source, matrix_path, output_queue, worker_cfg, source_type, max_frames):
     device = get_torch_device()
     print(f"[Kamera {camera_id}] Urządzenie: {device}")
     detection_cfg = worker_cfg["detection"]
@@ -195,9 +216,10 @@ def camera_worker(camera_id, source, matrix_path, output_queue, worker_cfg, sour
         return
     H = np.load(matrix_path)
     timing = {"frames": 0, "det_s": 0.0, "motion_s": 0.0, "sct_s": 0.0, "reid_s": 0.0}
+    start_frame = int(worker_cfg.get("start_frame") or 1)
 
     try:
-        for frame_idx, frame in iter_frames(source, source_type=source_type, max_frames=max_frames):
+        for frame_idx, frame in iter_frames(source, source_type=source_type, max_frames=max_frames, start_frame=start_frame):
             # 1) Wyłącznie detekcja (niski próg conf — druga faza asocjacji ByteTrack/BoT-SORT)
             t0 = time.perf_counter()
             results = model.predict(
@@ -244,7 +266,7 @@ def camera_worker(camera_id, source, matrix_path, output_queue, worker_cfg, sour
                 u, v = int((x1 + x2) / 2), int(y2)
                 point_camera = np.array([[[u, v]]], dtype=np.float32)
                 point_bev = cv2.perspectiveTransform(point_camera, H)
-                bx, by = int(point_bev[0][0][0]), int(point_bev[0][0][1])
+                bx, by = float(point_bev[0][0][0]), float(point_bev[0][0][1])
 
                 # Najbliższa meta walidacji (IoU z przefiltrowanymi detekcjami)
                 motion_info = {
@@ -290,16 +312,15 @@ def camera_worker(camera_id, source, matrix_path, output_queue, worker_cfg, sour
                             frame, np.array([x1, y1, x2, y2], dtype=np.float32)
                         )
 
-                    if reid_vector is not None:
-                        frame_detections.append({
-                            "bev": (bx, by),
-                            "reid": reid_vector,
-                            "box": (x1_i, y1_i, x2_i, y2_i),
-                            "camera_id": camera_id,
-                            "local_track_id": trk["track_id"],
-                            "motion": motion_info,
-                            "motion_soft_penalty": global_pen,
-                        })
+                    frame_detections.append({
+                        "bev": (bx, by),
+                        "reid": None if reid_vector is None else np.asarray(reid_vector, dtype=np.float32).ravel(),
+                        "box": (x1_i, y1_i, x2_i, y2_i),
+                        "camera_id": camera_id,
+                        "local_track_id": trk["track_id"],
+                        "motion": motion_info,
+                        "motion_soft_penalty": global_pen,
+                    })
 
             t4 = time.perf_counter()
             timing["frames"] += 1
@@ -308,7 +329,7 @@ def camera_worker(camera_id, source, matrix_path, output_queue, worker_cfg, sour
             timing["sct_s"] += t3 - t2
             timing["reid_s"] += t4 - t3
 
-            if frame_detections:
+            if frame_detections or not sct_ids_only:
                 output_queue.put({
                     "camera_id": camera_id,
                     "frame_idx": frame_idx,
@@ -326,10 +347,49 @@ def camera_worker(camera_id, source, matrix_path, output_queue, worker_cfg, sour
 
 
 
+def build_associator(config) -> MultiCameraAssociator:
+    """Asocjator globalny z sekcji `mtmc` (tryb + parametry); domyślnie Re-ID + BEV."""
+    mtmc_cfg = config.get("mtmc", {})
+    return MultiCameraAssociator(mtmc_cfg.get("association", "reid_bev"), **mtmc_cfg.get("params", {}))
+
+
+def _drain(queue, processes, n_cameras):
+    """Pakiety z kamer aż do sygnału końca każdej z nich; błąd, gdy proces padł bez sygnału."""
+    done: set[int] = set()
+    while len(done) < n_cameras:
+        try:
+            packet = queue.get(timeout=1.0)
+        except Empty:
+            dead = [p for p in processes if not p.is_alive() and p.exitcode not in (0, None)]
+            if dead:
+                raise RuntimeError(f"Proces kamery zakończył się kodem {dead[0].exitcode}")
+            if not any(p.is_alive() for p in processes):
+                break
+            continue
+        if packet.get("done"):
+            done.add(packet["camera_id"])
+            continue
+        yield packet
+
+
+def _synchronized_frames(packets, camera_ids):
+    """Składa pakiety w pełne klatki (wszystkie kamery) w rosnącej kolejności numerów klatek."""
+    pending: dict[int, list] = {}
+    latest = {cid: 0 for cid in camera_ids}
+    for packet in packets:
+        latest[packet["camera_id"]] = packet["frame_idx"]
+        pending.setdefault(packet["frame_idx"], []).extend(packet["detections"])
+        ready_up_to = min(latest.values())
+        for frame_idx in sorted(f for f in pending if f <= ready_up_to):
+            yield frame_idx, pending.pop(frame_idx)
+    for frame_idx in sorted(pending):
+        yield frame_idx, pending.pop(frame_idx)
+
+
 def run_sequence(config, run_info, start_method_set=True, max_frames=None):
     detection_cfg = config["detection"]
-    global_cfg = config["global_tracker"]
     sct_name = config.get("sct_tracker", {}).get("name", "BoT-SORT")
+    mtmc_cfg = config.get("mtmc", {})
 
     if not start_method_set:
         try:
@@ -342,20 +402,22 @@ def run_sequence(config, run_info, start_method_set=True, max_frames=None):
         raise ValueError(f"datasets.{run_info['dataset']}.output_ids musi być 'sct' albo 'global', jest {output_ids!r}")
     if output_ids == "sct" and len(run_info["cameras"]) != 1:
         raise ValueError("output_ids='sct' wymaga jednej kamery; dla wielu kamer użyj 'global'")
-    print(f"ID w wynikach: {output_ids} ({'lokalny tracker SCT' if output_ids == 'sct' else 'GlobalTracker'})")
+
+    associator = None
+    if output_ids == "global":
+        associator = build_associator(config)
+        if associator.uses_reid and _reid_disabled(config):
+            raise ValueError(f"Tryb asocjacji {associator.mode!r} wymaga cech Re-ID, a Re-ID jest wyłączone")
+        print(f"ID w wynikach: Global ID (asocjacja trackletów, tryb {associator.mode})")
+    else:
+        print("ID w wynikach: lokalny tracker SCT")
+
+    frame_range = mtmc_cfg.get("frame_range") or [1, max_frames]
+    start_frame, end_frame = int(frame_range[0] or 1), frame_range[1]
+    if max_frames is not None:
+        end_frame = max_frames if end_frame is None else min(int(end_frame), max_frames)
 
     data_queue = mp.Queue()
-    global_tracker = GlobalTracker(
-        max_visual_cost=global_cfg["max_visual_cost"],
-        max_spatial_dist=global_cfg["max_spatial_dist"],
-        max_missed_frames=global_cfg["max_missed_frames"],
-        motion_only=bool(config.get("reid", {}).get("extractor") == "none"
-                         or not config.get("reid", {}).get("enabled", True)
-                         or sct_name == "ByteTrack"),
-    )
-
-    # Jeden ekstraktor na cały run — tworzony w parent i przekazywany do workerów (spawn pickle)
-    # Przy multiprocessing spawn model ładujemy w workerze (bezpieczniej dla CUDA/MPS).
     worker_cfg = {
         "detection": detection_cfg,
         "reid": config["reid"],
@@ -363,11 +425,12 @@ def run_sequence(config, run_info, start_method_set=True, max_frames=None):
         "sct_name": sct_name,
         "video_name": run_info["seq_name"],
         "output_ids": output_ids,
+        "start_frame": start_frame,
         "reid_bundle": (None, False),  # budowane w camera_worker
     }
 
-    if max_frames is not None:
-        print(f"SMOKE / limit: przetwarzam tylko pierwsze {max_frames} klatek.")
+    if end_frame is not None:
+        print(f"Zakres klatek: {start_frame}..{end_frame}")
 
     print(f"SCT tracker: {sct_name} | detektor: {detection_cfg['model']} | conf={detection_cfg['conf']}")
 
@@ -382,7 +445,7 @@ def run_sequence(config, run_info, start_method_set=True, max_frames=None):
                 data_queue,
                 worker_cfg,
                 cam.get("source_type", "opencv"),
-                max_frames,
+                end_frame,
             ),
         )
         p.start()
@@ -392,66 +455,83 @@ def run_sequence(config, run_info, start_method_set=True, max_frames=None):
     output_dir = Path("results") / tracker_name / "data"
     output_dir.mkdir(parents=True, exist_ok=True)
 
-    results_files = {}
     if run_info["per_camera_results"]:
-        for cam in run_info["cameras"]:
-            path = output_dir / f"{run_info['results_stem']}_{cam['name']}.txt"
-            results_files[cam["id"]] = open(path, "w", encoding="utf-8")
-            print(f"Wyniki kamery {cam['name']}: {path}")
+        out_paths = {cam["id"]: output_dir / f"{run_info['results_stem']}_{cam['name']}.txt" for cam in run_info["cameras"]}
     else:
-        path = output_dir / f"{run_info['results_stem']}.txt"
-        results_files[None] = open(path, "w", encoding="utf-8")
-        print(f"Rozpoczęto śledzenie [{run_info['dataset']}/{run_info['seq_name']}]. Wyniki: {path}")
+        out_paths = {None: output_dir / f"{run_info['results_stem']}.txt"}
+    print(f"Rozpoczęto śledzenie [{run_info['dataset']}/{run_info['seq_name']}]. Wyniki: {output_dir}")
 
-    # Lokalne ID trackera → kolejne dodatnie liczby (format MOT wymaga ID >= 1)
-    sct_output_ids: dict[int, int] = {}
+    packets = _drain(data_queue, processes, len(processes))
     try:
-        while True:
-            try:
-                packet = data_queue.get(timeout=1.0)
-            except Empty:
-                if not any(p.is_alive() for p in processes):
-                    break
-                continue
-
-            frame_idx = packet["frame_idx"]
-            camera_id = packet["camera_id"]
-            detections = packet["detections"]
-
-            if output_ids == "sct":
-                matched_targets = detections
-                for det in detections:
-                    det["global_id"] = sct_output_ids.setdefault(det["local_track_id"], len(sct_output_ids) + 1)
-            else:
-                matched_targets = global_tracker.update(detections)
-
-            out_file = results_files.get(camera_id) or results_files.get(None)
-            for target in matched_targets:
-                x1, y1, x2, y2 = target["box"]
-                g_id = target["global_id"]
-                width = x2 - x1
-                height = y2 - y1
-                # Format MOT Challenge (bez zmian)
-                out_file.write(f"{frame_idx},{g_id},{x1},{y1},{width},{height},1,-1,-1,-1\n")
-
+        if output_ids == "sct":
+            _write_sct_results(packets, out_paths[None])
+        else:
+            _write_global_results(packets, run_info, associator, out_paths, mtmc_cfg.get("dump_observations"))
     except KeyboardInterrupt:
         print("\nPrzerwanie przez użytkownika.")
-
     finally:
         for p in processes:
             p.terminate()
             p.join()
-        for f in results_files.values():
-            f.close()
         print(f"Zakończono: {run_info['dataset']}/{run_info['seq_name']}.")
+
+
+def _mot_line(frame_idx, track_id, box) -> str:
+    x1, y1, x2, y2 = box
+    return f"{frame_idx},{track_id},{x1},{y1},{x2 - x1},{y2 - y1},1,-1,-1,-1\n"
+
+
+def _write_sct_results(packets, path) -> None:
+    """Lokalne ID trackera → kolejne dodatnie liczby (format MOT wymaga ID >= 1)."""
+    ids: dict[int, int] = {}
+    with open(path, "w", encoding="utf-8") as out:
+        for packet in packets:
+            for det in packet["detections"]:
+                gid = ids.setdefault(det["local_track_id"], len(ids) + 1)
+                out.write(_mot_line(packet["frame_idx"], gid, det["box"]))
+
+
+def _write_global_results(packets, run_info, associator, out_paths, dump_path) -> None:
+    """
+    Asocjacja klatka po klatce; wiersze zapisywane po zakończeniu, bo Global ID trackletu
+    ustala się po `min_tracklet_frames` obserwacjach i obowiązuje też dla jego pierwszych klatek.
+    """
+    camera_ids = [cam["id"] for cam in run_info["cameras"]]
+    rows = []
+    stream = []
+    for frame_idx, detections in _synchronized_frames(packets, camera_ids):
+        observations = [
+            {k: det[k] for k in ("camera_id", "local_track_id", "box", "bev", "reid", "motion_soft_penalty")}
+            for det in detections
+        ]
+        if dump_path:
+            stream.append({"frame_idx": frame_idx, "observations": observations})
+        associator.update(frame_idx, observations)
+        rows.extend((o["camera_id"], frame_idx, o["local_track_id"], o["box"]) for o in observations)
+    associator.finalize()
+
+    files = {cid: open(path, "w", encoding="utf-8") for cid, path in out_paths.items()}
+    try:
+        for camera_id, frame_idx, local_id, box in sorted(rows, key=lambda r: (r[0], r[1])):
+            out = files.get(camera_id) or files[None]
+            out.write(_mot_line(frame_idx, associator.global_id(camera_id, local_id), box))
+    finally:
+        for f in files.values():
+            f.close()
+
+    if dump_path:
+        Path(dump_path).parent.mkdir(parents=True, exist_ok=True)
+        with open(dump_path, "wb") as f:
+            pickle.dump({"cameras": [{"id": c["id"], "name": c["name"]} for c in run_info["cameras"]], "frames": stream}, f)
+        print(f"Zapisano strumień obserwacji: {dump_path} ({len(stream)} klatek)")
 
 
 def apply_reid_override(config, reid: str | None) -> None:
     """
     Nadpisuje config['reid'] według CLI / ablacji.
 
-    --reid none  → motion-only: brak ekstraktora SCT, GlobalTracker.motion_only=True
-                   (koszt wizualny / macierz Re-ID całkowicie pomijane).
+    --reid none  → brak ekstraktora w SCT (asocjacja globalna musi wtedy działać w trybie
+                   `none` albo `bev`).
     --reid osnet → włącza OSNet (oraz appearance-gate w Hybrid-SORT / Deep OC-SORT).
     """
     if reid is None:

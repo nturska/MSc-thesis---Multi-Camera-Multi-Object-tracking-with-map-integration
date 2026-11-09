@@ -13,7 +13,7 @@ SYSTEM_DIR = Path(__file__).resolve().parents[1]
 if str(SYSTEM_DIR) not in sys.path:
     sys.path.insert(0, str(SYSTEM_DIR))
 
-from src.global_tracker import GlobalTracker
+from src.mtmc_association import MultiCameraAssociator
 from src.pom_fusion import (
     MotionMaskValidator,
     bbox_metrics,
@@ -268,24 +268,17 @@ def test_bev_point_unchanged_by_validation_metadata():
     assert pt.shape == (1, 1, 2)
 
 
-def test_global_tracker_soft_penalty_increases_cost_but_keeps_match():
-    gt = GlobalTracker(max_visual_cost=0.5, max_spatial_dist=200.0, motion_only=False)
-    reid_a = np.ones((1, 4), dtype=np.float32)
-    reid_a = reid_a / np.linalg.norm(reid_a)
-    dets1 = [{"reid": reid_a, "bev": (10.0, 10.0), "camera_id": 1}]
-    out1 = gt.update(dets1)
-    assert out1[0]["global_id"] == 1
-    # Ta sama osoba, lekka kara ruchu — nadal w bramce
-    dets2 = [
-        {
-            "reid": reid_a.copy(),
-            "bev": (12.0, 11.0),
-            "camera_id": 1,
-            "motion_soft_penalty": 0.1,
-        }
-    ]
-    out2 = gt.update(dets2)
-    assert out2[0]["global_id"] == 1
+def test_motion_penalty_raises_visual_cost_and_can_reject_match():
+    feat = np.ones(4, dtype=np.float32)
+
+    def run(penalty: float) -> MultiCameraAssociator:
+        a = MultiCameraAssociator("reid", max_visual_cost=0.1, min_tracklet_frames=1, use_motion_penalty=True)
+        a.update(1, [{"camera_id": 1, "local_track_id": 1, "bev": (0.0, 0.0), "reid": feat}])
+        a.update(2, [{"camera_id": 2, "local_track_id": 1, "bev": (0.0, 0.0), "reid": feat, "motion_soft_penalty": penalty}])
+        return a
+
+    assert run(0.05).global_id(2, 1) == 1
+    assert run(0.15).global_id(2, 1) == 2
 
 
 def test_disabled_validator_passthrough():

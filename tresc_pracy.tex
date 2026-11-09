@@ -897,6 +897,7 @@ Wdrożenie BoostTrack++ pozwoliło na osiągnięcie absolutnie najwyższych wyni
 wyznaczając nowe standardy efektywnego wykorzystania informacji historycznych trajektorii.
 
 \subsubsection{TrackTrack, 2025}
+\label{sec:tracktrack_opis}
 
 Najnowszym przełomem w dziedzinie śledzenia online, zaprezentowanym na konferencji CVPR w 2025
 roku~\cite{shim2025tracktrack}, jest algorytm TrackTrack (\textit{ang. Track-Focused Online
@@ -1617,25 +1618,27 @@ zaimplementowanej architekturze systemu.
 
 \subsubsection{Metodologia i środowisko eksperymentalne}
 Eksperymenty zostały przeprowadzone zgodnie z paradygmatem rozdzielenia detekcji od procesu
-asocjacji (ang. \textit{decoupled detection and tracking}). Architektura potoku testowego została
-zaprojektowana w taki sposób, aby każdy z analizowanych detektorów dokonał jednokrotnej inferencji
-na pełnym zbiorze sekwencji wideo, zapisując predykcje do ustrukturyzowanych plików na dysku stacji
-roboczej.
+asocjacji (ang. \textit{decoupled detection and tracking}). Rozdzielenie ma charakter
+architektoniczny: detektor (Ultralytics YOLO lub RT-DETR) wyznacza wyłącznie ramki otaczające
+(ang. \textit{bounding boxes}) z~ufnością nie mniejszą niż badany próg $conf$, a~tracker SCT, nieznający
+wnętrza detektora, otrzymuje je w~każdej klatce przez wspólny adapter. Detekcje nie były
+zapisywane na dysk: każda konfiguracja przetwarzała sekwencje od początku, wykonując kolejno
+detekcję, heurystyczną walidację względem maski ruchu (MOG2) i~asocjację w~trackerze SCT.
 
-W kolejnym etapie, odizolowane od procesu inferencji detektora wybrane algorytmy śledzenia
-wczytywały zapisane wykrycia, realizując asocjację danych klatka po klatce. Takie podejście niesie
-za sobą następujące korzyści metodologiczne:
+Takie podejście zapewnia następujące właściwości metodologiczne:
 \begin{itemize}
-  \item \textbf{Redukcja narzutu obliczeniowego:} Każdy detektor przetwarza sekwencję wideo dokładnie raz, co pozwala zaoszczędzić czas procesora graficznego i umożliwia szybkie testowanie wielu konfiguracji trackerów na tych samych, niezmiennych danych wejściowych.
-  \item \textbf{Sprawiedliwość porównania (ang. \textit{fair comparison}):} Wszystkie algorytmy śledzące pracują na identycznym zestawie ramek otaczających (ang. \textit{bounding boxes}), co wyklucza wpływ losowości czasu inferencji detektora na jakość samej asocjacji.
+  \item \textbf{Wymienność komponentów:} Detektor i~tracker można zmieniać niezależnie, co umożliwia przeszukanie pełnej siatki kombinacji (rozdział~\ref{sec:protokol_strojenia}) bez modyfikacji pozostałych elementów potoku.
+  \item \textbf{Identyczne warunki porównania (ang. \textit{fair comparison}):} Wszystkie trackery otrzymują detekcje w tym samym formacie i~przechodzą przez te same etapy przetwarzania wstępnego, a~parametry asocjacji pozostawiono na wartościach domyślnych implementacji. Ponieważ detekcje są wyznaczane osobno dla każdej konfiguracji, niewielkie różnice wynikające z~niedeterminizmu inferencji na GPU nie są wykluczone.
+  \item \textbf{Ewaluacja samego trackera:} Dla MOT17, czyli jednej kamery, w~plikach wynikowych zapisywano identyfikatory nadane przez tracker SCT. Moduł asocjacji globalnej, przeznaczony do scenariusza wielokamerowego, nie uczestniczył w~ocenie.
 \end{itemize}
 
 Reprodukowalność środowiska programistycznego zapewniono za pomocą menedżera pakietów Miniforge
-oraz dedykowanego pliku konfiguracyjnego \texttt{environment.yml}. Wszystkie testy walidacyjne i
-obliczenia zrealizowano na stacji roboczej wyposażonej w procesor graficzny wspierający technologię
-NVIDIA CUDA.
+oraz dedykowanego pliku konfiguracyjnego \texttt{environment.yml}. Wszystkie obliczenia
+zrealizowano na serwerze wyposażonym w procesor graficzny wspierający technologię NVIDIA CUDA.
+Dla każdego przebiegu zapisywano pełną konfigurację, skrót SHA-256 jej parametrów oraz skrót
+commita repozytorium; czas przetwarzania mierzono dla każdej klatki, z~pominięciem ładowania
+modeli.
 
-\subsubsection{Charakterystyka zbioru danych i metryk oceny}
 \subsubsection{Zbiór danych i podział sekwencji}
 \label{sec:podzial_danych}
 Do oceny algorytmów jednokamerowych wykorzystano wyłącznie część treningową zbioru
@@ -1658,56 +1661,89 @@ strojenia.
 
 \begin{table}[htbp]
   \centering
-  \caption{Podział sekwencji MOT17 (część treningowa). Rozdzielczość i~liczba klatek na
-    sekundę według plików \texttt{seqinfo.ini}. Źródło: opracowanie własne.}
+  \caption{Podział sekwencji MOT17 (część treningowa). Rozdzielczość, liczba klatek na
+    sekundę i~długość sekwencji według plików \texttt{seqinfo.ini}; typ kamery (statyczna lub
+    ruchoma) według opisu zbioru~\cite{milan2016}. Źródło: opracowanie własne.}
   \label{tab:podzial_sekwencji}
   \begin{tabular}{lccccl}
     \toprule
     Sekwencja & Rozdzielczość    & FPS & Liczba klatek & Kamera & Rola              \\
     \midrule
-    MOT17-02  & 1920$\times$1080 & 30  & \ldots        & \ldots & strojenie         \\
-    MOT17-04  & 1920$\times$1080 & 30  & \ldots        & \ldots & strojenie         \\
-    MOT17-05  & 640$\times$480   & 14  & \ldots        & \ldots & strojenie         \\
-    MOT17-09  & 1920$\times$1080 & 30  & \ldots        & \ldots & strojenie         \\
-    MOT17-10  & 1920$\times$1080 & 30  & \ldots        & \ldots & ewaluacja końcowa \\
-    MOT17-11  & 1920$\times$1080 & 30  & \ldots        & \ldots & ewaluacja końcowa \\
-    MOT17-13  & 1920$\times$1080 & 25  & \ldots        & \ldots & ewaluacja końcowa \\
+    MOT17-02  & 1920$\times$1080 & 30  & 600           & statyczna & strojenie         \\
+    MOT17-04  & 1920$\times$1080 & 30  & 1050          & statyczna & strojenie         \\
+    MOT17-05  & 640$\times$480   & 14  & 837           & ruchoma   & strojenie         \\
+    MOT17-09  & 1920$\times$1080 & 30  & 525           & statyczna & strojenie         \\
+    MOT17-10  & 1920$\times$1080 & 30  & 654           & ruchoma   & ewaluacja końcowa \\
+    MOT17-11  & 1920$\times$1080 & 30  & 900           & ruchoma   & ewaluacja końcowa \\
+    MOT17-13  & 1920$\times$1080 & 25  & 750           & ruchoma   & ewaluacja końcowa \\
     \bottomrule
   \end{tabular}
 \end{table}
+
+Podział nie jest zrównoważony pod względem typu kamery: zbiór strojenia zawiera trzy sekwencje
+ze statyczną kamerą i~jedną z~ruchomą, natomiast wszystkie sekwencje zbioru ewaluacji końcowej
+są nagrane kamerą ruchomą. Wynik końcowy oszacowano zatem w~warunkach częściowo odmiennych niż
+te, w~których dobierano konfigurację, co należy uwzględnić przy jego interpretacji. Zbiór
+ewaluacji końcowej liczy tylko trzy sekwencje, więc uzyskane wartości są oszacowaniem na tej próbie,
+a~nie wynikiem na benchmarku.
 
 Do oceny jakości śledzenia wykorzystano oficjalne, akademickie narzędzie \texttt{TrackEval}.
 Analizie poddano zestaw standardowych metryk opisanych we wcześniejszym rozdziale \ref{metryki}.
 
 \subsubsection{Protokół strojenia}
 \label{sec:protokol_strojenia}
-Strojenie objęło 5 detektorów, 6 trackerów SCT oraz trzy wartości progu ufności
-$conf \in \{0{,}05;\ 0{,}10;\ 0{,}25\}$, co daje 90 konfiguracji. Każdą konfigurację
-uruchomiono na wszystkich sekwencjach zbioru strojenia. Kryterium wyboru, ustalone przed
-rozpoczęciem eksperymentów, stanowiła średnia wartość HOTA z~sekwencji zbioru strojenia;
-remisy rozstrzygano według IDF1, a~następnie na korzyść niższego progu. W~implementacji
-Hybrid-SORT detekcje o~ufności nie większej niż 0,1 są odrzucane przez tracker, wobec czego
-progi 0,05 i~0,10 są dla niego równoważne.
+Strojenie objęło 5 detektorów (YOLOv8m, YOLOv10m, YOLO11m, YOLO26m i~RT-DETR-L), 6 trackerów SCT
+(ByteTrack, BoT-SORT, Deep OC-SORT, Hybrid-SORT, BoostTrack++ i~TrackTrack) oraz trzy wartości
+progu ufności $conf \in \{0{,}05;\ 0{,}10;\ 0{,}25\}$, co daje 90 konfiguracji. Każdą konfigurację
+uruchomiono na wszystkich sekwencjach zbioru strojenia, a~metryki wyznaczono jednym wywołaniem
+\texttt{TrackEval} dla całego zbioru. Używano wyłącznie standardowych wag detektorów oraz
+domyślnych parametrów trackerów; strojeniu podlegały tylko detektor, tracker, próg $conf$
+i~obecność modułu Re-ID.
+
+W konfiguracjach z~Re-ID wykorzystano ekstraktor OSNet, wstrzykiwany do trackerów, które
+wykorzystują cechy wyglądu w~asocjacji (BoT-SORT, Deep OC-SORT, Hybrid-SORT, TrackTrack).
+ByteTrack nie posiada gałęzi wyglądu, a~w~BoostTrack++ jest ona w~użytej konfiguracji wyłączona;
+oba trackery oceniano więc bez Re-ID. Progi podobieństwa wyglądu ustawiono na wartości domyślne
+bibliotek: 0,8 dla BoT-SORT i~0,9 dla Deep OC-SORT, a~dla Hybrid-SORT 0,25 (własna implementacja
+fuzji wyglądu z~IoU). Dodatkowo, dla każdego trackera korzystającego z~Re-ID, najlepszą
+konfigurację wybraną na zbiorze strojenia uruchomiono ponownie bez Re-ID, z~identycznym
+detektorem, progiem $conf$ i~pozostałymi parametrami (rozdział~\ref{sec:ewaluacja_reid}).
+Dzięki temu wpływ modułu Re-ID oceniono jako różnicę wyników tego samego trackera.
+
+Kryterium wyboru, zapisane w~pliku protokołu przed uruchomieniem strojenia i~ewaluacji końcowej,
+stanowiła średnia wartość HOTA z~sekwencji zbioru strojenia. Remisy rozstrzygano według IDF1,
+a~następnie na korzyść niższego progu. Wybierano spośród wszystkich konfiguracji, w~tym
+wariantów bez Re-ID. W~implementacji Hybrid-SORT detekcje o~ufności nie większej niż 0,1 są
+odrzucane przez tracker, wobec czego progi 0,05 i~0,10 są dla niego równoważne.
+
+Wyniki oceniano na identyfikatorach nadawanych przez tracker SCT, ponieważ MOT17 jest zbiorem
+jednokamerowym. Wcześniejszy przebieg eksperymentów, w~którym identyfikatory w~plikach
+wynikowych nadawał moduł asocjacji globalnej, a~cechy Re-ID nie docierały do części trackerów,
+odrzucono jako błędny i~nie wykorzystano w~pracy.
 
 Wartości metryk uzyskane na zbiorze strojenia służą wyłącznie do wyboru konfiguracji. Ponieważ
 wybierano maksimum spośród wielu konfiguracji ocenianych na tych samych danych, są one obciążone
 optymistycznie i~nie stanowią oszacowania jakości systemu. Po wyborze konfigurację zamrożono (pełny
-zestaw parametrów wraz z~identyfikatorem wersji kodu) i~bez dalszych zmian oceniono na zbiorze
-ewaluacji końcowej (rozdział~\ref{sec:ewaluacja_koncowa}).
+zestaw parametrów wraz z~identyfikatorem wersji kodu) i~bez dalszych zmian oceniono jednokrotnie na
+zbiorze ewaluacji końcowej (rozdział~\ref{sec:ewaluacja_koncowa}).
 
 \subsubsection{Wpływ progu ufności detekcji}
 
-Badania przeprowadzono dla trzech reprezentatywnych wartości progu ufności: $conf \in \{0.05, 0.10,
-  0.25\}$. Dla każdej pary detektor--tracker wybrano osobno ten próg, przy którym osiągnięto
-najwyższą wartość metryki HOTA. Wyniki dla tych progów zestawiono w głównej
-Tabeli~\ref{tab:optimal_tracker_detector_hota}.
+Badania przeprowadzono dla trzech wartości progu ufności: $conf \in \{0{,}05;\ 0{,}10;\ 0{,}25\}$.
+Dla każdej pary detektor--tracker w~tabeli~\ref{tab:strojenie_detektor_tracker} podano ten próg, przy którym
+średnia HOTA na zbiorze strojenia była najwyższa (przy remisie niższy).
 
 Próg ufności detektora (ang. \textit{confidence threshold}, $conf$) jest powiązany z balansem
 pomiędzy czułością (ang. \textit{Recall}) a precyzją (ang. \textit{Precision}) układu detekcyjnego:
 \begin{itemize}
-  \item \textbf{Niski próg ($conf \approx 0.05$):} Pozwala na wykrycie obiektów silnie przysłoniętych, małych lub oddalonych od obiektywu kamery, generując bogaty zestaw propozycji ramek otaczających. Jest to szczególnie istotne dla nowoczesnych trackerów dwuetapowych (takich jak \textit{ByteTrack} czy \textit{Hybrid-SORT}), które wykorzystują słabe detekcje w drugiej fazie asocjacji. Zwiększa to jednak ryzyko wpuszczenia fałszywych detekcji (ang. \textit{False Positives}) z tła.
-  \item \textbf{Wyższy próg ($conf \ge 0.25$):} Skuteczniej eliminuje szumy tła i fałszywe alarmy, ale stwarza ryzyko przedwczesnego odrzucenia prawdziwych postaci w trudnych warunkach oświetleniowych lub podczas okluzji.
+  \item \textbf{Niski próg ($conf \approx 0{,}05$):} Pozwala na wykrycie obiektów silnie przysłoniętych, małych lub oddalonych od obiektywu kamery, generując bogaty zestaw propozycji ramek otaczających. Jest to szczególnie istotne dla trackerów dwuetapowych (takich jak \textit{ByteTrack} czy \textit{Hybrid-SORT}), które wykorzystują słabe detekcje w drugiej fazie asocjacji. Zwiększa to jednak ryzyko wpuszczenia fałszywych detekcji (ang. \textit{False Positives}) z tła.
+  \item \textbf{Wyższy próg ($conf \ge 0{,}25$):} Skuteczniej eliminuje szumy tła i fałszywe alarmy, ale stwarza ryzyko przedwczesnego odrzucenia prawdziwych postaci w trudnych warunkach oświetleniowych lub podczas okluzji.
 \end{itemize}
+
+Wyniki nie wskazują jednego optymalnego progu. Spośród 30 par detektor--tracker najlepszy okazał się
+próg 0,05 w~13 przypadkach, 0,25 w~11, a~0,10 w~6. Różnice między progami dla tej samej pary są
+zazwyczaj małe, dlatego próg traktowano jako parametr wybierany łącznie z~detektorem i~trackerem, a~nie
+jako niezależną stałą.
 
 \subsubsection{Wyniki strojenia}
 
@@ -1717,95 +1753,111 @@ pomiędzy czułością (ang. \textit{Recall}) a precyzją (ang. \textit{Precisio
     (sekwencje MOT17-02, -04, -05, -09) dla progu ufności wybranego osobno dla każdej pary
     detektor--tracker według HOTA. Wartości są obciążone optymistycznie przez procedurę
     wyboru i~nie stanowią wyników końcowych (por. tabela~\ref{tab:wyniki_koncowe}).
-    IDSW -- suma z~sekwencji. Czas -- średni czas przetwarzania sekwencji [s].
-    Pogrubiono wartości najwyższe w~zbiorze strojenia.}
+    Re-ID -- ekstraktor wykorzystany w~trackerze (brak = tracker bez gałęzi wyglądu).
+    IDSW -- suma z~sekwencji. Czas -- średni czas przetwarzania jednej klatki
+    (detekcja, walidacja MOG2, tracker i~Re-ID, bez ładowania modeli) [ms]. Pogrubiono wartości
+    najlepsze w~tabeli. Źródło: opracowanie własne.}
   \label{tab:strojenie_detektor_tracker}
   \resizebox{\textwidth}{!}{%
-    \begin{tabular}{llcrrrrrrrr}
+    \begin{tabular}{lllcrrrrrrrr}
       \toprule
-      Detektor                   & Tracker       & Conf & HOTA [\%]      & MOTA [\%]      & IDF1 [\%]      & IDSW        & AssA [\%]      & DetA [\%]      & Czas [ms]      & FPS            \\
+      Detektor & Tracker & Re-ID & Conf & HOTA [\%] & MOTA [\%] & IDF1 [\%] & IDSW & AssA [\%] & DetA [\%] & Czas [ms] & FPS \\
       \midrule
-      \multirow{6}{*}{rt-detr-l} & BoT-SORT      & 0.10 & 29.19          & 20.60          & 30.60          & 55          & 46.35          & 18.71          & 87.83          & 9.41           \\
-                                 & BoostTrack++  & 0.25 & 28.90          & 22.82          & 30.29          & 127         & 40.86          & 20.61          & 84.34          & 10.05          \\
-                                 & ByteTrack     & 0.25 & 28.63          & 20.30          & 29.52          & 61          & 44.88          & 18.53          & 78.61          & 10.61          \\
-                                 & Deep\_OC-SORT & 0.25 & 31.34          & 24.34          & 34.00          & 103         & 45.36          & 21.92          & 97.17          & 8.66           \\
-                                 & Hybrid-SORT   & 0.05 & 31.35          & 26.27          & 34.47          & 204         & 41.28          & 24.39          & 99.72          & 8.43           \\
-                                 & TrackTrack    & 0.10 & 30.75          & 21.40          & 31.30          & 86          & 48.99          & 19.52          & 91.30          & 9.10           \\
+      \multirow{6}{*}{rt-detr-l} & BoT-SORT & osnet & 0.25 & 39.13 & 40.16 & 45.90 & 107 & 48.36 & 34.98 & 104.7 & 9.6 \\
+       & BoostTrack++ & brak & 0.25 & 39.10 & 40.19 & 47.17 & 153 & 46.80 & 34.53 & 72.3 & 13.8 \\
+       & ByteTrack & brak & 0.25 & 38.01 & 39.41 & 44.92 & 144 & 46.15 & 34.29 & 74.1 & 13.5 \\
+       & Deep\_OC-SORT & osnet & 0.25 & 39.91 & \textbf{42.24} & 48.55 & 125 & 46.31 & 36.53 & 106.0 & 9.4 \\
+       & Hybrid-SORT & osnet & 0.25 & 40.78 & 41.47 & \textbf{50.25} & 144 & 47.56 & \textbf{36.79} & 86.0 & 11.6 \\
+       & TrackTrack & osnet & 0.25 & 41.08 & 40.30 & 48.85 & 81 & 52.27 & 35.12 & 88.9 & 11.2 \\
       \midrule
-      \multirow{6}{*}{yolov10m}  & BoT-SORT      & 0.10 & 27.67          & 15.25          & 24.61          & 30          & \textbf{53.17} & 14.41          & 74.42          & 11.15          \\
-                                 & BoostTrack++  & 0.05 & 27.70          & 16.12          & 26.05          & 58          & 51.37          & 15.10          & 61.86          & 13.34          \\
-                                 & ByteTrack     & 0.10 & 26.98          & 15.29          & 24.15          & 30          & 51.32          & 14.21          & \textbf{61.62} & \textbf{13.39} \\
-                                 & Deep\_OC-SORT & 0.05 & 27.82          & 18.12          & 26.83          & 48          & 46.93          & 16.82          & 81.71          & 10.24          \\
-                                 & Hybrid-SORT   & 0.05 & 28.75          & 19.16          & 27.44          & 63          & 46.75          & 17.85          & 70.95          & 11.88          \\
-                                 & TrackTrack    & 0.05 & 26.62          & 15.79          & 23.46          & 60          & 47.65          & 14.93          & 76.97          & 10.89          \\
+      \multirow{6}{*}{yolov10m} & BoT-SORT & osnet & 0.05 & 37.51 & 35.17 & 42.63 & 92 & 51.02 & 31.41 & 95.7 & 10.4 \\
+       & BoostTrack++ & brak & 0.05 & 36.84 & 34.47 & 43.09 & 104 & 48.47 & 30.24 & 53.7 & 18.6 \\
+       & ByteTrack & brak & 0.05 & 36.76 & 35.65 & 41.18 & 108 & 49.96 & 30.86 & 52.8 & 18.9 \\
+       & Deep\_OC-SORT & osnet & 0.10 & 38.42 & 37.95 & 44.69 & 103 & 50.27 & 33.08 & 95.6 & 10.5 \\
+       & Hybrid-SORT & osnet & 0.05 & 38.92 & 37.52 & 45.60 & 89 & 50.13 & 33.00 & 77.0 & 13.0 \\
+       & TrackTrack & osnet & 0.05 & 40.23 & 35.67 & 47.00 & \textbf{53} & \textbf{57.28} & 31.61 & 80.2 & 12.5 \\
       \midrule
-      \multirow{6}{*}{yolov11m}  & BoT-SORT      & 0.25 & 29.03          & 17.72          & 27.09          & 37          & 51.02          & 16.59          & 75.43          & 11.22          \\
-                                 & BoostTrack++  & 0.25 & 27.57          & 18.90          & 26.24          & 68          & 43.98          & 17.39          & 67.16          & 12.45          \\
-                                 & ByteTrack     & 0.05 & 28.96          & 18.10          & 27.12          & 37          & 50.00          & 16.86          & 67.03          & 12.59          \\
-                                 & Deep\_OC-SORT & 0.05 & 30.81          & 21.17          & 31.59          & 49          & 48.89          & 19.59          & 83.34          & 10.11          \\
-                                 & Hybrid-SORT   & 0.05 & 30.65          & 22.54          & 31.65          & 142         & 46.27          & 20.65          & 77.32          & 10.87          \\
-                                 & TrackTrack    & 0.05 & 29.58          & 18.46          & 27.72          & 64          & 51.03          & 17.24          & 78.19          & 10.84          \\
+      \multirow{6}{*}{yolov11m} & BoT-SORT & osnet & 0.10 & 39.46 & 37.45 & 45.54 & 95 & 51.62 & 33.34 & 94.0 & 10.6 \\
+       & BoostTrack++ & brak & 0.10 & 38.43 & 36.47 & 45.88 & 105 & 50.06 & 31.84 & 53.8 & 18.6 \\
+       & ByteTrack & brak & 0.25 & 37.93 & 36.99 & 44.45 & 106 & 49.09 & 32.25 & 52.9 & 18.9 \\
+       & Deep\_OC-SORT & osnet & 0.05 & 39.40 & 39.41 & 46.64 & 102 & 48.43 & 34.64 & 96.9 & 10.3 \\
+       & Hybrid-SORT & osnet & 0.05 & 39.94 & 39.39 & 47.44 & 111 & 49.45 & 34.80 & 77.5 & 12.9 \\
+       & TrackTrack & osnet & 0.05 & 40.57 & 37.76 & 47.38 & 65 & 54.85 & 33.32 & 80.4 & 12.4 \\
       \midrule
-      \multirow{6}{*}{yolov26m}  & BoT-SORT      & 0.05 & 29.28          & 18.88          & 27.91          & \textbf{28} & 49.21          & 17.81          & 77.77          & 10.75          \\
-                                 & BoostTrack++  & 0.10 & 27.42          & 18.81          & 25.60          & 80          & 43.88          & 17.42          & 68.27          & 12.26          \\
-                                 & ByteTrack     & 0.10 & 28.99          & 18.63          & 28.27          & 42          & 49.21          & 17.41          & 70.30          & 11.77          \\
-                                 & Deep\_OC-SORT & 0.05 & 30.56          & 21.21          & 31.51          & 47          & 48.76          & 19.53          & 83.18          & 10.07          \\
-                                 & Hybrid-SORT   & 0.05 & 29.82          & 22.79          & 30.36          & 144         & 43.03          & 21.08          & 79.25          & 10.55          \\
-                                 & TrackTrack    & 0.05 & 28.66          & 19.28          & 27.68          & 65          & 47.00          & 18.03          & 80.49          & 10.43          \\
+      \multirow{6}{*}{yolov26m} & BoT-SORT & osnet & 0.25 & 40.32 & 37.92 & 47.13 & 74 & 53.77 & 33.54 & 91.7 & 10.9 \\
+       & BoostTrack++ & brak & 0.05 & 38.91 & 36.57 & 46.11 & 102 & 51.01 & 32.16 & 67.3 & 14.8 \\
+       & ByteTrack & brak & 0.10 & 38.98 & 37.65 & 45.53 & 107 & 50.66 & 33.10 & 69.3 & 14.4 \\
+       & Deep\_OC-SORT & osnet & 0.10 & 40.10 & 39.72 & 47.97 & 107 & 50.28 & 34.77 & 95.7 & 10.4 \\
+       & Hybrid-SORT & osnet & 0.05 & 40.39 & 39.62 & 48.08 & 97 & 50.34 & 34.89 & 77.9 & 12.8 \\
+       & TrackTrack & osnet & 0.10 & 41.22 & 38.56 & 48.40 & 63 & 54.40 & 33.97 & 80.2 & 12.5 \\
       \midrule
-      \multirow{6}{*}{yolov8m}   & BoT-SORT      & 0.05 & 30.62          & 21.44          & 30.49          & 73          & 45.67          & 20.64          & 89.63          & 10.06          \\
-                                 & BoostTrack++  & 0.10 & 31.86          & 23.60          & 33.20          & 85          & 47.21          & 21.64          & 83.48          & 10.94          \\
-                                 & ByteTrack     & 0.05 & 31.28          & 21.79          & 31.52          & 77          & 48.13          & 20.47          & 78.89          & 11.67          \\
-                                 & Deep\_OC-SORT & 0.05 & 32.54          & 24.76          & 34.34          & 73          & 45.95          & 23.13          & 98.28          & 9.25           \\
-                                 & Hybrid-SORT   & 0.05 & \textbf{34.66} & \textbf{27.95} & \textbf{37.39} & 188         & 46.92          & \textbf{25.84} & 96.14          & 9.56           \\
-                                 & TrackTrack    & 0.05 & 31.34          & 22.49          & 31.43          & 80          & 46.67          & 21.17          & 90.56          & 10.01          \\
+      \multirow{6}{*}{yolov8m} & BoT-SORT & osnet & 0.25 & 40.81 & 39.37 & 47.84 & 89 & 51.80 & 34.88 & 92.5 & 10.8 \\
+       & BoostTrack++ & brak & 0.25 & 39.69 & 39.17 & 47.79 & 121 & 48.81 & 34.29 & 52.0 & 19.2 \\
+       & ByteTrack & brak & 0.25 & 39.45 & 39.03 & 46.63 & 123 & 49.51 & 34.09 & 51.2 & \textbf{19.5} \\
+       & Deep\_OC-SORT & osnet & 0.05 & 40.18 & 41.52 & 48.34 & 125 & 47.06 & 36.46 & 97.8 & 10.2 \\
+       & Hybrid-SORT & osnet & 0.05 & 41.29 & 41.30 & 49.30 & 124 & 48.72 & 36.72 & 77.2 & 13.0 \\
+       & TrackTrack & osnet & 0.05 & \textbf{41.78} & 39.39 & 49.26 & 68 & 53.96 & 35.08 & 80.5 & 12.4 \\
       \bottomrule
     \end{tabular}%
   }
 \end{table}
 
-\subsubsection{Analiza porównawcza i ostateczny wybór modeli}
+\subsubsection{Analiza porównawcza i ostateczny wybór konfiguracji}
 
-Na podstawie przedstawionych wyników do dalszych eksperymentów wybrano cztery kombinacje detektora
-i trackera, które reprezentują różne kompromisy pomiędzy jakością śledzenia, stabilnością
-identyfikatorów oraz szybkością działania.
+Najwyższą średnią HOTA na zbiorze strojenia (41,78\%) uzyskała konfiguracja \textbf{YOLOv8m +
+TrackTrack} z~progiem $conf = 0{,}05$ i~modułem Re-ID OSNet. Zgodnie z~protokołem została ona
+zamrożona jako konfiguracja końcowa. Pierwsze trzy miejsca w~rankingu zajęły warianty TrackTrack
+z~YOLOv8m (progi 0,05, 0,25 i~0,10; HOTA od 41,61\% do 41,78\%), a~kolejne Hybrid-SORT z~YOLOv8m
+(41,29\%). Ranking jest jednak bardzo płaski: pięć najlepszych konfiguracji mieści się w~przedziale
+1 punktu procentowego HOTA (tabela~\ref{tab:wybrane_kombinacje_mot17}), a~HOTA tej samej
+konfiguracji zmienia się pomiędzy sekwencjami od 31,1\% do 52,4\%. Różnice rzędu 1 punktu
+procentowego są więc wyraźnie mniejsze niż zróżnicowanie wynikające z~samych sekwencji.
 
-Najwyższe wartości HOTA, MOTA i IDF1 uzyskano dla połączenia \textbf{YOLOv8m z Hybrid-SORT}.
-Kombinacja ta osiągnęła odpowiednio 34,7\%, 27,9\% i 37,4\%, a więc najlepiej odwzorowywała zarówno
-poprawność śledzenia, jak i zachowanie tożsamości obiektów. Jednocześnie odnotowano dla niej 188
-zmian identyfikatora, czyli znacznie więcej niż dla pozostałych analizowanych konfiguracji.
+\paragraph{Trackery.} Najlepszy wynik osiągnął TrackTrack (41,78\%), następnie Hybrid-SORT (41,29\%),
+BoT-SORT (40,81\%), Deep OC-SORT (40,18\%), BoostTrack++ (39,69\%) i~ByteTrack (39,45\%). TrackTrack
+był lepszy od najlepszej konfiguracji każdego z~pozostałych trackerów na trzech z~czterech sekwencji
+(w~przypadku BoostTrack++ i~ByteTrack na wszystkich czterech), ale przewaga nad Hybrid-SORT wynosi
+tylko 0,5 punktu procentowego. Wyraźnie słabsze są dwa trackery działające bez cech wyglądu,
+ByteTrack i~BoostTrack++, o~około 2,1--2,3 punktu procentowego względem TrackTrack. Zaletą TrackTrack
+jest również niska liczba zmian identyfikatora (53--81 dla wszystkich detektorów), najmniejsza lub
+jedna z~najmniejszych dla większości detektorów; jedynie BoT-SORT z~YOLO26m (74) zbliża się do
+tego poziomu, a~pozostałe konfiguracje mają 89--153. Niska wartość IDSW nie świadczy jednak sama w~sobie o~jakości śledzenia,
+ponieważ tracker zachowawczy rzadziej zmienia identyfikator kosztem pominięć; w~przypadku
+TrackTrack towarzyszy jej najwyższa wartość AssA (do 57,3\%).
 
-Wysokie wartości HOTA, MOTA i IDF1 uzyskano również dla \textbf{YOLOv8m z Deep OC-SORT}, a liczba
-zmian identyfikatora spadła do 73. W porównaniu z Hybrid-SORT konfiguracja ta ma nieco niższe
-wyniki jakościowe.
+\paragraph{Detektory.} Najlepsze wyniki poszczególnych detektorów wynosiły: YOLOv8m 41,78\%,
+YOLO26m 41,22\%, RT-DETR-L 41,08\%, YOLO11m 40,57\% i~YOLOv10m 40,23\%. Rozrzut wynosi 1,55
+punktu procentowego, więc na podstawie tych danych nie można stwierdzić, że YOLOv8m jest
+jednoznacznie najlepszym detektorem. RT-DETR-L i~YOLOv8m wyróżniają się najwyższą wartością DetA
+(do 36,8\%), natomiast YOLOv10m najniższą (do 33,1\%).
 
-Pod względem szybkości wyróżniło się zestawienie \textbf{YOLOv8m z ByteTrack} --- osiągnięto 11,7
-klatki na sekundę, przy zachowaniu zadowalającego wyniku HOTA --- 31,3\%. Konfiguracja ta stanowi
-wartościowy szybki punkt odniesienia, jednak niższe wartości MOTA i IDF1 w porównaniu z YOLOv8m i
-Deep OC-SORT wskazują, że sama szybkość nie zapewnia równie dobrej jakości asocjacji obiektów.
+\paragraph{Czas przetwarzania.} Najszybsze są trackery bez Re-ID: YOLOv8m z~ByteTrack osiąga
+19,5 klatki na sekundę, a~z~BoostTrack++ 19,2. Włączenie OSNet obniża wydajność do 10--13 klatek na
+sekundę (np. 12,4 dla YOLOv8m z~TrackTrack). Pomiary pochodzą z~jednego serwera i~dotyczą całego
+potoku, łącznie z~walidacją względem maski MOG2.
 
-\textbf{YOLOv26m z BoT-SORT} uzyskał najniższą liczbę zmian identyfikatora
-spośród wybranych kombinacji --- 28 IDSW, przy szybkości 10,75 klatki na sekundę. Podczas analizy liczby zmian tożsamości należy uwzględnić jej korelację ze sprawnością detekcji oraz czułością układu, wartości HOTA i IDF1 w porównaniu do najlepszej konfiguracji były niższe o odpowiednio 5,2 i 9,5 punktów procentowych. Niska bezwzględna wartość IDSW może więc wskazywać, że niska liczba IDSW była częściowo związana z ostrożnym charakterem asocjacji oraz z częstym odrzucaniem niepewnych dopasowań.
-
-Zestawienie YOLOv8m + Hybrid-SORT osiąga znacznie wyższy poziom dokładności asocjacji w ujęciu
-długofalowym ($\text{IDF1} = 37,4\%$, $\text{AssA} = 46,9\%$), możliwe jednak że wynikiem
-odzyskiwania słabych ramek była wyższa całkowita liczba przełączeń identyfikatorów. Ostatecznie
-jako główną konfigurację do dalszego porównywania modeli Re-ID wybrano YOLOv8m z Hybrid-SORT oraz
-YOLOv8m z Deep OC-SORT, ponieważ zapewniały bardziej użyteczny kompromis między jakością detekcji,
-stabilnością asocjacji i możliwością oceny wpływu modułu Re-ID.
+\paragraph{Stabilność wyboru.} Wybór zwycięzcy nie jest stabilny względem składu zbioru strojenia.
+Zwycięska konfiguracja zajmuje na poszczególnych sekwencjach miejsca 17., 7., 41. i~9. spośród 90.
+Po pominięciu sekwencji MOT17-04 najlepsza okazałaby się konfiguracja YOLOv10m + TrackTrack
+(zwycięzca spadłby na 15. miejsce), a~po pominięciu MOT17-05 lub MOT17-09 Hybrid-SORT bez Re-ID.
+Procedura wyboru jest zatem poprawna metodologicznie, lecz wskazanie jednej najlepszej konfiguracji
+należy traktować jako rozstrzygnięcie w~obrębie grupy porównywalnych rozwiązań, a~nie jako dowód jej
+wyższości.
 
 \begin{table}[H]
   \centering
-  \caption{Zestawienie wybranych kombinacji detektora i trackera na zbiorze MOT17. zródło: opracowanie własne}
+  \caption{Pięć konfiguracji o~najwyższej średniej HOTA na zbiorze strojenia (wszystkie z~Re-ID OSNet).
+    Wartości obciążone optymistycznie przez procedurę wyboru. Źródło: opracowanie własne.}
   \label{tab:wybrane_kombinacje_mot17}
-  \begin{tabular}{llccccc}
+  \begin{tabular}{llcccccc}
     \toprule
-    \textbf{Detektor} & \textbf{Tracker} & \textbf{HOTA [\%]} & \textbf{MOTA [\%]} & \textbf{IDF1 [\%]} & \textbf{IDSW} & \textbf{FPS} \\
+    \textbf{Detektor} & \textbf{Tracker} & \textbf{Conf} & \textbf{HOTA [\%]} & \textbf{MOTA [\%]} & \textbf{IDF1 [\%]} & \textbf{IDSW} & \textbf{FPS} \\
     \midrule
-    YOLOv8m           & Deep OC-SORT     & 32,54              & 24,76              & 34,34              & 73            & 9,25         \\
-    YOLOv8m           & Hybrid-SORT      & 34,66              & 27,95              & 37,39              & 188           & 9,56         \\
-    YOLOv26m          & BoT-SORT         & 29,28              & 18,88              & 27,91              & 28            & 10,75        \\
-    YOLOv8m           & ByteTrack        & 31,28              & 21,79              & 31,52              & 77            & 11,67        \\
+    YOLOv8m           & TrackTrack       & 0,05          & 41,78              & 39,39              & 49,26              & 68            & 12,4         \\
+    YOLOv8m           & TrackTrack       & 0,25          & 41,64              & 39,50              & 48,76              & 68            & 12,6         \\
+    YOLOv8m           & TrackTrack       & 0,10          & 41,61              & 39,49              & 48,98              & 74            & 12,5         \\
+    YOLOv8m           & Hybrid-SORT      & 0,05          & 41,29              & 41,30              & 49,30              & 124           & 13,0         \\
+    YOLO26m           & TrackTrack       & 0,10          & 41,22              & 38,56              & 48,40              & 63            & 12,5         \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -1815,109 +1867,145 @@ stabilnością asocjacji i możliwością oceny wpływu modułu Re-ID.
 \subsection{Badania modeli reidentyfikacji obiektów (Re-ID)}
 \label{sec:ewaluacja_reid}
 
-Współczesne modele reidentyfikacji osób (\textit{person Re-ID}) można podzielić na kilka głównych
-grup architektonicznych: lekkie sieci splotowe przeznaczone do zastosowań czasu rzeczywistego,
-silne modele bazowe oparte na architekturze ResNet z modułami uogólniania cech, a także nowsze
-modele transformerowe wykorzystujące mechanizm samoatencji (\textit{Self-Attention}) -- szczegółowo
-omówione w rozdziale~\ref{chap:stan_wiedzy}. Zbadano skuteczność modelu OSNet, który sprawdza się
-najlepiej dla rozwiązań działających w czasie rzeczywistym, ponieważ systemy monitoringu
-najczęściej opierają się na takiej architekturze.
+W~pracy zbadano wpływ jednego ekstraktora cech, OSNet (\texttt{osnet\_x1\_0}). Wybrano go jako
+lekką sieć splotową przeznaczoną do zastosowań w~czasie zbliżonym do rzeczywistego, możliwą do
+wstrzyknięcia do wszystkich badanych trackerów wykorzystujących wygląd. Inne rodziny modeli
+(ResNet z~modułami uogólniania cech oraz modele transformerowe, rozdział~\ref{chap:stan_wiedzy})
+omówiono w~części teoretycznej, ale nie były one porównywane w~eksperymentach, więc praca nie
+pozwala wnioskować o~ich skuteczności względem OSNet.
 
-W eksperymentach uwzględniono następujące warianty:
-
-\begin{itemize}
-  \item \textbf{Brak modułu Re-ID (Motion-only Baseline):}
-        Wariant referencyjny, w którym asocjacja detekcji odbywa się wyłącznie na podstawie
-        informacji o ruchu, położeniu obiektu (filtr Kalmana) oraz nakładaniu się ramek
-        ograniczających (IoU). Wariant ten nie wykorzystuje cech wyglądu i pozwala określić punkt
-        odniesienia dla przyrostu jakościowego zapewnianego przez moduły Re-ID.
-
-  \item \textbf{OSNet (\texttt{osnet\_x1\_0}):}
-        Lekka sieć splotowa zaprojektowana specjalnie do zadania \textit{person Re-ID}~\cite{zhou2019osnet}.
-        Jej architektura wykorzystuje blok \textit{Omni-Scale}, co pozwala na jednoczesną analizę
-        cech o różnych skalach (zarówno globalnych, jak i lokalnych szczegółów ubioru). Model
-        oferuje korzystny kompromis pomiędzy jakością reprezentacji a kosztem obliczeniowym i
-        generuje wektor cech o wymiarowości 512.
-\end{itemize}
+\textbf{OSNet} (\texttt{osnet\_x1\_0}) to lekka sieć splotowa zaprojektowana do zadania
+\textit{person Re-ID}~\cite{zhou2019osnet}. Jej architektura wykorzystuje blok \textit{Omni-Scale},
+co pozwala na jednoczesną analizę cech o~różnych skalach (zarówno globalnych, jak i~lokalnych
+szczegółów ubioru). Model generuje wektor cech o~wymiarowości 512; użyto wag wytrenowanych na
+zbiorze MSMT17, bez dostrajania do MOT17.
 
 \paragraph{Metodologia i plan testów}
 
-\begin{enumerate}
-  \item \textbf{Test izolowany ekstrakcji cech (Direct Feature Extraction Benchmark):}
-        Pomiar jakości i wydajności ekstraktora na pojedynczych wycinkach sylwetek osób
-        (\textit{person crops}) ze zbioru MOT17. Jakość reprezentacji oceniano za pomocą metryk
-        Rank-1 oraz mAP, wyznaczanych na podstawie podobieństwa kosinusowego pomiędzy
-        znormalizowanymi wektorami cech. Wyznaczono również średni czas przetwarzania pojedynczego
-        wycinka [ms], przepustowość wyrażoną liczbą wycinków przetwarzanych w ciągu sekundy oraz
-        wymiarowość wyjściowego wektora cech. Test ten pozwala na odseparowanie jakości i narzutu
-        obliczeniowego samego modelu Re-ID od kosztu detekcji i lokalnego śledzenia obiektów.
+Wpływ modułu Re-ID oceniono w~ablacji, czyli jako różnicę wyników \emph{tego samego} trackera
+z~wyłączonym i~włączonym ekstraktorem OSNet, przy identycznym detektorze, progu $conf$
+i~pozostałych parametrach; zmienia się wyłącznie ekstraktor cech. Takie porównanie izoluje
+wpływ Re-ID. Porównywanie różnych trackerów (np.\ ByteTrack z~Hybrid-SORT) nie pozwala tego
+stwierdzić, ponieważ różnice wynikają także z~samych algorytmów asocjacji. Ablację wykonano
+dwukrotnie: na zbiorze strojenia dla czterech trackerów wykorzystujących wygląd (BoT-SORT,
+Deep OC-SORT, Hybrid-SORT i~TrackTrack; dla każdego przyjęto jego najlepszą konfigurację
+z~etapu strojenia) oraz na zbiorze ewaluacji końcowej dla trackera wybranego do konfiguracji
+zamrożonej. Analizowano przede wszystkim \textbf{HOTA}, \textbf{AssA}, \textbf{IDF1}
+i~\textbf{IDSW}, opisujące jakość asocjacji i~ciągłość tożsamości, oraz \textbf{DetA}
+i~\textbf{MOTA}, które powinny pozostać zbliżone, skoro Re-ID nie wpływa na detekcję.
+Identyczność pozostałych parametrów w~każdej parze wymuszono programowo: dla każdego przebiegu
+obliczany jest skrót SHA-256 konfiguracji pomijający pole opisujące ekstraktor, a~ablacja
+zestawia wyłącznie przebiegi o~tym samym skrócie. Jakość samego ekstraktora (np.\ Rank-1 i~mAP) nie była oceniana w~osobnym teście; ocena
+dotyczy wyłącznie wpływu OSNet na śledzenie.
 
-  \item \textbf{Test zintegrowanego śledzenia (End-to-End Tracking Performance):}
-        Wpięcie modelu Re-ID do wyselekcjonowanych we wcześniejszej ewaluacji potoków śledzenia i
-        ocena jego bezpośredniego wpływu na działanie całego systemu na zbiorze MOT17.
-        W eksperymencie wykorzystano detektor YOLOv8m w połączeniu z trackerami Hybrid-SORT i
-        Deep OC-SORT -- wybranymi na podstawie wcześniejszej ewaluacji na podstawie tabeli~\ref{tab:optimal_tracker_detector_hota}, jako warianty obiecujące pod względem odpowiednio
-        jakości śledzenia i stabilności identyfikatorów -- oraz ByteTrackiem jako punktem
-        odniesienia bez ekstraktora cech. Dla konfiguracji testowych wszystkie parametry wejściowe były takie same. Analizie poddano przede
-        wszystkim metryki \textbf{IDF1} oraz \textbf{IDSW}, opisujące odpowiednio ciągłość
-        zachowania tożsamości i liczbę zmian identyfikatorów, a także składowe \textbf{HOTA} i
-        \textbf{MOTA}.
-\end{enumerate}
+\paragraph{Wyniki ablacji}
 
-\paragraph{Podsumowanie oraz omówienie wyników}
+W celu zapewnienia pełnej porównywalności wyniki każdej pary (bez Re-ID, z~OSNet) uzyskano na
+identycznym zestawie sekwencji. Wygenerowane wektory cech poddawano normalizacji $L_2$, a~miarę
+podobieństwa pomiędzy nimi wyznaczano za pomocą podobieństwa kosinusowego.
 
-W celu zapewnienia pełnej porównywalności wyników wszystkie warianty uruchamiano na identycznym
-zestawie sekwencji, przy ujednoliconym rozmiarze obrazu wejściowego oraz w trybie inferencji bez
-obliczania gradientów (\textit{no-grad mode}). Wygenerowane wektory cech poddawano normalizacji
-$L_2$, a miarę podobieństwa pomiędzy nimi wyznaczano za pomocą podobieństwa kosinusowego.
-
-\begin{table}[H]
+\begin{table}[htbp]
   \centering
-  \caption{Porównanie metryk TrackEval: baseline motion-only (ByteTrack) vs. trackery z
-    re-identyfikacją (OSNet) na zbiorze MOT17. Źródło: opracowanie własne.}
-  \label{tab:reid_comparison}
-  \renewcommand{\arraystretch}{1}
-  \resizebox{\textwidth}{!}{%
-    \begin{tabular}{|l|l|l|c|c|c|c|c|c|c|c|c|}
-      \hline
-      \textbf{Tracker} & \textbf{Re-ID} & \textbf{Sekwencja}  & \textbf{HOTA}  & \textbf{DetA}  & \textbf{AssA}  & \textbf{MOTA}  & \textbf{IDF1}  & \textbf{IDSW} & \textbf{MT} & \textbf{PT} & \textbf{ML} \\ \hline
-      ByteTrack        & none           & MOT17-02-FRCNN      & 27.88          & 15.54          & 50.06          & 17.26          & 24.56          & 15            & 7           & 10          & 45          \\ \hline
-      ByteTrack        & none           & MOT17-04-FRCNN      & 36.35          & 24.36          & 54.41          & 25.29          & 38.13          & 7             & 8           & 25          & 50          \\ \hline
-      ByteTrack        & none           & \textbf{Połączenie} & \textbf{34.22} & \textbf{21.91} & \textbf{53.59} & \textbf{23.04} & \textbf{34.57} & \textbf{22}   & \textbf{15} & \textbf{35} & \textbf{95} \\ \hline
-      Hybrid-SORT      & osnet          & MOT17-02-FRCNN      & 29.72          & 19.37          & 45.78          & 21.10          & 30.13          & 39            & 7           & 13          & 42          \\ \hline
-      Hybrid-SORT      & osnet          & MOT17-04-FRCNN      & 41.79          & 30.69          & 57.06          & 33.03          & 47.82          & 29            & 9           & 34          & 40          \\ \hline
-      Hybrid-SORT      & osnet          & \textbf{Połączenie} & \textbf{38.82} & \textbf{27.54} & \textbf{54.86} & \textbf{29.68} & \textbf{43.24} & \textbf{68}   & \textbf{16} & \textbf{47} & \textbf{82} \\ \hline
-      Deep\_OC-SORT    & osnet          & MOT17-02-FRCNN      & 28.26          & 18.23          & 43.86          & 20.19          & 28.49          & 31            & 7           & 11          & 44          \\ \hline
-      Deep\_OC-SORT    & osnet          & MOT17-04-FRCNN      & 39.05          & 27.49          & 55.65          & 28.63          & 43.79          & 15            & 9           & 31          & 43          \\ \hline
-      Deep\_OC-SORT    & osnet          & \textbf{Połączenie} & \textbf{36.38} & \textbf{24.91} & \textbf{53.28} & \textbf{26.26} & \textbf{39.78} & \textbf{46}   & \textbf{16} & \textbf{42} & \textbf{87} \\ \hline
-    \end{tabular}%
-  }
+  \caption{Ablacja Re-ID na zbiorze strojenia (MOT17-02, MOT17-04, MOT17-05, MOT17-09): dla każdego trackera ten sam detektor i~próg ufności (najlepsze dla tego trackera na zbiorze strojenia); zmienia się wyłącznie ekstraktor cech. Średnie po sekwencjach (IDSW -- suma); $\Delta$ -- różnica wariantu z~Re-ID względem wariantu bez Re-ID.}
+  \label{tab:reid_ablacja_strojenie}
+  \begin{tabular}{llclrrrrrr}
+    \toprule
+    Tracker & Detektor & Conf & Re-ID & HOTA & AssA & DetA & MOTA & IDF1 & IDSW \\
+    \midrule
+    BoT-SORT & yolov8m & 0.25 & none & 40.43 & 51.13 & 34.89 & 39.35 & 47.66 & 93 \\
+    BoT-SORT & yolov8m & 0.25 & osnet & 40.81 & 51.80 & 34.88 & 39.37 & 47.84 & 89 \\
+    & & & $\Delta$ & +0.38 & +0.67 & -0.01 & +0.01 & +0.18 & -4 \\
+    \midrule
+    Deep\_OC-SORT & yolov8m & 0.05 & none & 40.00 & 46.56 & 36.46 & 41.39 & 48.12 & 134 \\
+    Deep\_OC-SORT & yolov8m & 0.05 & osnet & 40.18 & 47.06 & 36.46 & 41.52 & 48.34 & 125 \\
+    & & & $\Delta$ & +0.17 & +0.50 & +0.00 & +0.13 & +0.22 & -9 \\
+    \midrule
+    Hybrid-SORT & yolov8m & 0.05 & none & 41.46 & 49.07 & 36.81 & 41.68 & 49.68 & 114 \\
+    Hybrid-SORT & yolov8m & 0.05 & osnet & 41.29 & 48.72 & 36.72 & 41.30 & 49.30 & 124 \\
+    & & & $\Delta$ & -0.17 & -0.35 & -0.10 & -0.38 & -0.38 & +10 \\
+    \midrule
+    TrackTrack & yolov8m & 0.05 & none & 40.77 & 51.77 & 34.78 & 39.05 & 47.82 & 92 \\
+    TrackTrack & yolov8m & 0.05 & osnet & 41.78 & 53.96 & 35.08 & 39.39 & 49.26 & 68 \\
+    & & & $\Delta$ & +1.01 & +2.19 & +0.30 & +0.33 & +1.44 & -24 \\
+    \bottomrule
+  \end{tabular}
 \end{table}
 
-Dodanie modułu Re-ID konsekwentnie poprawia jakość śledzenia względem wariantu motion-only: HOTA
-rośnie z 34,22 do odpowiednio 38,82 dla Hybrid-SORT i 36,38 dla Deep OC-SORT, IDF1 -- z 34,57 do
-43,24 i 39,78. Poprawia się również kompletność trajektorii -- liczba tożsamości sklasyfikowanych
-jako \textit{(ang. mostly lost - ML)} czyli obiektów, które algorytm poprawnie śledził przez mniej
-niż 20\% ich całkowitego czasu obecności w kadrze spada z 95 do 82--87.
+\emph{Zbiór strojenia.} Wpływ Re-ID zależy od trackera (tabela~\ref{tab:reid_ablacja_strojenie}).
+Dla TrackTrack OSNet poprawia wyniki: HOTA rośnie o~1,01 p.p., AssA o~2,19 p.p., IDF1 o~1,44 p.p.,
+a~liczba zmian identyfikatora spada z~92 do 68, przy praktycznie niezmienionej DetA (+0,30 p.p.).
+Poprawa HOTA występuje na trzech z~czterech sekwencji (ujemna na MOT17-05, $-0{,}48$ p.p.).
+Dla BoT-SORT i~Deep OC-SORT efekt jest bardzo mały (odpowiednio +0,38 i~+0,17 p.p. HOTA),
+a~dla Hybrid-SORT lekko ujemny ($-0{,}17$ p.p. HOTA, IDSW rośnie ze 114 do 124). W~BoT-SORT
+dla MOT17-02 i~MOT17-04 wyniki z~Re-ID i~bez Re-ID są identyczne, ponieważ cechy wyglądu są
+w~tym trackerze brane pod uwagę tylko dla par ramek o~wystarczającym nakładaniu (IoU), a~na tych
+sekwencjach o~dopasowaniu rozstrzygał sam ruch. Zgodnie z~oczekiwaniem DetA praktycznie się nie zmienia,
+więc efekt dotyczy asocjacji, a~nie detekcji.
 
-Jednocześnie obserwuje się istotną różnicę liczby przełączeń identyfikatorów: 22 dla ByteTrack, 68
-dla Hybrid-SORT i 46 dla Deep OC-SORT. Podwyższone IDSW dla Hybrid-SORT względem Deep OC-SORT nie
-jest specyficzne dla zastosowanego ekstraktora -- analogiczna zależność występowała już we
-wcześniejszej ewaluacji doboru trackera (tabela~\ref{tab:optimal_tracker_detector_hota}),
-przeprowadzonej z domyślnym ekstraktorem cech opartym na architekturze Vision Transformer (188 i 73
-zmian identyfikatora). Sugeruje to, że źródłem \textit{względnie} wyższego IDSW Hybrid-SORT jest w
-pewnym stopniu jego strategia asocjacji w połączeniu z niskim progiem detekcji.
+\begin{table}[htbp]
+  \centering
+  \caption{Ablacja Re-ID na zbiorze ewaluacji końcowej (MOT17-10, MOT17-11, MOT17-13): dla każdego trackera ten sam detektor i~próg ufności (najlepsze dla tego trackera na zbiorze strojenia); zmienia się wyłącznie ekstraktor cech. Średnie po sekwencjach (IDSW -- suma); $\Delta$ -- różnica wariantu z~Re-ID względem wariantu bez Re-ID.}
+  \label{tab:reid_ablacja_koncowa}
+  \begin{tabular}{llclrrrrrr}
+    \toprule
+    Tracker & Detektor & Conf & Re-ID & HOTA & AssA & DetA & MOTA & IDF1 & IDSW \\
+    \midrule
+    TrackTrack & yolov8m & 0.05 & none & 38.81 & 47.38 & 33.53 & 36.64 & 44.02 & 47 \\
+    TrackTrack & yolov8m & 0.05 & osnet & 39.98 & 50.12 & 33.59 & 36.69 & 46.27 & 34 \\
+    & & & $\Delta$ & +1.18 & +2.74 & +0.06 & +0.05 & +2.24 & -13 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
 
-Przejście z ogólnego ViT na dedykowany OSNet liczba przełączeń tożsamości spadła dla Hybrid-SORT o
-63,8\% (ze 188 do 68), podczas gdy dla Deep OC-SORT redukcja wyniosła 37,0\% (z 73 do 46). Oznacza
-to, że stabilność tożsamości Hybrid-SORT reaguje silniej na jakość reprezentacji wyglądu niż
-stabilność Deep OC-SORT, którego niższe bezwzględne IDSW wydaje się w większym stopniu wynikać z
-samej architektury asocjacji niż z zastosowanego ekstraktora cech.
+\emph{Zbiór ewaluacji końcowej.} Dla zamrożonej konfiguracji (TrackTrack) wynik z~Re-ID jest
+lepszy od wyniku bez Re-ID na wszystkich trzech sekwencjach (tabela~\ref{tab:reid_ablacja_koncowa}):
+HOTA rośnie o~1,18 p.p., AssA o~2,74 p.p., IDF1 o~2,24 p.p., a~IDSW spada z~47 do 34,
+przy niemal niezmienionych DetA i~MOTA. Wynik jest zgodny z~obserwacją ze zbioru strojenia,
+choć dotyczy tylko jednego trackera i~trzech sekwencji.
 
-Hybrid-SORT z OSNet, mimo wyższego bezwzględnego IDSW, osiąga wyższe HOTA, IDF1 oraz DetA -- a
-odnotowana reakcja na jakość ekstraktora sugeruje, że jego stabilność tożsamości ma potencjał
-dalszej poprawy przy zastosowaniu jeszcze lepszego backendu Re-ID, czego nie obserwuje się w
-podobnym stopniu dla Deep OC-SORT.
+Poprawa jest umiarkowana, a~koszt wyraźny: w~zbiorze strojenia czas kroku trackera rośnie
+średnio z~11,3 do ok.\ 45 ms w~BoT-SORT, z~12,2 do ok.\ 46 ms w~Deep OC-SORT, z~3,2 do ok.\ 26 ms
+w~Hybrid-SORT i~z~12,7 do ok.\ 29 ms w~TrackTrack (tabela~\ref{tab:strojenie_detektor_tracker}
+podaje czas całego potoku). Na tej podstawie nie można stwierdzić, że Re-ID poprawia śledzenie
+niezależnie od trackera. Można natomiast stwierdzić, że w~trackerze TrackTrack konsekwentnie
+poprawia asocjację kosztem dłuższego przetwarzania.
+
+\paragraph{Uwaga.} Zmniejszenie wpływu Re-ID względem wcześniejszych, odrzuconych wyników (por. rozdział~\ref{sec:protokol_strojenia})
+wynika z~tego, że obecnie wyniki oceniane są na identyfikatorach trackera SCT, a~nie modułu
+asocjacji globalnej, oraz że ekstraktor OSNet faktycznie jest wykorzystywany przez trackery
+Ultralytics.
+
+\subsection{Wyniki ewaluacji końcowej}
+\label{sec:ewaluacja_koncowa}
+
+Zamrożoną konfigurację (YOLOv8m, TrackTrack, $conf = 0{,}05$, OSNet) oceniono jednokrotnie na zbiorze
+ewaluacji końcowej, na niezmienionym kodzie, bez żadnych poprawek po obejrzeniu wyników. Wynik
+przedstawia tabela~\ref{tab:wyniki_koncowe}.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Wyniki końcowe zamrożonej konfiguracji (yolov8m, TrackTrack, conf=0.05, Re-ID: osnet) na zbiorze ewaluacji końcowej. COMBINED -- agregacja TrackEval. Źródło: opracowanie własne.}
+  \label{tab:wyniki_koncowe}
+  \begin{tabular}{lrrrrrr}
+    \toprule
+    Sekwencja & HOTA & DetA & AssA & MOTA & IDF1 & IDSW \\
+    \midrule
+    MOT17-10 & 36.87 & 31.46 & 43.26 & 35.99 & 46.17 & 15 \\
+    MOT17-11 & 51.67 & 51.31 & 52.21 & 53.72 & 57.92 & 16 \\
+    MOT17-13 & 31.41 & 17.99 & 54.88 & 20.36 & 34.70 & 3 \\
+    \midrule
+    COMBINED & 40.31 & 32.64 & 49.99 & 35.56 & 46.67 & 34 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Wartość HOTA dla całego zbioru wynosi 40,3\%, a~IDF1 46,7\%; dla porównania średnia HOTA tej
+konfiguracji na zbiorze strojenia wynosiła 41,8\%, a~więc wynik jest niższy o~około 1,5 p.p., co
+jest zgodne z~oczekiwanym optymistycznym obciążeniem wyboru. Wartości różnią się istotnie między
+sekwencjami: HOTA wynosi 36,9\% dla MOT17-10, 51,7\% dla MOT17-11 i~31,4\% dla MOT17-13. MOT17-13
+ma bardzo niską DetA (18,0\%), co wskazuje, że o~wyniku decyduje tam przede wszystkim jakość
+detekcji, a~nie asocjacji (AssA 54,9\%). Zbiór składa się wyłącznie z~sekwencji z~ruchomą kamerą
+i~liczy trzy sekwencje, więc wynik jest oszacowaniem na tej próbie, a~nie wynikiem benchmarku.
 
 \section{Geometria sceny, rzutowanie BEV i modelowanie tła poprzez bibliotekę OpenCV}
 
@@ -2058,10 +2146,10 @@ na lokalizowanie przestrzenne obiektów oraz późniejsze łączenie ich w ciąg
 \subsection{Inicjalizacja i wnioskowanie modelu YOLO}
 
 Jako fundament modułu lokalizacji przestrzennej wybrano model z rodziny YOLOv8 w wariancie
-\texttt{Medium} -- YOLOv8m. Decyzję oparto na wynikach eksperymentów porównawczych przedstawionych
-w rozdziale~\ref{chap:przegląd_rozwiązań} (Tabela~\ref{tab:optimal_tracker_detector_hota}).
-Najlepsze z badanych konfiguracji systemu śledzenia, czyli par detektor--tracker, osiągały
-najwyższe wartości metryki HOTA właśnie z wykorzystaniem YOLOv8m.
+\texttt{Medium} -- YOLOv8m. Decyzję oparto na wynikach strojenia przedstawionych w tabeli~\ref{tab:strojenie_detektor_tracker}:
+najwyższą średnią HOTA na zbiorze strojenia osiągnęła konfiguracja z YOLOv8m. Różnice między
+najlepszymi detektorami są jednak niewielkie (rozdział~\ref{sec:sledzenie_jednokamerowe_detekcja}),
+więc wybór uzasadnia także to, że YOLOv8m był w badanej siatce najszybszym detektorem.
 
 Dla optymalizacji obciążenia logiki decyzyjnej procesu detekcji ograniczono ilość danych
 wejściowych. Próg ufności (\textit{confidence score}) sieci splotowej ustalono na poziomie $5\%$,
@@ -2101,26 +2189,21 @@ wykorzystywany przy analizie klatki $t+1$. W pierwszej klatce lista torów z pop
 pusta, dlatego mechanizm wsparcia przestrzennego nie jest jeszcze dostępny -- klatka ta podlega
 jednak automatycznej akceptacji na mocy opisanego wyżej okresu rozgrzewki.
 
-\subsection{Śledzenie lokalne z wykorzystaniem algorytmu Hybrid-SORT}
+\subsection{Śledzenie lokalne z wykorzystaniem algorytmu TrackTrack}
 
 Aby odfiltrować błędne detekcje oraz zniwelować efekty krótkotrwałych okluzji (np. przejście
-pieszego za znakiem drogowym), wewnątrz każdego procesu kamery zaimplementowano lokalny algorytm
-asocjacji Hybrid-SORT.
-
-Filtr Kalmana modeluje stan obiektu jako wektor $[x, y, s, c, r]$ wraz z odpowiadającymi
-prędkościami, gdzie $x, y$ to współrzędne środka ramki, $s$ jej pole powierzchni (skala), $r$
-współczynnik proporcji, a $c$ -- wiarygodność ostatniej dopasowanej detekcji, wprost wmodelowana
-jako część stanu filtru. Dzięki temu tracker przewiduje w czasie nie tylko położenie i kształt
-ramki, lecz również oczekiwaną pewność przyszłej detekcji, co pozwala karać w procesie asocjacji
-pary o nagłej, nieuzasadnionej zmianie confidence. Do wyznaczania kosztu geometrycznego
-wykorzystano zmodyfikowaną miarę \textit{Height-Modulated IoU}, ważącą klasyczne IoU podobieństwem
-wysokości porównywanych ramek -- rozwiązanie szczególnie istotne w gęstych scenach miejskich, gdzie
-obiekty na różnych głębiach sceny mają zbliżone położenie w rzucie 2D, lecz różną wysokość pozorną.
-Asocjacja przebiega dwuetapowo, analogicznie do kaskady wysokiej/niskiej pewności zastosowanej w
-ByteTracku, z dodatkową karą za niezgodność pewności detekcji między parowanymi obiektami
-(\textit{ang. Tracklet Confidence Modeling}). Działając jako bufor wygładzający, śledzenie lokalne
-grupuje dyskretne detekcje pieszych w spójne fragmenty trajektorii (\textit{ang. tracklets}),
-pozwalając na wysłanie do modułu globalnego wiarygodniejszej informacji o tożsamości.
+pieszego za znakiem drogowym), wewnątrz każdego procesu kamery zastosowano lokalny algorytm
+asocjacji TrackTrack~\cite{shim2025tracktrack}, wybrany w~procedurze strojenia opisanej w~rozdziale~\ref{sec:protokol_strojenia}.
+Tracker asocjuje detekcje z~torami z~perspektywy pojedynczych torów (\textit{Track-Perspective-Based
+Association}) i~inicjalizuje nowe tory z~uwzględnieniem torów już istniejących (\textit{Track-Aware
+Initialization}), co ogranicza powstawanie duplikatów wokół okluzji (podrozdział~\ref{sec:tracktrack_opis}).
+W~koszcie asocjacji wykorzystywane są zarówno przesłanki geometryczne, jak i~cechy wyglądu
+wyznaczane przez ekstraktor OSNet; tracker korzysta też z~kompensacji ruchu kamery (metoda
+\texttt{sparseOptFlow}), co ma znaczenie dla sekwencji nagrywanych z~ruchomej kamery.
+Parametry trackera (m.in. \texttt{track\_buffer} = 60, \texttt{penalty\_p} = 0,3, \texttt{penalty\_q} = 0,5)
+pozostawiono na wartościach z~pliku konfiguracji i~nie strojono ich niezależnie. Działając jako bufor wygładzający,
+śledzenie lokalne grupuje dyskretne detekcje pieszych w~spójne fragmenty trajektorii
+(\textit{ang. tracklets}), pozwalając na wysłanie do modułu globalnego wiarygodniejszej informacji o~tożsamości.
 
 \begin{table}[htbp]
   \centering
@@ -2135,9 +2218,10 @@ pozwalając na wysłanie do modułu globalnego wiarygodniejszej informacji o to�
       \textbf{Classes}                                               & 0                                      & Ograniczenie detekcji do klasy pieszych                                                              \\ \hline
       \textbf{Próg ufności - \texttt{conf}}                          & 0.05                                   & Minimalne prawdopodobieństwo uznania ramki otaczającej za reprezentującą rzeczywisty obiekt.         \\ \hline
       \textbf{Próg NMS detektora - \texttt{iou}}                     & 0.50                                   & Próg geometrycznego pokrycia ramek dla redukcji duplikatów detekcji (NMS) na etapie YOLO.            \\ \hline
-      \textbf{Tracker lokalny}                                       & Hybrid-SORT                            & Zintegrowany algorytm śledzenia generujący krótkie trajektorie wewnątrz pojedynczej kamery.          \\ \hline
-      \textbf{Próg IoU asocjacji trackera - \texttt{iou\_threshold}} & 0.30                                   & Minimalne podobieństwo geometryczne (Height-Modulated IoU) wymagane do dopasowania detekcji do toru. \\ \hline
-      \textbf{Wiek ścieżki - \texttt{max\_age}}                      & 30                                     & Maksymalna liczba klatek, przez które tracker podtrzymuje tożsamość ukrytego/zgubionego obiektu.     \\ \hline
+      \textbf{Tracker lokalny}                                       & TrackTrack                            & Zintegrowany algorytm śledzenia generujący krótkie trajektorie wewnątrz pojedynczej kamery.          \\ \hline
+      \textbf{Bufor toru - \texttt{track\_buffer}}                   & 60                                     & Maksymalna liczba klatek, przez które tracker podtrzymuje tożsamość ukrytego/zgubionego obiektu.     \\ \hline
+      \textbf{Parametry kar - \texttt{penalty\_p}, \texttt{penalty\_q}} & 0.3, 0.5                            & Wartości domyślne trackera z pliku konfiguracji, nie były strojone niezależnie.                      \\ \hline
+      \textbf{Re-ID i kompensacja ruchu kamery}                      & OSNet, \texttt{sparseOptFlow}          & Cechy wyglądu w koszcie asocjacji oraz kompensacja ruchu kamery.                                     \\ \hline
       \textbf{Heurystyczna walidacja}                                & Włączona                               & Porównuje detekcje YOLO z maską pierwszego planu MOG2                                                \\ \hline
       \textbf{Próg wsparcia istniejącego toru}                       & \texttt{existing\_track\_iou} = 0,30   & Minimalne IoU detekcji z ramką toru z poprzedniej klatki                                             \\ \hline
       \textbf{Liczba klatek rozgrzewki MOG2}                         & 30                                     & Okres, w którym maska MOG2 nie powoduje odrzucania detekcji                                          \\ \hline
@@ -2210,63 +2294,84 @@ cech na jednostkową sferę wielowymiarową, co jest warunkiem koniecznym do pop
 odległości cosinusowej w procesie globalnej oceny podobieństwa.
 
 \section{Globalna asocjacja danych (Multi-Camera Association)}
+\label{sec:asocjacja_globalna}
 
-Wieloprocesowy potok danych zbiega się w obiekcie klasy \texttt{GlobalTracker}, zarządzającym
-tożsamościami. Zadaniem tego modułu jest oszacowanie, na podstawie dostępnych cech wyglądu oraz
-pozycji przestrzennej, które spośród nowo nadesłanych detekcji z różnych kamer najprawdopodobniej
-przedstawiają tego samego pieszego, co jedna z tożsamości już obecnych w systemie.
+Wieloprocesowy potok danych zbiega się w procesie głównym, który nadaje obserwacjom ze wszystkich
+kamer wspólne identyfikatory (\textit{Global ID}). Zadaniem tego modułu (klasa
+\texttt{MultiCameraAssociator}) jest rozstrzygnięcie, które fragmenty trajektorii z różnych kamer
+przedstawiają tę samą osobę.
 
-\subsection{Konstrukcja macierzy kosztów i łączenie błędów}
+\subsection{Synchronizacja kamer i jednostka asocjacji}
 
-Algorytm w każdej klatce buduje globalną macierz kosztów, oceniając stopień dopasowania wszystkich
-nowo nadesłanych detekcji względem obiektów istniejących w bazie. Na hybrydowy koszt składają się:
-\begin{enumerate}
-  \item \textbf{Koszt wizualny:} Wyliczany przy pomocy zoptymalizowanej funkcji z biblioteki SciPy,
-        polegający na wyznaczeniu odległości cosinusowej pomiędzy znormalizowanymi wektorami Re-ID.
-        Odległość bliska zeru oznacza wysoką zbieżność tekstur i proporcji ubioru. Do kosztu
-        wizualnego dodawana jest dodatkowo kara wynikająca z niespójności detekcji z maską ruchu
-        MOG2 (opisana w rozdziale~\ref{chap:integracja_mapy}), ograniczona do wartości
-        \texttt{soft\_penalty\_global\_max}.
-  \item \textbf{Koszt przestrzenny:} Metryka euklidesowa wyznaczana na podstawie pozycji obiektów
-        przeniesionych na globalną płaszczyznę mapy rzutu pionowego (Bird's-Eye View). Proces
-        transformacji współrzędnych z ujęcia kamery na mapę BEV omówiono szczegółowo w
-        rozdziale~\ref{chap:integracja_mapy}.
-\end{enumerate}
+Procesy kamer działają równolegle i wysyłają wyniki w różnym tempie. Proces główny buforuje je
+i przekazuje do asocjacji dopiero pełną klatkę, czyli obserwacje o danym numerze ze wszystkich
+kamer, w rosnącej kolejności numerów klatek i w ustalonej kolejności kamer. Dzięki temu wynik
+asocjacji nie zależy od tego, która kamera szybciej zakończyła przetwarzanie, i jest powtarzalny.
 
-W celu redukcji obciążenia obliczeniowego wprowadzono zaporowe progi odcięcia
-(\texttt{max\_visual\_cost}, \texttt{max\_spatial\_dist}). Jeśli badana para przekracza ustalony
-dystans euklidesowy lub cosinusowy, przypisywany jest jej ryczałtowo skrajnie wysoki koszt (tzw.
-koszt zaporowy), co eliminuje ją z grafu poszukiwań jako parę fizycznie niemożliwą.
+Jednostką asocjacji nie jest pojedyncza detekcja, lecz \emph{tracklet}, czyli fragment trajektorii
+utworzony przez tracker SCT w jednej kamerze, identyfikowany parą (kamera, lokalne ID). Tracklet,
+któremu przypisano Global ID, zachowuje je do końca, więc asocjacja globalna nie może przełączyć
+tożsamości wewnątrz poprawnie śledzonego fragmentu. Decyzja o przypisaniu zapada, gdy tracklet
+zgromadzi \texttt{min\_tracklet\_frames} = 3 obserwacje albo gdy zniknie wcześniej. Opóźnienie
+pozwala uśrednić cechy wyglądu z kilku wycinków zamiast opierać decyzję na pojedynczym, często
+zasłoniętym kadrze. Global ID obowiązuje także dla pierwszych klatek trackletu, dlatego wyniki są
+zapisywane po zakończeniu przetwarzania sekwencji.
 
-W konfiguracjach referencyjnych, w których moduł Re-ID jest wyłączony (wariant motion-only, opisany
-w rozdziale~\ref{sec:ewaluacja_reid}), koszt wizualny jest pomijany w całości, a asocjacja opiera
-się wyłącznie na odległości przestrzennej na mapie BEV -- pozwala to na uzyskanie punktu
-odniesienia niezależnego od jakości reprezentacji wyglądu.
+\subsection{Stan tożsamości globalnej}
+
+Każda tożsamość globalna przechowuje: wektor cech wyglądu (znormalizowaną średnią ruchomą cech
+OSNet przypisanych trackletów, $\mathbf{f} \leftarrow 0{,}9\,\mathbf{f} + 0{,}1\,\mathbf{f}_{nowe}$),
+położenie na planie terenu (średnie położenie z kamer, które widzą ją w bieżącej klatce), numer
+ostatniej klatki obserwacji oraz, dla każdej kamery, numer ostatniej klatki, w której była w niej
+widoczna. Tożsamość, której nie obserwowano przez \texttt{max\_missed\_frames} = 20 klatek
+(10~s przy 2 klatkach na sekundę), przestaje być kandydatem do dopasowania.
+
+\subsection{Koszt dopasowania i warianty asocjacji}
+
+Dla trackletu $T$ i tożsamości $G$ wyznaczane są dwie wielkości. Odległość wyglądu
+\begin{equation}
+  d_{wyg}(T, G) = 1 - \bar{\mathbf{f}}_T \cdot \mathbf{f}_G
+\end{equation}
+to odległość kosinusowa między znormalizowaną średnią cech trackletu a cechami tożsamości.
+Odległość na planie terenu $d_{BEV}(T, G)$ to odległość euklidesowa [cm] między ostatnim
+położeniem trackletu a ostatnim położeniem tożsamości (rozdział~\ref{chap:integracja_mapy}).
+Bramka przestrzenna rośnie z przerwą czasową $\Delta t$ między obserwacjami:
+\begin{equation}
+  d_{BEV}(T, G) \le d_{BEV,\max} + v_{\max} \, \Delta t,
+\end{equation}
+gdzie $v_{\max}$ = 200~cm/s jest górnym ograniczeniem prędkości pieszego. Bez tego składnika osoba
+wracająca do kadru po kilku sekundach zostałaby odrzucona tylko dlatego, że w tym czasie przeszła
+kilka metrów.
+
+Moduł obsługuje cztery warianty asocjacji, różniące się wyłącznie użytymi przesłankami:
+\begin{itemize}
+  \item \textbf{bez asocjacji globalnej} -- każdy tracklet otrzymuje nowe Global ID (wariant
+        odniesienia: system złożony z niezależnych trackerów jednokamerowych),
+  \item \textbf{Re-ID bez BEV} -- koszt $d_{wyg}$, dopuszczalne pary $d_{wyg} \le d_{wyg,\max}$,
+        położenie na planie jest ignorowane,
+  \item \textbf{BEV bez Re-ID} -- koszt $d_{BEV} / (d_{BEV,\max} + v_{\max}\Delta t)$, dopuszczalne
+        pary spełniające bramkę przestrzenną, wygląd jest ignorowany,
+  \item \textbf{Re-ID + BEV} -- koszt $d_{wyg}$, dopuszczalne tylko pary spełniające obie bramki;
+        plan terenu wyklucza pary fizycznie niemożliwe, a wygląd rozstrzyga między osobami
+        znajdującymi się blisko siebie.
+\end{itemize}
+Niezależnie od wariantu obowiązuje ograniczenie spójności: tożsamość, która ma aktywny tracklet
+w danej kamerze, nie może otrzymać drugiego trackletu z tej samej kamery nachodzącego na niego
+w czasie, ponieważ jedna osoba nie może mieć dwóch ramek w jednym kadrze. Jeśli taka sytuacja
+powstanie później (tracker SCT wznowi utracony tor równolegle z nowym), nowszy tracklet otrzymuje
+odrębne Global ID.
 
 \subsection{Dopasowanie z użyciem algorytmu węgierskiego}
 
-Wygenerowana hybrydowa macierz kosztów stanowi wejście dla dyskretnej optymalizacji algorytmu
-węgierskiego (metody Kuhna-Munkresa). Wykorzystano w tym celu implementację
-\texttt{linear\_sum\_assignment} pakietu \texttt{scipy.optimize}. Algorytm ten rozwiązuje problem
-asocjacji w grafie dwudzielnym w czasie wielomianowym, wyznaczając takie relacje "jeden do
-jednego", które minimalizują globalną sumę kosztów przypisań względem skonstruowanej macierzy --
-nie stanowi to gwarancji poprawności każdego pojedynczego dopasowania, lecz optymalne (w sensie
-sumarycznego kosztu) rozwiązanie zadanego problemu przypisania.
-
-\subsection{Zarządzanie cyklem życia globalnych identyfikatorów}
-
-Ostatnim etapem procesu jest zatwierdzenie wyników asocjacji oraz aktualizacja grafu tożsamości.
-Pomyślnie dopasowane detekcje natychmiast odświeżają wektory cech oraz globalne pozycje fizyczne w
-obiekcie \texttt{GlobalTracker}.
-
-Nowe wykrycia, dla których algorytm węgierski nie zdołał dopasować istniejącej historii,
-rejestrowane są jako nowe globalne identyfikatory (\textit{Global ID}). Ten sam mechanizm odpowiada
-za radzenie sobie z problemem martwych stref między polami widzenia kamer: gdy przechodzień trwale
-opuści pole widzenia wszystkich kamer monitoringu, jego identyfikator nie jest od razu porzucany.
-System inkrementuje licznik brakujących klatek (\texttt{missed\_frames}), przechowując tożsamość w
-stanie uśpienia. Dopiero po przekroczeniu ustalonego bufora czasowego
-(\texttt{max\_missed\_frames}), struktury przechowujące jego wektory cech są bezpowrotnie zwalniane
-z pamięci operacyjnej.
+Tracklety gotowe do decyzji w danej klatce są grupowane według kamer. Dla każdej kamery budowana
+jest macierz kosztów między jej trackletami a aktywnymi tożsamościami; parom niedopuszczalnym
+przypisywany jest koszt zaporowy. Macierz stanowi wejście algorytmu węgierskiego (metody
+Kuhna-Munkresa, implementacja \texttt{linear\_sum\_assignment} pakietu \texttt{scipy.optimize}),
+który wyznacza przypisanie ,,jeden do jednego'' o minimalnym sumarycznym koszcie -- nie gwarantuje
+to poprawności każdego pojedynczego dopasowania, lecz optymalne rozwiązanie zadanego problemu
+przypisania. Przetwarzanie kamer po kolei pozwala, by osoba pojawiająca się jednocześnie w dwóch
+nowych kamerach została dołączona do tej samej tożsamości w obu z nich. Tracklety bez
+dopuszczalnego dopasowania zakładają nowe tożsamości.
 
 \usetikzlibrary{positioning}
 \begin{figure}[htbp]
@@ -2280,11 +2385,11 @@ z pamięci operacyjnej.
     ]
     \node[global_node] (G1) at (0, 3) {$G_1$};
     \node[global_node] (G2) at (0, 0) {$G_2$};
-    \node[det_node] (D1) at (6, 3.5) {$D_{c1,1}$};
-    \node[det_node] (D2) at (6, 0.5) {$D_{c2,1}$};
-    \node[det_node] (D3) at (6, -2.5) {$D_{c2,2}$};
+    \node[det_node] (D1) at (6, 3.5) {$T_{c1,1}$};
+    \node[det_node] (D2) at (6, 0.5) {$T_{c2,1}$};
+    \node[det_node] (D3) at (6, -2.5) {$T_{c2,2}$};
     \node[above=0.3cm of G1, font=\bfseries] {Istniejące tożsamości (Global ID)};
-    \node[above=0.3cm of D1, font=\bfseries] {Nowe detekcje (Z kamer)};
+    \node[above=0.3cm of D1, font=\bfseries] {Nowe tracklety (z kamer)};
     \draw[matched_edge] (G1) -- node[above, sloped, font=\footnotesize] {$C = 0.15$ (Przyjęte)} (D1);
     \draw[rejected_edge] (G1) -- node[above, near end, sloped, font=\tiny] {$C = 0.62$} (D2);
     \draw[rejected_edge] (G1) -- node[above, near end, sloped, font=\tiny] {$C = 0.95$} (D3);
@@ -2293,7 +2398,7 @@ z pamięci operacyjnej.
     \draw[rejected_edge] (G2) -- node[below, near end, sloped, font=\tiny] {$C = 0.99$} (D3);
     \node[right=0.2cm of D3, font=\footnotesize\itshape, color=red!70!black] {Brak połączenia ($C > C_{max}$) $\rightarrow$ Tworzenie $G_3$};
   \end{tikzpicture}
-  \caption{Ilustracja procesu globalnej asocjacji danych za pomocą grafu dwudzielnego. Algorytm węgierski szuka takich połączeń (pogrubione zielone linie), które minimalizują sumę kosztów $C$ opartych na odległości Re-ID oraz geometrii BEV. Detekcja $D_{c2,2}$ przekracza próg $C_{max}$ względem obu istniejących tożsamości i inicjuje nowy identyfikator $G_3$.}
+  \caption{Ilustracja globalnej asocjacji trackletów za pomocą grafu dwudzielnego. Algorytm węgierski szuka połączeń (pogrubione zielone linie) minimalizujących sumę kosztów $C$; w wariancie Re-ID + BEV koszt to odległość wyglądu, a pary poza bramką przestrzenną są niedopuszczalne. Tracklet $T_{c2,2}$ nie ma dopuszczalnego dopasowania i zakłada nową tożsamość $G_3$.}
   \label{fig:bipartite_matching}
 \end{figure}
 
@@ -2325,6 +2430,53 @@ w czasie rzeczywistym wykorzystano funkcję \texttt{cv2.perspectiveTransform} z 
 Dzięki optymalizacji biblioteki, operacje te ulegają wektoryzacji i są wykonywane w ułamkach
 milisekund, nie obciążając głównego procesu analitycznego.
 
+\subsection{Homografie z kalibracji kamer zbioru WILDTRACK}
+\label{sec:homografie_wildtrack}
+
+Dla zbioru WILDTRACK~\cite{chavdarova2018wildtrack} macierze homografii nie są wyznaczane ręcznie,
+lecz obliczane z dostarczonej wraz ze zbiorem kalibracji każdej kamery: macierzy parametrów
+wewnętrznych $\mathbf{K}$ oraz parametrów zewnętrznych (wektora obrotu, zamienianego wzorem
+Rodriguesa na macierz $\mathbf{R} = [\mathbf{r}_1\ \mathbf{r}_2\ \mathbf{r}_3]$, i wektora
+przesunięcia $\mathbf{t}$). Dla punktu leżącego na płaszczyźnie terenu ($z = 0$) rzut kamery
+redukuje się do
+\begin{equation}
+  \lambda \begin{bmatrix} u \\ v \\ 1 \end{bmatrix} = \mathbf{K}\,[\mathbf{r}_1\ \mathbf{r}_2\ \mathbf{t}] \begin{bmatrix} X \\ Y \\ 1 \end{bmatrix},
+  \qquad
+  \mathbf{H}_{obraz \rightarrow plan} = \left(\mathbf{K}\,[\mathbf{r}_1\ \mathbf{r}_2\ \mathbf{t}]\right)^{-1},
+\end{equation}
+gdzie $(X, Y)$ to współrzędne na planie w centymetrach, w układzie świata wspólnym dla wszystkich
+kamer. Wykorzystano parametry wewnętrzne bez dystorsji (\texttt{intrinsic\_zero}), odpowiadające
+obrazom udostępnionym w zbiorze.
+
+Poprawność homografii zweryfikowano na adnotacjach zbioru: każda osoba ma w nich zarówno ramki
+w poszczególnych kamerach, jak i pozycję na siatce terenu (komórki 2,5~cm, obszar
+12~m $\times$ 36~m). Punkt styku z podłożem każdej ramki GT rzutowano na plan i porównano z pozycją
+GT. Mediana błędu wynosi od 7,1 do 11,7~cm w zależności od kamery, a 90.~percentyl od 10,0 do
+26,0~cm (tabela~\ref{tab:blad_rzutu}). Błąd ten jest mały w porównaniu z odległościami między
+pieszymi, więc plan terenu jest wiarygodnym wspólnym układem odniesienia. Wartości dotyczą ramek
+GT; dla detekcji błąd jest większy, ponieważ dolna krawędź ramki bywa przesunięta przy okluzjach
+(podrozdział~\ref{sec:paralaksa}).
+
+\begin{table}[htbp]
+  \centering
+  \caption{Błąd rzutu punktu styku z podłożem ramek GT na plan terenu WILDTRACK względem pozycji GT.
+    Źródło: opracowanie własne.}
+  \label{tab:blad_rzutu}
+  \begin{tabular}{lrrr}
+    \toprule
+    Kamera & Liczba ramek & Mediana [cm] & 90. percentyl [cm] \\
+    \midrule
+    C1 & 8506 & 11,7 & 19,3 \\
+    C2 & 7752 & 9,2 & 18,4 \\
+    C3 & 6703 & 8,6 & 17,9 \\
+    C4 & 2178 & 8,8 & 19,0 \\
+    C5 & 3701 & 7,1 & 10,0 \\
+    C6 & 9029 & 10,4 & 26,0 \\
+    C7 & 3630 & 7,3 & 25,4 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
 \section{Ograniczenia rzutowania i identyfikacja problemu okluzji}
 
 Wykorzystanie statycznej macierzy homografii dostarcza wysoce precyzyjnych wyników pod warunkiem,
@@ -2333,13 +2485,14 @@ zatłoczonym środowisku miejskim drastycznie naruszają to założenie, prowadz
 odchyleń w wyznaczaniu globalnej pozycji.
 
 \subsection{Zjawisko błędu paralaksy w gęstym ruchu}
+\label{sec:paralaksa}
 Gdy przechodnie poruszają się w zwartych grupach, dochodzi do wzajemnego przesłaniania się obiektów
 (okluzji). W takiej sytuacji moduł detekcji YOLOv8 wyznacza dolną krawędź ramki otaczającej dla
 obiektu zasłoniętego na wysokości ciała osoby znajdującej się bliżej obiektywu, a nie na
 rzeczywistym podłożu. Rzutowanie takiego punktu za pomocą macierzy IPM prowadzi do tzw. błędu
 paralaksy -- sztucznego odsunięcia obiektu na mapie w kierunku osi optycznej kamery. Konsekwencją
-tego błędu jest drastyczne zafałszowanie odległości euklidesowych pomiędzy pieszymi w module
-\texttt{GlobalTracker}, co prowadzi do błędnego działania algorytmu asocjacji i niezamierzonego
+tego błędu jest zafałszowanie odległości euklidesowych pomiędzy pieszymi w module asocjacji
+globalnej, co prowadzi do błędnego działania algorytmu asocjacji i niezamierzonego
 łączenia różnych tożsamości. Wymusiło to konieczność implementacji niezależnej weryfikacji
 zajętości przestrzeni opartej na fizycznym ruchu.
 
@@ -2403,10 +2556,12 @@ gdzie $r_{fg}$ to udział aktywnych pikseli maski MOG2 w obrębie ramki, $r_{min
 \texttt{min\_foreground\_ratio}, a $p_{glob,\max}$ (\texttt{soft\_penalty\_global\_max} = 0,15) to
 niezależnie konfigurowalne ograniczenie górne tej kary. Mimo że oparta na tej samej mierze
 niespójności co kara nakładana na \texttt{conf} przed trackerem SCT, kara ta jest przekazywana
-osobno i sumowana bezpośrednio z kosztem wizualnym w macierzy kosztów modułu
-\texttt{GlobalTracker} (rozdział~\ref{chap:implementacja}), nie zaś z kosztem przestrzennym --
+osobno i może być sumowana z kosztem wyglądu w module asocjacji globalnej
+(parametr \texttt{use\_motion\_penalty}, rozdział~\ref{sec:asocjacja_globalna}), nie zaś z kosztem przestrzennym --
 mechanizm ten nie zmienia w żaden sposób wyznaczonych współrzędnych rzutu na mapę BEV, a jedynie
-obniża wiarygodność dopasowania tożsamości opartego na cechach wyglądu.
+obniża wiarygodność dopasowania tożsamości opartego na cechach wyglądu. W ablacji systemu
+wielokamerowego (rozdział~\ref{chap:badanie_efektywności}) kara ta jest wyłączona, aby warianty
+z Re-ID i bez Re-ID różniły się wyłącznie przesłankami asocjacji.
 
 \section{Implementacja heurystycznej weryfikacji detekcji}
 
@@ -2440,30 +2595,184 @@ iteracjach systemu.
 \section{Fuzja w module asocjacji i globalna mapa BEV}
 
 Informacje geometryczne, przetransformowane do wspólnego układu odniesienia, przekazywane są do
-modułu głównego (\texttt{GlobalTracker}) jako argumenty do weryfikacji tożsamości.
+modułu asocjacji globalnej (rozdział~\ref{sec:asocjacja_globalna}) jako argumenty do weryfikacji tożsamości.
 
 \subsection{Rola dystansu przestrzennego w module asocjacji}
 
 Wyznaczone współrzędne z lotu ptaka służą do obliczenia dystansu przestrzennego na mapie MTMC.
 Zastosowano standardową metrykę euklidesową: $$ d(p_1, p_2) = \sqrt{(x_2 - x_1)^2 + (y_2 - y_1)^2}
-$$ W konfiguracjach z aktywnym modułem Re-ID wartość ta nie wchodzi bezpośrednio do
-minimalizowanego kosztu w macierzy asocjacji (który opiera się na koszcie wizualnym, omówionym w
-rozdziale~\ref{chap:implementacja}) -- pełni funkcję bramki odcięcia: przekroczenie progu
-\texttt{max\_spatial\_dist} eliminuje daną parę z rozważań niezależnie od podobieństwa wizualnego.
+$$ W wariancie Re-ID + BEV wartość ta nie wchodzi bezpośrednio do minimalizowanego kosztu
+(który opiera się na odległości wyglądu, rozdział~\ref{sec:asocjacja_globalna}) -- pełni funkcję
+bramki odcięcia: przekroczenie progu $d_{BEV,\max} + v_{\max}\Delta t$ eliminuje daną parę
+z rozważań niezależnie od podobieństwa wizualnego.
 Ustalenie fizycznego dystansu chroni w ten sposób system przed "teleportowaniem" tożsamości
-pieszego do innej części skrzyżowania wyłącznie na podstawie zbieżności ubioru. W konfiguracjach
-referencyjnych, w których moduł Re-ID jest wyłączony, dystans ten staje się jedynym i bezpośrednim
-składnikiem minimalizowanego kosztu.
+pieszego do innej części sceny wyłącznie na podstawie zbieżności ubioru. W wariancie BEV bez
+Re-ID dystans ten, znormalizowany przez szerokość bramki, staje się jedynym składnikiem
+minimalizowanego kosztu.
 
 \subsection{Format wyjściowy systemu}
 
 Wynikiem działania całego potoku przetwarzania dla danej sekwencji jest plik tekstowy w
-standardowym formacie MOT Challenge, zawierający dla każdej klatki: numer, globalny identyfikator
-tożsamości oraz współrzędne ramki otaczającej w układzie obrazu źródłowego. Taka reprezentacja,
+standardowym formacie MOT Challenge (osobny dla każdej kamery), zawierający dla każdej klatki:
+numer, globalny identyfikator tożsamości oraz współrzędne ramki otaczającej w układzie obrazu
+źródłowego. Ten sam Global ID w plikach różnych kamer oznacza tę samą osobę. Taka reprezentacja,
 niezależna od konkretnego zbioru danych czy liczby kamer, umożliwia automatyczną ewaluację jakości
 śledzenia za pomocą dedykowanych narzędzi, takich jak wykorzystany w tej pracy ewaluator TrackEval
 (rozdział~\ref{chap:badanie_efektywności}).
 
 \chapter{Badanie i analiza efektywności systemu}\label{chap:badanie_efektywności}
+
+Eksperymenty z rozdziału~\ref{chap:przegląd_rozwiązań} dotyczyły jednej kamery: wybrano w nich
+detektor, tracker SCT i ekstraktor Re-ID na podstawie zbioru MOT17. Nie pokazują one jednak, czy
+system jako całość utrzymuje tożsamość osoby, która przechodzi z pola widzenia jednej kamery do
+drugiej, ani czy rzut na plan terenu pomaga w tym zadaniu. W niniejszym rozdziale opisano
+eksperyment, który odpowiada na trzy pytania:
+\begin{enumerate}
+  \item Czy system nadaje tej samej osobie to samo Global ID we wszystkich kamerach, w tym
+        w chwili wejścia osoby do pola widzenia kolejnej kamery?
+  \item Jaki jest udział każdej z przesłanek asocjacji globalnej -- wyglądu (Re-ID) i położenia
+        na planie terenu (BEV) -- w tym wyniku?
+  \item Czy połączenie obu przesłanek jest lepsze od każdej z nich osobno?
+\end{enumerate}
+
+\section{Zbiór danych}
+\label{sec:mtmc_dane}
+
+Wykorzystano zbiór WILDTRACK~\cite{chavdarova2018wildtrack}: siedem zsynchronizowanych, statycznych
+kamer o rozdzielczości 1920$\times$1080 obserwujących ten sam plac z różnych stron, z silnie
+nachodzącymi na siebie polami widzenia. Adnotacje obejmują 400 klatek w odstępach 0,5~s
+(2 klatki na sekundę) i obszar 12~m $\times$ 36~m. Każda osoba ma w adnotacjach jeden identyfikator
+wspólny dla wszystkich kamer oraz pozycję na siatce terenu, co pozwala ocenić jednocześnie
+spójność Global ID między kamerami i poprawność rzutu na plan (podrozdział~\ref{sec:homografie_wildtrack}).
+
+Nagranie podzielono w czasie na dwie rozłączne części:
+\begin{itemize}
+  \item \textbf{zakres strojenia} -- klatki 1--200 (199 osób, 19\,178 ramek GT we wszystkich kamerach),
+        wykorzystywany wyłącznie do wyboru progów asocjacji,
+  \item \textbf{zakres ewaluacji końcowej} -- klatki 201--400 (145 osób, 22\,321 ramek GT),
+        na którym każdy wariant oceniono jednokrotnie, po zamrożeniu progów.
+\end{itemize}
+Każda osoba z obu zakresów jest widoczna w co najmniej dwóch kamerach. Podział nie jest w pełni
+niezależny: 31 osób występuje w obu zakresach, a scena i kamery są te same. Ponieważ strojone są
+jedynie jeden lub dwa progi na wariant, ryzyko dopasowania do konkretnych osób jest niewielkie, ale
+wynik należy traktować jako oszacowanie dla tej jednej sceny.
+
+\section{Protokół eksperymentu}
+\label{sec:mtmc_protokol}
+
+\paragraph{Elementy wspólne.} Detektor, tracker SCT i ekstraktor cech pochodzą z konfiguracji
+zamrożonej na MOT17 (YOLOv8m, TrackTrack, $conf = 0{,}05$, OSNet; rozdział~\ref{sec:ewaluacja_koncowa})
+i nie były dostrajane do WILDTRACK. Dla każdego zakresu klatek potok jednokamerowy (detekcja,
+walidacja MOG2, tracker SCT, ekstrakcja cech OSNet i rzut na plan terenu) uruchomiono jednokrotnie
+dla wszystkich siedmiu kamer, a wynik -- strumień trackletów z cechami i położeniami -- zapisano wraz
+ze skrótem SHA-256. Wszystkie warianty asocjacji globalnej odtwarzają ten sam zapisany strumień
+klatka po klatce, w tej samej kolejności, w jakiej przetwarza go system działający na bieżąco.
+Dzięki temu warianty mają identyczne detekcje, tracklety i cechy wyglądu, a różnią się wyłącznie
+sposobem nadawania Global ID.
+
+Ramki, których punkt styku z podłożem wypada poza obszarem adnotacji, są przed asocjacją odrzucane.
+Osoby poza tym obszarem nie mają adnotacji, więc ich poprawne wykrycia byłyby liczone jako błędne.
+Filtr jest identyczny we wszystkich wariantach, także w wariantach, które nie korzystają z BEV
+w asocjacji. Parametry wspólne dla wariantów ustalono przed eksperymentem i nie były strojone:
+\texttt{min\_tracklet\_frames} = 3, \texttt{max\_missed\_frames} = 20, $v_{\max}$ = 200~cm/s,
+współczynnik średniej ruchomej cech 0,9; kara ruchu MOG2 w koszcie wyglądu jest wyłączona.
+
+\paragraph{Warianty.} Porównano cztery warianty asocjacji globalnej opisane
+w podrozdziale~\ref{sec:asocjacja_globalna}: bez asocjacji globalnej (odniesienie), Re-ID bez BEV,
+BEV bez Re-ID oraz Re-ID + BEV. Wariant bez asocjacji odpowiada systemowi złożonemu
+z niezależnych trackerów jednokamerowych i wyznacza dolną granicę spójności tożsamości między
+kamerami.
+
+\paragraph{Strojenie progów.} Dla każdego wariantu przeszukano siatkę progów na zakresie
+strojenia: $d_{wyg,\max} \in \{0{,}2;\ 0{,}3;\ 0{,}4;\ 0{,}5;\ 0{,}6;\ 0{,}7\}$ (Re-ID),
+$d_{BEV,\max} \in \{50, 75, 100, 150, 200\}$~cm (BEV) oraz wszystkie 30 kombinacji obu progów
+(Re-ID + BEV). Kryterium wyboru, zapisane w pliku protokołu przed uruchomieniem, to wielokamerowe
+IDF1 (remis: wielokamerowa HOTA, następnie kolejność w siatce). Każdy wariant ma więc własne,
+najlepsze dla niego progi, a porównanie wariantów nie faworyzuje żadnego z nich.
+
+\paragraph{Ewaluacja końcowa.} Wybrane progi zapisano w pliku z odciskami protokołu i strumienia
+danych, a następnie każdy wariant oceniono jednokrotnie na zakresie klatek 201--400.
+
+\section{Metryki}
+\label{sec:mtmc_metryki}
+
+\paragraph{Metryki wielokamerowe (MTMC).} Klatki wszystkich kamer złożono w jedną sekwencję
+(kamera $k$ zajmuje kolejny blok klatek) i oceniono narzędziem TrackEval. TrackEval wyznacza wtedy
+jedno przypisanie identyfikatorów predykcji do identyfikatorów osób dla całego systemu, zgodnie
+z definicją wielokamerowego IDF1~\cite{ristani2016}: osoba, która w różnych kamerach ma różne
+Global ID, obniża IDF1\textsubscript{MTMC} i AssA\textsubscript{MTMC}, a zmiana Global ID przy
+przejściu do innej kamery jest liczona jako IDSW\textsubscript{MTMC}. Raportowane są
+IDF1\textsubscript{MTMC}, HOTA\textsubscript{MTMC}~\cite{luiten2021hota},
+AssA\textsubscript{MTMC} i IDSW\textsubscript{MTMC}.
+
+\paragraph{Metryki przejść między kamerami.} Ramki predykcji dopasowano do ramek GT w każdej
+kamerze i klatce (algorytm węgierski, IoU $\ge$ 0,5). Na tej podstawie wyznaczono:
+\begin{itemize}
+  \item \textbf{poprawność przejść} -- przejściem jest sytuacja, w której osoba pojawia się
+        w kamerze B (nie była w niej dopasowana w poprzedniej klatce), będąc w poprzedniej klatce
+        widziana w innej kamerze; przejście jest poprawne, gdy w kamerze B otrzymuje to samo
+        Global ID, co w kamerze, w której była widziana (przy kilku kamerach -- ID najczęstsze),
+  \item \textbf{zgodność jednoczesną} -- odsetek par kamer widzących tę samą osobę w tej samej
+        klatce, w których ma ona to samo Global ID,
+  \item \textbf{liczbę Global ID na osobę} -- średnią liczbę różnych Global ID przypisanych jednej
+        osobie w całym zakresie (wartość idealna: 1).
+\end{itemize}
+
+\paragraph{Metryki jednokamerowe (SCT).} IDF1\textsubscript{SCT} liczony per kamera (agregacja
+TrackEval po siedmiu kamerach) pokazuje, czy asocjacja globalna nie psuje śledzenia wewnątrz
+kamer; łączenie trackletów tej samej osoby w jednej kamerze po okluzji może go poprawić.
+
+\paragraph{Weryfikacja procedury.} Poprawność asocjacji i metryk sprawdzono testami jednostkowymi
+oraz przebiegiem kontrolnym, w którym zamiast wyników detekcji podano ramki GT pogrupowane
+w idealne tracklety. W wariancie bez asocjacji IDF1\textsubscript{SCT} był wtedy bliski 100\%,
+a IDF1\textsubscript{MTMC} wyraźnie niższy. Poprawność przejść wynosiła 0\%, ponieważ każda
+kamera nadawała własne ID. Potwierdza to, że metryki wielokamerowe mierzą spójność tożsamości
+między kamerami, a nie jakość śledzenia w pojedynczej kamerze.
+
+\section{Wyniki}
+\label{sec:mtmc_wyniki}
+
+\IfFileExists{system/results/mtmc/tuning/tuning_table.tex}{%
+  \input{system/results/mtmc/tuning/tuning_table.tex}%
+}{%
+  \textbf{[Tabela \texttt{tab:mtmc\_strojenie} pojawi się po uruchomieniu
+  \texttt{python run.py mtmc-ablation tune}.]}\par
+}
+
+\IfFileExists{system/results/mtmc/final/final_table.tex}{%
+  \input{system/results/mtmc/final/final_table.tex}%
+}{%
+  \textbf{[Tabela \texttt{tab:mtmc\_ablacja} pojawi się po uruchomieniu
+  \texttt{python run.py mtmc-ablation final-eval}.]}\par
+}
+
+\textbf{[Do uzupełnienia po uzyskaniu wyników -- omówienie w kolejności pytań badawczych:
+(1) wariant bez asocjacji jako dolna granica: liczba Global ID na osobę i IDF1\textsubscript{MTMC};
+(2) Re-ID bez BEV i BEV bez Re-ID względem odniesienia -- poprawność przejść, zgodność
+jednoczesna, IDF1\textsubscript{MTMC};
+(3) Re-ID + BEV względem lepszego z wariantów jednoprzesłankowych;
+(4) IDF1\textsubscript{SCT} -- czy asocjacja globalna nie pogarsza śledzenia w kamerach;
+(5) czas asocjacji na klatkę.]}
+
+\section{Ograniczenia eksperymentu}
+\label{sec:mtmc_ograniczenia}
+
+\begin{itemize}
+  \item Eksperyment obejmuje jedną scenę i 200 klatek oceny (100~s nagrania). Nie wyznaczono
+        przedziałów ufności, więc niewielkich różnic między wariantami nie należy uogólniać.
+  \item Kamery WILDTRACK mają silnie nachodzące na siebie pola widzenia, więc większość przejść
+        to pojawienie się osoby w kolejnej kamerze, gdy wciąż jest widoczna w innej. Scenariusz
+        kamer bez wspólnego pola widzenia, w którym plan terenu może tylko ograniczać czas i drogę
+        przejścia, nie był badany.
+  \item Detektor, tracker SCT i ekstraktor OSNet nie były dostrajane do WILDTRACK, a tracker SCT
+        pracuje z parametrami dobranymi dla materiału o wyższej liczbie klatek na sekundę
+        (WILDTRACK: 2 klatki na sekundę). Wpływa to jednakowo na wszystkie warianty, ale obniża
+        bezwzględny poziom wyników.
+  \item Filtr obszaru adnotacji korzysta z planu terenu we wszystkich wariantach; wariant
+        ,,Re-ID bez BEV'' nie używa położenia w asocjacji, ale nie jest systemem całkowicie
+        pozbawionym kalibracji.
+  \item Podział na zakresy strojenia i oceny jest czasowy w obrębie jednego nagrania
+        (31 osób występuje w obu zakresach).
+\end{itemize}
 \chapter{Podsumowanie i wnioski}\label{chap:podsumowanie}
 

@@ -30,6 +30,10 @@ Dostępne komendy (w kolejności typowego przepływu pracy):
     reid-comparison-table     Tabela porównawcza z wyników reid-e2e
     reid-summary              Zbiorcze podsumowanie benchmarku Re-ID
 
+  System wielokamerowy (WILDTRACK, configs/mtmc_protocol.yaml)
+    wildtrack-calibrate       Homografie obraz -> plan terenu z oficjalnej kalibracji + błąd rzutu
+    mtmc-ablation             Ablacja asocjacji globalnej: extract / tune / final-eval / all
+
   Główny system (rozdziały 4-5 pracy)
     track                     Uruchamia pełny potok śledzenia wieloobiektowego i re-identyfikacji
     eval                      Uruchamia ewaluację TrackEval dla wskazanego trackera/sekwencji
@@ -46,6 +50,8 @@ Przykłady:
     python run.py reid-ablation
     python run.py select-config
     python run.py final-eval --reid-ablation
+    python run.py wildtrack-calibrate
+    python run.py mtmc-ablation all
 
 Pełny, opisany krok po kroku przepływ znajduje się w README.md.
 """
@@ -81,6 +87,8 @@ COMMANDS: dict[str, list[str]] = {
     "reid-summary": [sys.executable, "-m", "reid_eval.summarize_results"],
     "reid-comparison-table": [sys.executable, str(ROOT / "summarize_reid_results.py")],
     "reid-wildtrack-to-mot": [sys.executable, "-m", "reid_eval.wildtrack_to_mot"],
+    "wildtrack-calibrate": [sys.executable, "-m", "src.wildtrack_geometry"],
+    "mtmc-ablation": [sys.executable, str(ROOT / "run_mtmc_ablation.py")],
 }
 
 

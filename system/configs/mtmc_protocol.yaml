@@ -1,0 +1,50 @@
+# Protokół ablacji systemu wielokamerowego (WILDTRACK, 7 kamer).
+#
+# Detektor, tracker SCT i ekstraktor Re-ID pochodzą z konfiguracji zamrożonej na MOT17
+# (`source_config`) i są identyczne we wszystkich wariantach. Detekcja i SCT są liczone
+# raz na zakres klatek (`extract`), a warianty asocjacji globalnej odtwarzają ten sam
+# zapisany strumień trackletów — różnią się wyłącznie sposobem nadawania Global ID.
+#
+# Zakresy klatek: pierwsza połowa nagrania służy do doboru progów asocjacji,
+# druga do jednokrotnej ewaluacji końcowej. Numeracja jak w Image_subsets (1 = 00000000.png).
+
+source_config: configs/frozen/frozen_config.yaml
+data_root: data/WILDTRACK
+homography_dir: data/calibration/wildtrack
+
+frames:
+  tuning: [1, 200]
+  final_eval: [201, 400]
+
+# Obszar adnotacji WILDTRACK [cm]; osoby poza nim nie mają GT, więc ich ramki są
+# odrzucane przed asocjacją — identycznie we wszystkich wariantach.
+roi:
+  x_min: -300.0
+  x_max: 900.0
+  y_min: -900.0
+  y_max: 2700.0
+  margin: 0.0
+
+# Parametry wspólne, ustalone przed eksperymentem (nie strojone).
+association_fixed:
+  fps: 2.0
+  min_tracklet_frames: 3
+  max_missed_frames: 20
+  max_speed: 200.0
+  feature_momentum: 0.9
+  use_motion_penalty: false
+
+# Siatka strojenia per wariant; `none` nie ma parametrów.
+grid:
+  none: {}
+  reid:
+    max_visual_cost: [0.2, 0.3, 0.4, 0.5, 0.6, 0.7]
+  bev:
+    max_spatial_dist: [50.0, 75.0, 100.0, 150.0, 200.0]
+  reid_bev:
+    max_visual_cost: [0.2, 0.3, 0.4, 0.5, 0.6, 0.7]
+    max_spatial_dist: [50.0, 75.0, 100.0, 150.0, 200.0]
+
+selection:
+  metric: MTMC_IDF1
+  tie_break: [MTMC_HOTA]

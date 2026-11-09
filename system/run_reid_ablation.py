@@ -6,7 +6,7 @@ Dla każdego trackera z protocol.yaml (reid_ablation.trackers) bierze najlepszy 
 tego trackera z etapu 1 (z ekstraktorem reid_ablation.extractor) i uruchamia jego
 bliźniaka z `reid: none`. Bliźniak powstaje z dokładnie tego samego run_config.yaml —
 zmienia się wyłącznie sekcja `reid`, co sprawdza wspólny `config_sha_no_reid`.
-Wariant `none` wyłącza wygląd zarówno w trackerze SCT, jak i w GlobalTracker.
+Wariant `none` wyłącza wygląd w trackerze SCT (MOT17 zapisuje ID SCT).
 
 Wyniki trafiają do results/tuning/per_sequence.csv (stage=reid_ablation), więc select-config
 może wybrać wariant z Re-ID albo bez niego. Raport: results/tuning/reid_ablation.{csv,tex}.
