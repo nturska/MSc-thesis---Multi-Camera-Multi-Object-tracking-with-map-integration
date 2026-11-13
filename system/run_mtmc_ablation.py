@@ -335,7 +335,7 @@ def final_table_tex(rows: list[dict[str, Any]], rng: list[int]) -> str:
     lines = [
         r"\begin{table}[htbp]",
         r"  \centering",
-        rf"  \caption{{Ablacja asocjacji globalnej na zakresie ewaluacji końcowej WILDTRACK (klatki {rng[0]}--{rng[1]}, 7 kamer). Detekcja, tracker SCT i~cechy Re-ID identyczne we wszystkich wariantach. MTMC -- metryki liczone łącznie dla wszystkich kamer; SCT -- średnio per kamera (agregacja TrackEval). Źródło: opracowanie własne.}}",
+        rf"  \caption{{Ablacja asocjacji globalnej na zakresie ewaluacji końcowej WILDTRACK (klatki {rng[0]}--{rng[1]}, 7 kamer). Detekcja, tracker SCT i~cechy Re-ID identyczne we wszystkich wariantach. MTMC -- metryki liczone łącznie dla wszystkich kamer; SCT -- kamery oceniane osobno, wynik łączny COMBINED narzędzia TrackEval. Źródło: opracowanie własne.}}",
         r"  \label{tab:mtmc_ablacja}",
         r"  \resizebox{\textwidth}{!}{%",
         r"  \begin{tabular}{lrrrrrrrr}",
