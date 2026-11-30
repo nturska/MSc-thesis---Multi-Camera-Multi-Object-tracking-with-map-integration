@@ -1,0 +1,236 @@
+association_fixed:
+  fps: 2.0
+  min_tracklet_frames: 3
+  max_missed_frames: 20
+  max_speed: 200.0
+  feature_momentum: 0.9
+  use_motion_penalty: false
+roi:
+  x_min: -300.0
+  x_max: 900.0
+  y_min: -900.0
+  y_max: 2700.0
+  margin: 0.0
+summary:
+  tuning:
+    reid:
+      params: &id001
+        max_visual_cost: 0.3
+      decisions: 529
+      new_ids: 291
+      matched: 238
+      matched_simultaneous: 151
+      matched_after_gap: 87
+      share_simultaneous_pct: 63.4
+      gap_s_after_gap:
+        n: 87
+        median: 2.5
+        p90: 7.7
+        max: 10.0
+      gap_bins_after_gap:
+        0 s: 0
+        (0, 1] s: 8
+        (1, 2.5] s: 38
+        (2.5, 5] s: 20
+        (5, 10] s: 21
+        (10, inf] s: 0
+      gate_cm_after_gap:
+        n: 87
+        median: 600.0
+        p90: 1640.0
+        max: 2100.0
+      dist_cm_simultaneous:
+        n: 151
+        median: 48.5
+        p90: 908.8
+        max: 2391.8
+      dist_cm_after_gap:
+        n: 87
+        median: 464.1
+        p90: 1181.8
+        max: 2870.9
+      gate_over_roi_diagonal_pct_median: 15.8
+    bev:
+      params: &id002
+        max_spatial_dist: 150.0
+      decisions: 529
+      new_ids: 47
+      matched: 482
+      matched_simultaneous: 271
+      matched_after_gap: 211
+      share_simultaneous_pct: 56.2
+      gap_s_after_gap:
+        n: 211
+        median: 4.5
+        p90: 8.0
+        max: 10.0
+      gap_bins_after_gap:
+        0 s: 0
+        (0, 1] s: 8
+        (1, 2.5] s: 58
+        (2.5, 5] s: 63
+        (5, 10] s: 82
+        (10, inf] s: 0
+      gate_cm_after_gap:
+        n: 211
+        median: 1050.0
+        p90: 1750.0
+        max: 2150.0
+      dist_cm_simultaneous:
+        n: 271
+        median: 46.6
+        p90: 137.9
+        max: 332.3
+      dist_cm_after_gap:
+        n: 211
+        median: 371.2
+        p90: 1071.5
+        max: 2037.1
+      gate_over_roi_diagonal_pct_median: 27.7
+    reid_bev:
+      params: &id003
+        max_spatial_dist: 75.0
+        max_visual_cost: 0.4
+      decisions: 529
+      new_ids: 190
+      matched: 339
+      matched_simultaneous: 170
+      matched_after_gap: 169
+      share_simultaneous_pct: 50.1
+      gap_s_after_gap:
+        n: 169
+        median: 4.5
+        p90: 8.5
+        max: 10.0
+      gap_bins_after_gap:
+        0 s: 0
+        (0, 1] s: 4
+        (1, 2.5] s: 53
+        (2.5, 5] s: 45
+        (5, 10] s: 67
+        (10, inf] s: 0
+      gate_cm_after_gap:
+        n: 169
+        median: 975.0
+        p90: 1775.0
+        max: 2075.0
+      dist_cm_simultaneous:
+        n: 170
+        median: 35.4
+        p90: 121.1
+        max: 274.1
+      dist_cm_after_gap:
+        n: 169
+        median: 406.7
+        p90: 1008.1
+        max: 1794.4
+      gate_over_roi_diagonal_pct_median: 25.7
+  final_eval:
+    reid:
+      params: *id001
+      decisions: 403
+      new_ids: 234
+      matched: 169
+      matched_simultaneous: 112
+      matched_after_gap: 57
+      share_simultaneous_pct: 66.3
+      gap_s_after_gap:
+        n: 57
+        median: 2.5
+        p90: 6.2
+        max: 10.0
+      gap_bins_after_gap:
+        0 s: 0
+        (0, 1] s: 10
+        (1, 2.5] s: 19
+        (2.5, 5] s: 19
+        (5, 10] s: 9
+        (10, inf] s: 0
+      gate_cm_after_gap:
+        n: 57
+        median: 600.0
+        p90: 1340.0
+        max: 2100.0
+      dist_cm_simultaneous:
+        n: 112
+        median: 37.2
+        p90: 357.3
+        max: 1351.0
+      dist_cm_after_gap:
+        n: 57
+        median: 296.0
+        p90: 1201.5
+        max: 1832.0
+      gate_over_roi_diagonal_pct_median: 15.8
+    bev:
+      params: *id002
+      decisions: 403
+      new_ids: 63
+      matched: 340
+      matched_simultaneous: 208
+      matched_after_gap: 132
+      share_simultaneous_pct: 61.2
+      gap_s_after_gap:
+        n: 132
+        median: 3.5
+        p90: 7.0
+        max: 10.0
+      gap_bins_after_gap:
+        0 s: 0
+        (0, 1] s: 8
+        (1, 2.5] s: 47
+        (2.5, 5] s: 40
+        (5, 10] s: 37
+        (10, inf] s: 0
+      gate_cm_after_gap:
+        n: 132
+        median: 850.0
+        p90: 1550.0
+        max: 2150.0
+      dist_cm_simultaneous:
+        n: 208
+        median: 38.6
+        p90: 126.4
+        max: 201.5
+      dist_cm_after_gap:
+        n: 132
+        median: 327.4
+        p90: 924.4
+        max: 1648.5
+      gate_over_roi_diagonal_pct_median: 22.4
+    reid_bev:
+      params: *id003
+      decisions: 403
+      new_ids: 164
+      matched: 239
+      matched_simultaneous: 143
+      matched_after_gap: 96
+      share_simultaneous_pct: 59.8
+      gap_s_after_gap:
+        n: 96
+        median: 3.5
+        p90: 8.2
+        max: 10.0
+      gap_bins_after_gap:
+        0 s: 0
+        (0, 1] s: 7
+        (1, 2.5] s: 30
+        (2.5, 5] s: 26
+        (5, 10] s: 33
+        (10, inf] s: 0
+      gate_cm_after_gap:
+        n: 96
+        median: 775.0
+        p90: 1725.0
+        max: 2075.0
+      dist_cm_simultaneous:
+        n: 143
+        median: 32.9
+        p90: 129.2
+        max: 266.9
+      dist_cm_after_gap:
+        n: 96
+        median: 361.5
+        p90: 984.1
+        max: 1896.3
+      gate_over_roi_diagonal_pct_median: 20.4
