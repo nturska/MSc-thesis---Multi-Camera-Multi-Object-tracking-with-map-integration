@@ -37,7 +37,7 @@ sys.path.insert(0, str(SYSTEM_DIR))
 from src.config import save_config  # noqa: E402
 from src.mtmc_association import MODES, associate_stream  # noqa: E402
 from src.mtmc_eval import evaluate, load_gt, rows_to_tracks  # noqa: E402
-from src.protocol import config_fingerprint, file_sha256, git_info, package_versions, utc_now  # noqa: E402
+from src.protocol import config_fingerprint, file_sha256, git_info, hardware_info, package_versions, utc_now  # noqa: E402
 from src.wildtrack_geometry import CAMERA_NAMES  # noqa: E402
 
 PROTOCOL_PATH = SYSTEM_DIR / "configs" / "mtmc_protocol.yaml"
@@ -141,6 +141,7 @@ def run_extract(protocol: dict[str, Any], split: str, *, smoke_frames: int | Non
         "protocol_sha256": protocol["_sha256"],
         "git": git,
         "packages": package_versions(),
+        "hardware": hardware_info(),
         "timing_per_camera": timing,
         "wall_time_s": round(wall, 1),
         "created_at": utc_now(),

@@ -69,6 +69,9 @@ boosttrackpp:
   # ECC bywa niestabilny na jednolitych klatkach; włącz przy realnym wideo z ruchem kamery
   use_ecc: false
 
+# TrackTrack przejmuje z sekcji botsort: track_high_thresh, track_low_thresh, new_track_thresh,
+# match_thresh. Nie czyta appearance_thresh / proximity_thresh / alpha_fixed_emb — wygląd łączy
+# z ruchem wagami iou_weight i reid_weight (domyślnie 0.5). Pełna lista: python run.py effective-config
 tracktrack:
   track_buffer: 60
   penalty_p: 0.3 # alias: tau_p
@@ -76,6 +79,8 @@ tracktrack:
   with_reid: true
   gmc_method: sparseOptFlow
 
+# Nieużywane przez asocjację MTMC (parametry są w configs/mtmc_protocol.yaml). Sekcja zostaje,
+# bo wchodzi do odcisku konfiguracji — jej usunięcie zmieniłoby skróty zamrożonych przebiegów.
 global_tracker:
   max_visual_cost: 0.4
   max_spatial_dist: 150.0
@@ -86,6 +91,7 @@ reid:
   # gdy brak — vit_legacy (wsteczna kompatybilność)
   enabled: true
   extractor: vit_legacy
+  # model_name dotyczy tylko vit_legacy; strojenie i zamrożona konfiguracja ustawiają extractor: osnet.
   model_name: google/vit-base-patch16-224-in21k
   min_crop_size: 10
   benchmark_config: configs/reid_benchmark.yaml

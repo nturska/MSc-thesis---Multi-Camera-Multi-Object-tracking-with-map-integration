@@ -83,6 +83,7 @@ class MultiCameraAssociator:
         min_tracklet_frames: int = 3,
         feature_momentum: float = 0.9,
         use_motion_penalty: bool = False,
+        record_events: bool = False,
     ) -> None:
         if mode not in MODES:
             raise ValueError(f"Nieznany tryb asocjacji {mode!r}; dostępne: {MODES}")
@@ -95,6 +96,8 @@ class MultiCameraAssociator:
         self.min_tracklet_frames = int(min_tracklet_frames)
         self.feature_momentum = float(feature_momentum)
         self.use_motion_penalty = bool(use_motion_penalty)
+        self.record_events = bool(record_events)
+        self.events: list[dict[str, Any]] = []
         self._identities: dict[int, _Identity] = {}
         self._tracklets: dict[tuple[int, int], _Tracklet] = {}
         self._next_id = 1
@@ -188,14 +191,43 @@ class MultiCameraAssociator:
             if visual > self.max_visual_cost:
                 return _INF
         if self.uses_bev:
-            gap_s = abs(tracklet.last_frame - ident.last_frame) / self.fps
-            gate = self.max_spatial_dist + self.max_speed * gap_s
-            dist = float(np.hypot(tracklet.position[0] - ident.position[0], tracklet.position[1] - ident.position[1]))
+            _, dist, gate = self._spatial_terms(tracklet, ident)
             if dist > gate:
                 return _INF
             if visual is None:
                 return dist / gate
         return visual
+
+    def _spatial_terms(self, tracklet: _Tracklet, ident: _Identity) -> tuple[float, float, float]:
+        """(przerwa [s], odległość na planie [cm], szerokość bramki d_max + v_max·Δt [cm])."""
+        gap_s = abs(tracklet.last_frame - ident.last_frame) / self.fps
+        gate = self.max_spatial_dist + self.max_speed * gap_s
+        dist = float(np.hypot(tracklet.position[0] - ident.position[0], tracklet.position[1] - ident.position[1]))
+        return gap_s, dist, gate
+
+    def _event(self, frame_idx: int, key: tuple[int, int], gid: int | None, cost: float | None) -> dict[str, Any]:
+        tracklet = self._tracklets[key]
+        event: dict[str, Any] = {
+            "frame_idx": frame_idx,
+            "camera_id": key[0],
+            "local_track_id": key[1],
+            "tracklet_frames": tracklet.n_obs,
+            "matched": gid is not None,
+            "global_id": gid,
+            "cost": cost,
+        }
+        if gid is not None:
+            ident = self._identities[gid]
+            gap_s, dist, gate = self._spatial_terms(tracklet, ident)
+            other_cams = [c for c, f in ident.camera_last_frame.items() if c != key[0] and f >= tracklet.first_frame]
+            event.update({
+                "gap_s": gap_s,
+                "dist_cm": dist,
+                "gate_cm": gate,
+                "simultaneous": bool(other_cams),
+                "cameras_seen": sorted(ident.camera_last_frame),
+            })
+        return event
 
     def _resolve(self, keys: list[tuple[int, int]], frame_idx: int) -> None:
         by_camera: dict[int, list[tuple[int, int]]] = {}
@@ -204,6 +236,7 @@ class MultiCameraAssociator:
         for camera_id in sorted(by_camera):
             batch = by_camera[camera_id]
             matches: dict[tuple[int, int], int] = {}
+            match_cost: dict[tuple[int, int], float] = {}
             candidates = [
                 gid for gid, i in self._identities.items()
                 if frame_idx - i.last_frame <= self.max_missed_frames
@@ -214,6 +247,10 @@ class MultiCameraAssociator:
                 for r, c in zip(rows, cols):
                     if cost[r, c] < _INF:
                         matches[batch[r]] = candidates[c]
+                        match_cost[batch[r]] = float(cost[r, c])
+            if self.record_events:
+                # Przed _assign: stan tożsamości taki, jaki widział koszt dopasowania.
+                self.events.extend(self._event(frame_idx, k, matches.get(k), match_cost.get(k)) for k in batch)
             for key in batch:
                 self._assign(self._tracklets[key], matches.get(key))
 
@@ -241,14 +278,16 @@ def associate_stream(
     params: dict[str, Any],
     *,
     roi: dict[str, Any] | None = None,
+    events: list[dict[str, Any]] | None = None,
 ) -> list[tuple[int, int, int, tuple[int, int, int, int]]]:
     """
     Odtwarza zapisany strumień obserwacji (lista {frame_idx, observations}) i zwraca
     wiersze (camera_id, frame_idx, global_id, box) do zapisu w formacie MOT.
+    Gdy podano listę `events`, dopisuje do niej zdarzenia decyzji o trackletach (diagnostyka).
     """
     from src.wildtrack_geometry import in_area
 
-    associator = MultiCameraAssociator(mode, **params)
+    associator = MultiCameraAssociator(mode, **params, record_events=events is not None)
     kept: list[tuple[int, int, int, tuple]] = []
     for frame in sorted(frames, key=lambda f: f["frame_idx"]):
         obs = frame["observations"]
@@ -258,4 +297,6 @@ def associate_stream(
         associator.update(frame["frame_idx"], obs)
         kept.extend((o["camera_id"], frame["frame_idx"], o["local_track_id"], tuple(o["box"])) for o in obs)
     associator.finalize()
+    if events is not None:
+        events.extend(associator.events)
     return [(cam, f, associator.global_id(cam, lid), box) for cam, f, lid, box in kept]

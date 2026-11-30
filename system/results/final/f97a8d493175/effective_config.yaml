@@ -1,0 +1,93 @@
+frozen_id: f97a8d493175
+config_sha: f97a8d49317586a4e9443b1e76075d312189b6c87820ec18af1a9c98c38e5815
+weights:
+  detector:
+    model: yolov8m.pt
+    sha256: 5d4a90cdc7a21786cc59cd19778e9eafff836df9e2da32524737c7ee6efe4fe5
+    classes:
+    - 0
+    conf: 0.05
+    nms_iou: 0.5
+  reid:
+    extractor: osnet
+    architecture: osnet_x1_0
+    weights_path: models/reid/osnet_x1_0_msmt17.pt
+    source: huggingface.co/kaiyangzhou/osnet/osnet_x1_0_msmt17_combineall_256x128_amsgrad_ep150_stp60_lr0.0015_b64_fb10_softmax_labelsmooth_flip_jitter.pth
+    sha256: 48df972f72887b95cf3b43b3a07c3a7d2398381aea0f9cae64a7ef11d512b727
+    embedding_dim: 512
+    input_size_hw:
+    - 256
+    - 128
+    min_crop_size: 10
+tracker:
+  tracker: TrackTrack
+  class: ultralytics.trackers.track_tracker.TRACKTRACK
+  encoder: UltralyticsReIDBridge
+  with_reid: true
+  attributes:
+    angle_weight: 0.05
+    conf_weight: 0.1
+    iou_weight: 0.5
+    lost_match_thr: 0.0
+    match_thr: 0.8
+    max_time_lost: 60
+    min_track_len: 3
+    new_track_thresh: 0.7
+    penalty_p: 0.3
+    penalty_q: 0.5
+    reduce_step: 0.05
+    reid_weight: 0.5
+    tai_thr: 0.55
+  args_read_by_tracker:
+    angle_weight: 0.05
+    conf_weight: 0.1
+    gmc_method: sparseOptFlow
+    iou_weight: 0.5
+    lost_match_thr: 0.0
+    match_thresh: 0.8
+    min_track_len: 3
+    new_track_thresh: 0.7
+    penalty_p: 0.3
+    penalty_q: 0.5
+    reduce_step: 0.05
+    reid_weight: 0.5
+    tai_thr: 0.55
+    track_buffer: 60
+    track_high_thresh: 0.6
+    track_low_thresh: 0.05
+    with_reid: true
+  args_passed:
+    alpha_fixed_emb: 0.95
+    angle_weight: 0.05
+    appearance_thresh: 0.8
+    conf_weight: 0.1
+    delta_t: 3
+    device: cpu
+    fuse_score: true
+    gmc_method: sparseOptFlow
+    inertia: 0.2
+    iou_weight: 0.5
+    lost_match_thr: 0.0
+    match_thresh: 0.8
+    min_track_len: 3
+    model: external
+    new_track_thresh: 0.7
+    penalty_p: 0.3
+    penalty_q: 0.5
+    proximity_thresh: 0.5
+    reduce_step: 0.05
+    reid_weight: 0.5
+    tai_thr: 0.55
+    track_buffer: 60
+    track_high_thresh: 0.6
+    track_low_thresh: 0.05
+    use_byte: true
+    with_reid: true
+  args_ignored:
+  - alpha_fixed_emb
+  - appearance_thresh
+  - delta_t
+  - fuse_score
+  - inertia
+  - proximity_thresh
+  - use_byte

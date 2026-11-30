@@ -33,6 +33,12 @@ Dostępne komendy (w kolejności typowego przepływu pracy):
   System wielokamerowy (WILDTRACK, configs/mtmc_protocol.yaml)
     wildtrack-calibrate       Homografie obraz -> plan terenu z oficjalnej kalibracji + błąd rzutu
     mtmc-ablation             Ablacja asocjacji globalnej: extract / tune / final-eval / all
+    mtmc-diagnostics          Zdarzenia przypisań Global ID, analiza bramki po przerwie, rysunki BEV i przekazań
+
+  Raporty do pracy
+    timing-report             Czas etapów potoku (ms/klatkę ważone liczbą klatek) + sprzęt
+    effective-config          Parametry faktycznie czytane przez tracker SCT + wagi i SHA-256
+    verify-thesis             Zgodność liczb w tabelach tresc_pracy.tex z plikami wynikowymi
 
   Główny system (rozdziały 4-5 pracy)
     track                     Uruchamia pełny potok śledzenia wieloobiektowego i re-identyfikacji
@@ -52,6 +58,8 @@ Przykłady:
     python run.py final-eval --reid-ablation
     python run.py wildtrack-calibrate
     python run.py mtmc-ablation all
+    python run.py mtmc-diagnostics
+    python run.py verify-thesis
 
 Pełny, opisany krok po kroku przepływ znajduje się w README.md.
 """
@@ -89,6 +97,10 @@ COMMANDS: dict[str, list[str]] = {
     "reid-wildtrack-to-mot": [sys.executable, "-m", "reid_eval.wildtrack_to_mot"],
     "wildtrack-calibrate": [sys.executable, "-m", "src.wildtrack_geometry"],
     "mtmc-ablation": [sys.executable, str(ROOT / "run_mtmc_ablation.py")],
+    "mtmc-diagnostics": [sys.executable, str(ROOT / "run_mtmc_diagnostics.py")],
+    "timing-report": [sys.executable, str(ROOT / "report_timing.py")],
+    "effective-config": [sys.executable, str(ROOT / "report_effective_config.py")],
+    "verify-thesis": [sys.executable, str(ROOT / "verify_thesis_numbers.py")],
 }
 
 

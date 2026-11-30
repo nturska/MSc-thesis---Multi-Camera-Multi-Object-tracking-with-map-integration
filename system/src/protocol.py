@@ -1,6 +1,6 @@
 """
 Protokół eksperymentów MOT17: podział sekwencji, kontrola danych, odciski konfiguracji
-i informacje o wersji kodu.
+oraz informacje o wersji kodu i sprzęcie.
 
 Uruchomienie jako moduł sprawdza kompletność danych dla obu zbiorów:
   python -m src.protocol
@@ -253,6 +253,74 @@ def package_versions() -> dict[str, str]:
         except metadata.PackageNotFoundError:
             versions[pkg] = "not-installed"
     return versions
+
+
+def _total_ram_gb() -> float | None:
+    import os
+
+    try:
+        return round(os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES") / 1024**3, 1)
+    except (AttributeError, ValueError, OSError):
+        return None
+
+
+def _cpu_model() -> str:
+    import platform
+
+    cpuinfo = Path("/proc/cpuinfo")
+    if cpuinfo.is_file():
+        for line in cpuinfo.read_text(encoding="utf-8", errors="ignore").splitlines():
+            if line.startswith("model name"):
+                return line.split(":", 1)[1].strip()
+    if sys.platform == "darwin":
+        out = subprocess.run(["sysctl", "-n", "machdep.cpu.brand_string"], capture_output=True, text=True, check=False)
+        if out.stdout.strip():
+            return out.stdout.strip()
+    return platform.processor() or platform.machine()
+
+
+def _nvidia_driver() -> str | None:
+    try:
+        out = subprocess.run(
+            ["nvidia-smi", "--query-gpu=driver_version", "--format=csv,noheader"],
+            capture_output=True, text=True, check=True,
+        )
+    except (OSError, subprocess.CalledProcessError):
+        return None
+    return out.stdout.strip().splitlines()[0] if out.stdout.strip() else None
+
+
+def hardware_info() -> dict[str, Any]:
+    """Sprzęt, na którym mierzono czas przetwarzania (do opisu FPS w pracy)."""
+    import os
+    import platform
+
+    info: dict[str, Any] = {
+        "hostname": platform.node(),
+        "os": platform.platform(),
+        "cpu": _cpu_model(),
+        "cpu_count": os.cpu_count(),
+        "ram_gb": _total_ram_gb(),
+    }
+    try:
+        import torch
+
+        info["torch_device"] = (
+            "cuda" if torch.cuda.is_available()
+            else "mps" if getattr(torch.backends, "mps", None) and torch.backends.mps.is_available()
+            else "cpu"
+        )
+        if torch.cuda.is_available():
+            props = torch.cuda.get_device_properties(0)
+            info["gpu"] = torch.cuda.get_device_name(0)
+            info["gpu_count"] = torch.cuda.device_count()
+            info["gpu_memory_gb"] = round(props.total_memory / 1024**3, 1)
+            info["cuda"] = torch.version.cuda
+            info["cudnn"] = torch.backends.cudnn.version()
+            info["nvidia_driver"] = _nvidia_driver()
+    except ImportError:
+        info["torch_device"] = "torch-not-installed"
+    return info
 
 
 def utc_now() -> str:

@@ -146,7 +146,8 @@ class SCTTrackerAdapter:
             # Budujemy bez natywnego loadera Ultralytics; encoder wstrzykujemy poniżej
             cfg_u["with_reid"] = False
             if use_sct_reid:
-                # Skopiuj wspólne progi appearance z sekcji reid / appearance
+                # Skopiuj wspólne progi appearance z sekcji reid / appearance.
+                # TRACKTRACK ich nie czyta (łączy wygląd z ruchem wagami iou_weight / reid_weight).
                 app = config.get("appearance", {})
                 reid_sec = config.get("reid", {})
                 cfg_u["appearance_thresh"] = float(

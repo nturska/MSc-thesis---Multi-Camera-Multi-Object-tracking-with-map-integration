@@ -29,6 +29,7 @@ from src.device import get_torch_device
 from src.reid_extractor import ReIDExtractor
 from src.mtmc_association import MultiCameraAssociator
 from src.pom_fusion import MotionMaskValidator, format_stats_log, iou_xyxy
+from src.protocol import hardware_info
 from trackers.adapter import SCTTrackerAdapter
 
 
@@ -161,12 +162,12 @@ def _boxes_to_numpy(result) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
 
 
 def _write_timing(config, video_name, camera_id, timing) -> None:
-    """Czas przetwarzania klatek (bez ładowania modeli): detekcja, MOG2, SCT, Re-ID + BEV."""
+    """Czas przetwarzania klatek (bez ładowania modeli): odczyt, detekcja, MOG2, SCT, Re-ID + BEV."""
     tracker_name = config.get("experiment", {}).get("tracker_name", "MGR_Tracker")
     out_dir = Path("results") / tracker_name / "timing"
     out_dir.mkdir(parents=True, exist_ok=True)
     path = out_dir / f"{video_name}_cam{camera_id}.json"
-    path.write_text(json.dumps(timing, indent=2), encoding="utf-8")
+    path.write_text(json.dumps({**timing, "hardware": hardware_info()}, indent=2), encoding="utf-8")
 
 
 # 1. PROCES POJEDYNCZEJ KAMERY
@@ -215,13 +216,16 @@ def _camera_loop(camera_id, source, matrix_path, output_queue, worker_cfg, sourc
         print(f"[Kamera {camera_id}] BŁĄD: Brak macierzy {matrix_path}")
         return
     H = np.load(matrix_path)
-    timing = {"frames": 0, "det_s": 0.0, "motion_s": 0.0, "sct_s": 0.0, "reid_s": 0.0}
+    # read_s (odczyt i dekodowanie klatki) nie wchodzi do czasu przetwarzania raportowanego w pracy.
+    timing = {"frames": 0, "read_s": 0.0, "det_s": 0.0, "motion_s": 0.0, "sct_s": 0.0, "reid_s": 0.0}
     start_frame = int(worker_cfg.get("start_frame") or 1)
 
     try:
+        t_read = time.perf_counter()
         for frame_idx, frame in iter_frames(source, source_type=source_type, max_frames=max_frames, start_frame=start_frame):
             # 1) Wyłącznie detekcja (niski próg conf — druga faza asocjacji ByteTrack/BoT-SORT)
             t0 = time.perf_counter()
+            timing["read_s"] += t0 - t_read
             results = model.predict(
                 frame,
                 device=device,
@@ -335,6 +339,7 @@ def _camera_loop(camera_id, source, matrix_path, output_queue, worker_cfg, sourc
                     "frame_idx": frame_idx,
                     "detections": frame_detections,
                 })
+            t_read = time.perf_counter()
         _write_timing(experiment_config, video_name, camera_id, timing)
     except FileNotFoundError as exc:
         print(f"[Kamera {camera_id}] BŁĄD: {exc}")

@@ -100,6 +100,55 @@ def test_resumed_sct_track_overlapping_same_identity_is_split():
     assert a.global_id(1, 1) != a.global_id(1, 2)
 
 
+def _handover_stream():
+    return [
+        {"frame_idx": 1, "observations": [obs(1, 1, bev=(0.0, 0.0))]},
+        {"frame_idx": 2, "observations": [obs(1, 1, bev=(10.0, 0.0)), obs(2, 4, bev=(20.0, 0.0))]},
+        {"frame_idx": 8, "observations": [obs(3, 2, bev=(300.0, 0.0))]},
+        {"frame_idx": 9, "observations": [obs(1, 5, reid=B, bev=(9000.0, 0.0))]},
+    ]
+
+
+@pytest.mark.parametrize("mode", ["none", "reid", "bev", "reid_bev"])
+def test_recording_events_does_not_change_association(mode):
+    params = {"min_tracklet_frames": 1, "max_speed": 100.0, "fps": 2.0}
+    events: list = []
+    assert associate_stream(_handover_stream(), mode, params) == \
+        associate_stream(_handover_stream(), mode, params, events=events)
+    assert len(events) == 4
+
+
+def test_events_describe_simultaneous_and_after_gap_matches():
+    events: list = []
+    associate_stream(_handover_stream(), "bev", {"min_tracklet_frames": 1, "max_spatial_dist": 50.0,
+                                                 "max_speed": 100.0, "fps": 2.0}, events=events)
+    by_cam = {(e["camera_id"], e["local_track_id"]): e for e in events}
+    assert not by_cam[(1, 1)]["matched"]
+    simultaneous = by_cam[(2, 4)]
+    assert simultaneous["matched"] and simultaneous["simultaneous"] and simultaneous["gap_s"] == 0.0
+    after_gap = by_cam[(3, 2)]  # 3 s przerwy: bramka 50 + 100·3 = 350 cm; ostatnia pozycja tożsamości (20, 0)
+    assert after_gap["matched"] and not after_gap["simultaneous"]
+    assert after_gap["gap_s"] == pytest.approx(3.0)
+    assert after_gap["gate_cm"] == pytest.approx(350.0) and after_gap["dist_cm"] == pytest.approx(280.0)
+    assert not by_cam[(1, 5)]["matched"]
+
+
+def test_gate_summary_counts_and_bins():
+    from run_mtmc_diagnostics import gate_summary
+
+    events = [
+        {"matched": False},
+        {"matched": True, "simultaneous": True, "gap_s": 0.0, "dist_cm": 20.0, "gate_cm": 50.0},
+        {"matched": True, "simultaneous": False, "gap_s": 3.0, "dist_cm": 290.0, "gate_cm": 350.0},
+        {"matched": True, "simultaneous": False, "gap_s": 0.5, "dist_cm": 40.0, "gate_cm": 100.0},
+    ]
+    s = gate_summary(events, {"x_min": 0.0, "x_max": 300.0, "y_min": 0.0, "y_max": 400.0})
+    assert (s["decisions"], s["new_ids"], s["matched"]) == (4, 1, 3)
+    assert (s["matched_simultaneous"], s["matched_after_gap"]) == (1, 2)
+    assert s["gap_bins_after_gap"]["(0, 1] s"] == 1 and s["gap_bins_after_gap"]["(2.5, 5] s"] == 1
+    assert s["gate_over_roi_diagonal_pct_median"] == pytest.approx(45.0)
+
+
 def test_homography_maps_ground_points_back():
     K = np.array([[1000.0, 0, 960], [0, 1000.0, 540], [0, 0, 1]])
     rvec = np.array([1.8, 0.3, -0.2])

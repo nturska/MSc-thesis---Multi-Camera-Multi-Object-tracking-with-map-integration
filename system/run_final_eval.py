@@ -38,7 +38,15 @@ from src.experiment_runner import (
     set_reid,
 )
 from src.freeze import DEFAULT_FROZEN_PATH, check_final_lock, final_results_dir, load_frozen, write_manifest
-from src.protocol import ProtocolError, assert_data_ready, config_fingerprint, git_info, load_protocol, utc_now
+from src.protocol import (
+    ProtocolError,
+    assert_data_ready,
+    config_fingerprint,
+    git_info,
+    hardware_info,
+    load_protocol,
+    utc_now,
+)
 from src.selection import ablation_rows, ablation_table_tex, final_table_tex, pair_reid_ablation, summarize
 
 
@@ -126,6 +134,7 @@ def main(argv: list[str] | None = None) -> int:
         "started_at": utc_now(),
         "sequences": seqs,
         "git": git,
+        "hardware": hardware_info(),
         "frozen_commit": frozen["provenance"]["git"]["commit"],
         "attempts": [*attempts, {"started_at": utc_now(), "reason": args.reason}],
     }

@@ -1,0 +1,224 @@
+{
+  "tune__yolov8m__TrackTrack__conf0.05__reid-osnet__f97a8d49": {
+    "frames": 3012,
+    "n_files": 4,
+    "det_ms": 10.73,
+    "motion_ms": 39.85,
+    "sct_ms": 29.93,
+    "reid_ms": 0.01,
+    "proc_ms": 80.52,
+    "proc_fps": 12.42,
+    "hardware": "brak (przebieg sprzed zapisu sprzętu)",
+    "per_file": {
+      "MOT17-02-FRCNN_cam1": {
+        "frames": 600,
+        "n_files": 1,
+        "det_ms": 11.35,
+        "motion_ms": 53.38,
+        "sct_ms": 29.62,
+        "reid_ms": 0.01,
+        "proc_ms": 94.36,
+        "proc_fps": 10.6
+      },
+      "MOT17-04-FRCNN_cam1": {
+        "frames": 1050,
+        "n_files": 1,
+        "det_ms": 10.77,
+        "motion_ms": 44.55,
+        "sct_ms": 33.82,
+        "reid_ms": 0.02,
+        "proc_ms": 89.16,
+        "proc_fps": 11.22
+      },
+      "MOT17-05-FRCNN_cam1": {
+        "frames": 837,
+        "n_files": 1,
+        "det_ms": 9.92,
+        "motion_ms": 14.86,
+        "sct_ms": 24.61,
+        "reid_ms": 0.01,
+        "proc_ms": 49.4,
+        "proc_fps": 20.24
+      },
+      "MOT17-09-FRCNN_cam1": {
+        "frames": 525,
+        "n_files": 1,
+        "det_ms": 11.25,
+        "motion_ms": 54.82,
+        "sct_ms": 30.96,
+        "reid_ms": 0.01,
+        "proc_ms": 97.04,
+        "proc_fps": 10.31
+      }
+    }
+  },
+  "final__yolov8m__TrackTrack__conf0.05__reid-osnet__f97a8d49": {
+    "frames": 2304,
+    "n_files": 3,
+    "det_ms": 11.03,
+    "motion_ms": 92.26,
+    "sct_ms": 30.76,
+    "reid_ms": 0.01,
+    "proc_ms": 134.06,
+    "proc_fps": 7.46,
+    "hardware": "brak (przebieg sprzed zapisu sprzętu)",
+    "per_file": {
+      "MOT17-10-FRCNN_cam1": {
+        "frames": 654,
+        "n_files": 1,
+        "det_ms": 10.96,
+        "motion_ms": 91.82,
+        "sct_ms": 31.59,
+        "reid_ms": 0.01,
+        "proc_ms": 134.38,
+        "proc_fps": 7.44
+      },
+      "MOT17-11-FRCNN_cam1": {
+        "frames": 900,
+        "n_files": 1,
+        "det_ms": 11.1,
+        "motion_ms": 96.58,
+        "sct_ms": 32.17,
+        "reid_ms": 0.01,
+        "proc_ms": 139.86,
+        "proc_fps": 7.15
+      },
+      "MOT17-13-FRCNN_cam1": {
+        "frames": 750,
+        "n_files": 1,
+        "det_ms": 11.01,
+        "motion_ms": 87.47,
+        "sct_ms": 28.34,
+        "reid_ms": 0.01,
+        "proc_ms": 126.83,
+        "proc_fps": 7.88
+      }
+    }
+  },
+  "final__yolov8m__TrackTrack__conf0.05__reid-none__cee63960": {
+    "frames": 2304,
+    "n_files": 3,
+    "det_ms": 11.8,
+    "motion_ms": 93.45,
+    "sct_ms": 15.3,
+    "reid_ms": 0.01,
+    "proc_ms": 120.56,
+    "proc_fps": 8.29,
+    "hardware": "brak (przebieg sprzed zapisu sprzętu)",
+    "per_file": {
+      "MOT17-10-FRCNN_cam1": {
+        "frames": 654,
+        "n_files": 1,
+        "det_ms": 12.14,
+        "motion_ms": 93.44,
+        "sct_ms": 16.02,
+        "reid_ms": 0.01,
+        "proc_ms": 121.61,
+        "proc_fps": 8.22
+      },
+      "MOT17-11-FRCNN_cam1": {
+        "frames": 900,
+        "n_files": 1,
+        "det_ms": 11.86,
+        "motion_ms": 97.8,
+        "sct_ms": 15.88,
+        "reid_ms": 0.01,
+        "proc_ms": 125.55,
+        "proc_fps": 7.96
+      },
+      "MOT17-13-FRCNN_cam1": {
+        "frames": 750,
+        "n_files": 1,
+        "det_ms": 11.43,
+        "motion_ms": 88.24,
+        "sct_ms": 13.98,
+        "reid_ms": 0.01,
+        "proc_ms": 113.66,
+        "proc_fps": 8.8
+      }
+    }
+  },
+  "mtmc/extract_final_eval": {
+    "frames": 1400,
+    "n_files": 7,
+    "det_ms": 17.48,
+    "motion_ms": 59.65,
+    "sct_ms": 39.38,
+    "reid_ms": 121.53,
+    "proc_ms": 238.04,
+    "proc_fps": 4.2,
+    "hardware": "brak (przebieg sprzed zapisu sprzętu)",
+    "per_file": {
+      "WILDTRACK_cam1": {
+        "frames": 200,
+        "n_files": 1,
+        "det_ms": 17.7,
+        "motion_ms": 61.42,
+        "sct_ms": 38.45,
+        "reid_ms": 109.6,
+        "proc_ms": 227.17,
+        "proc_fps": 4.4
+      },
+      "WILDTRACK_cam2": {
+        "frames": 200,
+        "n_files": 1,
+        "det_ms": 17.01,
+        "motion_ms": 59.25,
+        "sct_ms": 40.81,
+        "reid_ms": 137.53,
+        "proc_ms": 254.6,
+        "proc_fps": 3.93
+      },
+      "WILDTRACK_cam3": {
+        "frames": 200,
+        "n_files": 1,
+        "det_ms": 17.78,
+        "motion_ms": 58.46,
+        "sct_ms": 39.23,
+        "reid_ms": 123.42,
+        "proc_ms": 238.89,
+        "proc_fps": 4.19
+      },
+      "WILDTRACK_cam4": {
+        "frames": 200,
+        "n_files": 1,
+        "det_ms": 17.61,
+        "motion_ms": 63.38,
+        "sct_ms": 38.47,
+        "reid_ms": 102.19,
+        "proc_ms": 221.65,
+        "proc_fps": 4.51
+      },
+      "WILDTRACK_cam5": {
+        "frames": 200,
+        "n_files": 1,
+        "det_ms": 17.4,
+        "motion_ms": 59.26,
+        "sct_ms": 41.7,
+        "reid_ms": 151.81,
+        "proc_ms": 270.17,
+        "proc_fps": 3.7
+      },
+      "WILDTRACK_cam6": {
+        "frames": 200,
+        "n_files": 1,
+        "det_ms": 17.73,
+        "motion_ms": 53.41,
+        "sct_ms": 37.88,
+        "reid_ms": 103.71,
+        "proc_ms": 212.73,
+        "proc_fps": 4.7
+      },
+      "WILDTRACK_cam7": {
+        "frames": 200,
+        "n_files": 1,
+        "det_ms": 17.12,
+        "motion_ms": 62.39,
+        "sct_ms": 39.08,
+        "reid_ms": 122.42,
+        "proc_ms": 241.01,
+        "proc_fps": 4.15
+      }
+    }
+  }
+}
