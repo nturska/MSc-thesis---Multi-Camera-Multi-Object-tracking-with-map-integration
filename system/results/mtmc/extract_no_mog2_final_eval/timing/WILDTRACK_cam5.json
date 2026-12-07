@@ -1,0 +1,22 @@
+{
+  "frames": 200,
+  "read_s": 7.226424334105104,
+  "det_s": 4.215292894979939,
+  "motion_s": 0.00013225222937762737,
+  "sct_s": 8.130463254172355,
+  "reid_s": 30.62219097558409,
+  "hardware": {
+    "hostname": "serwer-gpu2",
+    "os": "Linux-6.8.0-149-generic-x86_64-with-glibc2.39",
+    "cpu": "AMD EPYC 7F72 24-Core Processor",
+    "cpu_count": 48,
+    "ram_gb": 251.5,
+    "torch_device": "cuda",
+    "gpu": "NVIDIA RTX 5000 Ada Generation",
+    "gpu_count": 4,
+    "gpu_memory_gb": 31.5,
+    "cuda": "13.0",
+    "cudnn": 92400,
+    "nvidia_driver": "595.99.02"
+  }
+}

@@ -1,0 +1,14 @@
+\begin{table}[htbp]
+  \centering
+  \caption{Ablacja walidacji detekcji maską MOG2 dla końcowego systemu WILDTRACK (Re-ID + BEV, klatki 201--400, progi z~pierwotnego strojenia, $v_{\max}$ = 200~cm/s). Czas -- średnia ważona liczbą klatek na kamerę. Źródło: opracowanie własne.}
+  \label{tab:mtmc_mog2}
+  \small
+  \begin{tabular}{lrrrrrrr}
+    \toprule
+    Wariant & IDF1 & HOTA & AssA & IDSW & MOG2 [ms] & Razem [ms] & FPS \\
+    \midrule
+    z MOG2 & 39,48 & 26,40 & 23,79 & 442 & 59,7 & 238,0 & 4,2 \\
+    bez MOG2 & 38,68 & 26,20 & 23,38 & 456 & 0,0 & 189,4 & 5,3 \\
+    \bottomrule
+  \end{tabular}
+\end{table}

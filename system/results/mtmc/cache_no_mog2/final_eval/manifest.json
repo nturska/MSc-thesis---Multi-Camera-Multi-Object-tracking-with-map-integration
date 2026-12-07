@@ -1,0 +1,202 @@
+{
+  "split": "final_eval",
+  "frame_range": [
+    201,
+    400
+  ],
+  "smoke": false,
+  "motion_validation_enabled": false,
+  "observations_sha256": "5ade0b48f1cc9d13d19f432e6363006f7a16175c41e24a0b9f924ee16870f6f9",
+  "source_config": "configs/frozen/frozen_config.yaml",
+  "frozen_id": "f97a8d493175",
+  "frozen_config_sha": "f97a8d49317586a4e9443b1e76075d312189b6c87820ec18af1a9c98c38e5815",
+  "extract_config_sha": "9295216cd0ecfacc993cf9fde5824e8b68bff53b029b2986a44971f05e553272",
+  "protocol_sha256": "aee1f75680df1c78df38547b202fa9042512daea7fd3b174fef00f743e3e51c7",
+  "git": {
+    "commit": "b57889a005db490c6660cf4883db0414a7d622da",
+    "branch": "main",
+    "dirty": false,
+    "dirty_files": [],
+    "trackeval_commit": "12c8791b303e0a0b50f753af204249e622d0281a"
+  },
+  "packages": {
+    "python": "3.10.21",
+    "ultralytics": "8.4.145",
+    "torch": "2.14.0",
+    "numpy": "2.2.6",
+    "opencv-python": "5.0.0.93",
+    "scipy": "1.15.3"
+  },
+  "hardware": {
+    "hostname": "serwer-gpu2",
+    "os": "Linux-6.8.0-149-generic-x86_64-with-glibc2.39",
+    "cpu": "AMD EPYC 7F72 24-Core Processor",
+    "cpu_count": 48,
+    "ram_gb": 251.5,
+    "torch_device": "cuda",
+    "gpu": "NVIDIA RTX 5000 Ada Generation",
+    "gpu_count": 4,
+    "gpu_memory_gb": 31.5,
+    "cuda": "13.0",
+    "cudnn": 92400,
+    "nvidia_driver": "595.99.02"
+  },
+  "timing_per_camera": {
+    "WILDTRACK_cam1": {
+      "frames": 200,
+      "read_s": 7.463859253562987,
+      "det_s": 4.2512168067041785,
+      "motion_s": 0.00013696146197617054,
+      "sct_s": 7.5134940759744495,
+      "reid_s": 23.21625306480564,
+      "hardware": {
+        "hostname": "serwer-gpu2",
+        "os": "Linux-6.8.0-149-generic-x86_64-with-glibc2.39",
+        "cpu": "AMD EPYC 7F72 24-Core Processor",
+        "cpu_count": 48,
+        "ram_gb": 251.5,
+        "torch_device": "cuda",
+        "gpu": "NVIDIA RTX 5000 Ada Generation",
+        "gpu_count": 4,
+        "gpu_memory_gb": 31.5,
+        "cuda": "13.0",
+        "cudnn": 92400,
+        "nvidia_driver": "595.99.02"
+      }
+    },
+    "WILDTRACK_cam2": {
+      "frames": 200,
+      "read_s": 7.17827967251651,
+      "det_s": 4.103896122658625,
+      "motion_s": 0.00013222522102296352,
+      "sct_s": 8.100299715064466,
+      "reid_s": 30.758609056239948,
+      "hardware": {
+        "hostname": "serwer-gpu2",
+        "os": "Linux-6.8.0-149-generic-x86_64-with-glibc2.39",
+        "cpu": "AMD EPYC 7F72 24-Core Processor",
+        "cpu_count": 48,
+        "ram_gb": 251.5,
+        "torch_device": "cuda",
+        "gpu": "NVIDIA RTX 5000 Ada Generation",
+        "gpu_count": 4,
+        "gpu_memory_gb": 31.5,
+        "cuda": "13.0",
+        "cudnn": 92400,
+        "nvidia_driver": "595.99.02"
+      }
+    },
+    "WILDTRACK_cam3": {
+      "frames": 200,
+      "read_s": 7.485057740006596,
+      "det_s": 4.295227934839204,
+      "motion_s": 0.0001345037017017603,
+      "sct_s": 8.27006071782671,
+      "reid_s": 27.144681866280735,
+      "hardware": {
+        "hostname": "serwer-gpu2",
+        "os": "Linux-6.8.0-149-generic-x86_64-with-glibc2.39",
+        "cpu": "AMD EPYC 7F72 24-Core Processor",
+        "cpu_count": 48,
+        "ram_gb": 251.5,
+        "torch_device": "cuda",
+        "gpu": "NVIDIA RTX 5000 Ada Generation",
+        "gpu_count": 4,
+        "gpu_memory_gb": 31.5,
+        "cuda": "13.0",
+        "cudnn": 92400,
+        "nvidia_driver": "595.99.02"
+      }
+    },
+    "WILDTRACK_cam4": {
+      "frames": 200,
+      "read_s": 7.289716232102364,
+      "det_s": 4.28999875090085,
+      "motion_s": 0.00014069932512938976,
+      "sct_s": 7.5142997545190156,
+      "reid_s": 21.56348895886913,
+      "hardware": {
+        "hostname": "serwer-gpu2",
+        "os": "Linux-6.8.0-149-generic-x86_64-with-glibc2.39",
+        "cpu": "AMD EPYC 7F72 24-Core Processor",
+        "cpu_count": 48,
+        "ram_gb": 251.5,
+        "torch_device": "cuda",
+        "gpu": "NVIDIA RTX 5000 Ada Generation",
+        "gpu_count": 4,
+        "gpu_memory_gb": 31.5,
+        "cuda": "13.0",
+        "cudnn": 92400,
+        "nvidia_driver": "595.99.02"
+      }
+    },
+    "WILDTRACK_cam5": {
+      "frames": 200,
+      "read_s": 7.226424334105104,
+      "det_s": 4.215292894979939,
+      "motion_s": 0.00013225222937762737,
+      "sct_s": 8.130463254172355,
+      "reid_s": 30.62219097558409,
+      "hardware": {
+        "hostname": "serwer-gpu2",
+        "os": "Linux-6.8.0-149-generic-x86_64-with-glibc2.39",
+        "cpu": "AMD EPYC 7F72 24-Core Processor",
+        "cpu_count": 48,
+        "ram_gb": 251.5,
+        "torch_device": "cuda",
+        "gpu": "NVIDIA RTX 5000 Ada Generation",
+        "gpu_count": 4,
+        "gpu_memory_gb": 31.5,
+        "cuda": "13.0",
+        "cudnn": 92400,
+        "nvidia_driver": "595.99.02"
+      }
+    },
+    "WILDTRACK_cam6": {
+      "frames": 200,
+      "read_s": 7.153327462729067,
+      "det_s": 4.3506615904625505,
+      "motion_s": 0.00013929489068686962,
+      "sct_s": 7.351474677678198,
+      "reid_s": 20.6868841687683,
+      "hardware": {
+        "hostname": "serwer-gpu2",
+        "os": "Linux-6.8.0-149-generic-x86_64-with-glibc2.39",
+        "cpu": "AMD EPYC 7F72 24-Core Processor",
+        "cpu_count": 48,
+        "ram_gb": 251.5,
+        "torch_device": "cuda",
+        "gpu": "NVIDIA RTX 5000 Ada Generation",
+        "gpu_count": 4,
+        "gpu_memory_gb": 31.5,
+        "cuda": "13.0",
+        "cudnn": 92400,
+        "nvidia_driver": "595.99.02"
+      }
+    },
+    "WILDTRACK_cam7": {
+      "frames": 200,
+      "read_s": 7.171842412324622,
+      "det_s": 4.329385310644284,
+      "motion_s": 0.0001328487414866686,
+      "sct_s": 7.601973934099078,
+      "reid_s": 26.826030232710764,
+      "hardware": {
+        "hostname": "serwer-gpu2",
+        "os": "Linux-6.8.0-149-generic-x86_64-with-glibc2.39",
+        "cpu": "AMD EPYC 7F72 24-Core Processor",
+        "cpu_count": 48,
+        "ram_gb": 251.5,
+        "torch_device": "cuda",
+        "gpu": "NVIDIA RTX 5000 Ada Generation",
+        "gpu_count": 4,
+        "gpu_memory_gb": 31.5,
+        "cuda": "13.0",
+        "cudnn": 92400,
+        "nvidia_driver": "595.99.02"
+      }
+    }
+  },
+  "wall_time_s": 62.4,
+  "created_at": "2026-12-07T10:10:32+00:00"
+}

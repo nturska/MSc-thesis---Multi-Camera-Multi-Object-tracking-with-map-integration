@@ -1,0 +1,82 @@
+selection:
+  metric: MTMC_IDF1
+  tie_break:
+  - MTMC_HOTA
+vmax_grid_cm_s:
+- 0.0
+- 50.0
+- 100.0
+- 140.0
+- 200.0
+note: Dodatkowe strojenie wcześniej pominiętego parametru v_max przy zamrożonych progach
+  d_BEV,max / d_wyg,max z pierwotnego selected.yaml. Nie zastępuje pierwotnej oceny
+  z v_max = 200 cm/s.
+frame_range:
+- 1
+- 200
+modes:
+  bev:
+    params:
+      max_spatial_dist: 150.0
+      max_speed: 0.0
+    max_speed: 0.0
+    tuning:
+      MTMC_IDF1: 30.0717
+      MTMC_HOTA: 19.3813
+      MTMC_AssA: 16.6969
+      MTMC_DetA: 22.6206
+      MTMC_MOTA: 20.6122
+      MTMC_IDSW: 514
+      MTMC_IDs: 192
+      GT_IDs: 199
+      SCT_IDF1: 39.637
+      SCT_HOTA: 29.9381
+      SCT_AssA: 39.8162
+      SCT_DetA: 22.7647
+      SCT_MOTA: 22.02
+      SCT_IDSW: 244
+      handover_events: 649
+      handover_acc: 40.83
+      cross_cam_pairs: 5178
+      cross_cam_consistency: 43.45
+      ids_per_person: 3.277
+      assoc_ms_per_frame: 1.409
+  reid_bev:
+    params:
+      max_spatial_dist: 75.0
+      max_speed: 0.0
+      max_visual_cost: 0.4
+    max_speed: 0.0
+    tuning:
+      MTMC_IDF1: 28.0909
+      MTMC_HOTA: 18.5912
+      MTMC_AssA: 15.3273
+      MTMC_DetA: 22.7451
+      MTMC_MOTA: 20.4088
+      MTMC_IDSW: 553
+      MTMC_IDs: 360
+      GT_IDs: 199
+      SCT_IDF1: 40.5589
+      SCT_HOTA: 30.3221
+      SCT_AssA: 40.8435
+      SCT_DetA: 22.7733
+      SCT_MOTA: 22.02
+      SCT_IDSW: 244
+      handover_events: 649
+      handover_acc: 27.73
+      cross_cam_pairs: 5178
+      cross_cam_consistency: 34.4
+      ids_per_person: 3.757
+      assoc_ms_per_frame: 2.089
+provenance:
+  protocol_sha256: aee1f75680df1c78df38547b202fa9042512daea7fd3b174fef00f743e3e51c7
+  observations_sha256: 87be2b05e7c927cc53b755808ad083f7c6815c0df522e4b93a564fe362cac347
+  selected_yaml_sha256: f8e0219cbf8fdcb1fdd58005f92cac0356830c01d31c306179d5656a2b31b0ff
+  grid_csv_sha256: 2e86e77a4ed40b78bd102c18671378da4944234ab77b415b5876a1f883a54226
+  git:
+    commit: b57889a005db490c6660cf4883db0414a7d622da
+    branch: main
+    dirty: false
+    dirty_files: []
+    trackeval_commit: 12c8791b303e0a0b50f753af204249e622d0281a
+  created_at: '2026-12-07T10:05:04+00:00'
