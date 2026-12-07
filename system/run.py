@@ -34,6 +34,7 @@ Dostępne komendy (w kolejności typowego przepływu pracy):
     wildtrack-calibrate       Homografie obraz -> plan terenu z oficjalnej kalibracji + błąd rzutu
     mtmc-ablation             Ablacja asocjacji globalnej: extract / tune / final-eval / all
     mtmc-diagnostics          Zdarzenia przypisań Global ID, analiza bramki po przerwie, rysunki BEV i przekazań
+    mtmc-followup             Dodatkowe eksperymenty: strojenie v_max, ocena po v_max, ablacja MOG2
 
   Raporty do pracy
     timing-report             Czas etapów potoku (ms/klatkę ważone liczbą klatek) + sprzęt
@@ -98,6 +99,7 @@ COMMANDS: dict[str, list[str]] = {
     "wildtrack-calibrate": [sys.executable, "-m", "src.wildtrack_geometry"],
     "mtmc-ablation": [sys.executable, str(ROOT / "run_mtmc_ablation.py")],
     "mtmc-diagnostics": [sys.executable, str(ROOT / "run_mtmc_diagnostics.py")],
+    "mtmc-followup": [sys.executable, str(ROOT / "run_mtmc_followup.py")],
     "timing-report": [sys.executable, str(ROOT / "report_timing.py")],
     "effective-config": [sys.executable, str(ROOT / "report_effective_config.py")],
     "verify-thesis": [sys.executable, str(ROOT / "verify_thesis_numbers.py")],

@@ -144,7 +144,7 @@ def table_tex(report: dict[str, Any]) -> str:
         r" trackera faktycznie czytane przez jego implementację (łącznie z~wartościami domyślnymi i~progami"
         r" przejętymi ze wspólnej sekcji \texttt{botsort}). Źródło: opracowanie własne.}",
         r"  \label{tab:konfiguracja_efektywna}",
-        r"  \begin{tabular}{lp{0.6\textwidth}}",
+        r"  \begin{tabular}{l>{\raggedright\arraybackslash}p{0.6\textwidth}}",
         r"    \toprule",
         r"    Parametr & Wartość \\",
         r"    \midrule",

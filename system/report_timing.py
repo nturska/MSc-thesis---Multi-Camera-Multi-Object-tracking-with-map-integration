@@ -35,6 +35,20 @@ DEFAULT_RUNS = [
     "mtmc/extract_final_eval",
 ]
 STAGES = ("det", "motion", "sct", "reid")
+LABELS = {
+    "tune__yolov8m__TrackTrack__conf0.05__reid-osnet": "MOT17 strojenie, OSNet",
+    "tune__yolov8m__TrackTrack__conf0.05__reid-none": "MOT17 strojenie, bez Re-ID",
+    "final__yolov8m__TrackTrack__conf0.05__reid-osnet": "MOT17 ewaluacja końcowa, OSNet",
+    "final__yolov8m__TrackTrack__conf0.05__reid-none": "MOT17 ewaluacja końcowa, bez Re-ID",
+    "mtmc/extract_final_eval": "WILDTRACK 201--400, 7 kamer",
+}
+
+
+def display_label(run_label: str) -> str:
+    for prefix, text in LABELS.items():
+        if run_label.startswith(prefix):
+            return text
+    return run_label.replace("_", r"\_")
 
 
 def load_run(run_dir: Path) -> list[dict[str, Any]]:
@@ -76,9 +90,11 @@ def table_tex(rows: list[tuple[str, dict[str, Any]]]) -> str:
     lines = [
         r"\begin{table}[htbp]",
         r"  \centering",
-        r"  \caption{Średni czas etapów potoku na klatkę jednej kamery [ms], ważony liczbą klatek, bez ładowania"
-        r" modeli i~odczytu klatki. SCT obejmuje ekstrakcję cech wewnątrz trackera; Re-ID/BEV -- drugą ekstrakcję"
-        r" cech i~rzut na plan dla asocjacji globalnej. Źródło: opracowanie własne.}",
+        r"  \caption{Średni czas etapów potoku TrackTrack + YOLOv8m ($conf = 0{,}05$) na klatkę jednej kamery [ms],"
+        r" ważony liczbą klatek (suma czasu / suma klatek), bez ładowania modeli i~odczytu klatki z~dysku."
+        r" SCT obejmuje ekstrakcję cech OSNet wewnątrz trackera. Re-ID/BEV -- druga ekstrakcja cech i~rzut na"
+        r" plan dla asocjacji globalnej (tylko potok wielokamerowy). FPS $= 1000/\text{Razem}$."
+        r" Źródło: opracowanie własne.}",
         r"  \label{tab:czas_etapow}",
         r"  \begin{tabular}{lrrrrrr}",
         r"    \toprule",
@@ -86,10 +102,10 @@ def table_tex(rows: list[tuple[str, dict[str, Any]]]) -> str:
         r"    \midrule",
     ]
     for label, s in rows:
-        label_tex = label.replace("_", r"\_")
+        label_tex = display_label(label)
         lines.append(
             f"    {label_tex} & {_fmt(s['det_ms'])} & {_fmt(s['motion_ms'])} & {_fmt(s['sct_ms'])} & "
-            f"{_fmt(s['reid_ms'])} & {_fmt(s['proc_ms'])} & {_fmt(s['proc_fps'])} \\\\"
+            f"{_fmt(s['reid_ms'] if s['reid_ms'] >= 0.1 else None)} & {_fmt(s['proc_ms'])} & {_fmt(s['proc_fps'])} \\\\"
         )
     lines += [r"    \bottomrule", r"  \end{tabular}", r"\end{table}", ""]
     return "\n".join(lines)

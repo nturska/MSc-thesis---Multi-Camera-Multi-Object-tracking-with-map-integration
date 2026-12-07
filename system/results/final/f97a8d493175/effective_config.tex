@@ -1,15 +1,15 @@
 \begin{table}[htbp]
   \centering
-  \caption{Parametry zamrożonej konfiguracji odczytane z~obiektów detektora i~trackera (wartości faktycznie użyte, łącznie z~domyślnymi). Źródło: opracowanie własne.}
+  \caption{Parametry zamrożonej konfiguracji: wagi detektora i~ekstraktora cech oraz pola konfiguracji trackera faktycznie czytane przez jego implementację (łącznie z~wartościami domyślnymi i~progami przejętymi ze wspólnej sekcji \texttt{botsort}). Źródło: opracowanie własne.}
   \label{tab:konfiguracja_efektywna}
-  \begin{tabular}{ll}
+  \begin{tabular}{l>{\raggedright\arraybackslash}p{0.6\textwidth}}
     \toprule
     Parametr & Wartość \\
     \midrule
     Detektor & \texttt{yolov8m.pt}, klasa [0], conf = 0.05, NMS IoU = 0.5 \\
     Wagi detektora (SHA-256) & \texttt{5d4a90cdc7a21786…} \\
     Ekstraktor cech & \texttt{osnet\_x1\_0}, wektor 512, wejście 256$\times$128 \\
-    Plik wag & \texttt{osnet\_x1\_0\_msmt17\_combineall\_256x128\_amsgrad\_ep150\_stp60\_lr0.0015\_b64\_fb10\_softmax\_labelsmooth\_flip\_jitter.pth} \\
+    Plik wag & \path{osnet_x1_0_msmt17_combineall_256x128_amsgrad_ep150_stp60_lr0.0015_b64_fb10_softmax_labelsmooth_flip_jitter.pth} \\
     Wagi ekstraktora (SHA-256) & \texttt{48df972f72887b95…} \\
     Tracker SCT & TrackTrack (\texttt{TRACKTRACK}), enkoder: \texttt{UltralyticsReIDBridge} \\
     \texttt{angle\_weight} & 0.05 \\
@@ -17,9 +17,7 @@
     \texttt{gmc\_method} & sparseOptFlow \\
     \texttt{iou\_weight} & 0.5 \\
     \texttt{lost\_match\_thr} & 0.0 \\
-    \texttt{match\_thr} & 0.8 \\
     \texttt{match\_thresh} & 0.8 \\
-    \texttt{max\_time\_lost} & 60 \\
     \texttt{min\_track\_len} & 3 \\
     \texttt{new\_track\_thresh} & 0.7 \\
     \texttt{penalty\_p} & 0.3 \\

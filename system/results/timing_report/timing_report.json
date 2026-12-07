@@ -52,6 +52,59 @@
       }
     }
   },
+  "tune__yolov8m__TrackTrack__conf0.05__reid-none__cee63960": {
+    "frames": 3012,
+    "n_files": 4,
+    "det_ms": 11.3,
+    "motion_ms": 40.6,
+    "sct_ms": 12.75,
+    "reid_ms": 0.01,
+    "proc_ms": 64.66,
+    "proc_fps": 15.47,
+    "hardware": "brak (przebieg sprzed zapisu sprzętu)",
+    "per_file": {
+      "MOT17-02-FRCNN_cam1": {
+        "frames": 600,
+        "n_files": 1,
+        "det_ms": 11.57,
+        "motion_ms": 53.91,
+        "sct_ms": 12.99,
+        "reid_ms": 0.01,
+        "proc_ms": 78.48,
+        "proc_fps": 12.74
+      },
+      "MOT17-04-FRCNN_cam1": {
+        "frames": 1050,
+        "n_files": 1,
+        "det_ms": 11.71,
+        "motion_ms": 46.01,
+        "sct_ms": 15.74,
+        "reid_ms": 0.02,
+        "proc_ms": 73.48,
+        "proc_fps": 13.61
+      },
+      "MOT17-05-FRCNN_cam1": {
+        "frames": 837,
+        "n_files": 1,
+        "det_ms": 10.33,
+        "motion_ms": 14.88,
+        "sct_ms": 8.05,
+        "reid_ms": 0.01,
+        "proc_ms": 33.27,
+        "proc_fps": 30.06
+      },
+      "MOT17-09-FRCNN_cam1": {
+        "frames": 525,
+        "n_files": 1,
+        "det_ms": 11.71,
+        "motion_ms": 55.57,
+        "sct_ms": 13.99,
+        "reid_ms": 0.01,
+        "proc_ms": 81.28,
+        "proc_fps": 12.3
+      }
+    }
+  },
   "final__yolov8m__TrackTrack__conf0.05__reid-osnet__f97a8d49": {
     "frames": 2304,
     "n_files": 3,

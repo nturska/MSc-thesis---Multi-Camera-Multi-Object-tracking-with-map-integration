@@ -507,6 +507,9 @@ INPUT ./tresc_pracy.tex
 INPUT tresc_pracy.tex
 INPUT ./rysunki/background-substraction.jpg
 INPUT ./rysunki/background-substraction.jpg
+INPUT ./system/results/timing_report/timing_table.tex
+INPUT ./system/results/timing_report/timing_table.tex
+INPUT system/results/timing_report/timing_table.tex
 INPUT /usr/local/texlive/2026/texmf-dist/fonts/tfm/public/amsfonts/cmextra/cmex7.tfm
 INPUT /usr/local/texlive/2026/texmf-dist/fonts/tfm/public/amsfonts/cmextra/cmex7.tfm
 INPUT /usr/local/texlive/2026/texmf-dist/fonts/tfm/public/amsfonts/symbols/msam10.tfm
@@ -518,6 +521,9 @@ INPUT /usr/local/texlive/2026/texmf-dist/fonts/tfm/public/amsfonts/symbols/msbm5
 INPUT /usr/local/texlive/2026/texmf-dist/fonts/tfm/public/esint/esint10.tfm
 INPUT /usr/local/texlive/2026/texmf-dist/fonts/tfm/public/esint/esint10.tfm
 INPUT /usr/local/texlive/2026/texmf-dist/fonts/tfm/public/esint/esint10.tfm
+INPUT ./system/results/final/f97a8d493175/effective_config.tex
+INPUT ./system/results/final/f97a8d493175/effective_config.tex
+INPUT system/results/final/f97a8d493175/effective_config.tex
 INPUT /usr/local/texlive/2026/texmf-dist/tex/generic/pgf/frontendlayer/tikz/libraries/tikzlibrarypositioning.code.tex
 INPUT /usr/local/texlive/2026/texmf-dist/tex/generic/pgf/frontendlayer/tikz/libraries/tikzlibrarypositioning.code.tex
 INPUT /usr/local/texlive/2026/texmf-dist/fonts/tfm/public/cm/cmr9.tfm
@@ -533,6 +539,16 @@ INPUT system/results/mtmc/tuning/tuning_table.tex
 INPUT ./system/results/mtmc/final/final_table.tex
 INPUT ./system/results/mtmc/final/final_table.tex
 INPUT system/results/mtmc/final/final_table.tex
+INPUT ./rysunki/mtmc_bev_trajektorie.png
+INPUT ./rysunki/mtmc_bev_trajektorie.png
+INPUT ./rysunki/mtmc_przejscie_c5_c6.jpg
+INPUT ./rysunki/mtmc_przejscie_c5_c6.jpg
+INPUT ./system/results/mtmc/diagnostics/gate_summary.tex
+INPUT ./system/results/mtmc/diagnostics/gate_summary.tex
+INPUT system/results/mtmc/diagnostics/gate_summary.tex
+INPUT ./system/results/mtmc/diagnostics/gate_sensitivity.tex
+INPUT ./system/results/mtmc/diagnostics/gate_sensitivity.tex
+INPUT system/results/mtmc/diagnostics/gate_sensitivity.tex
 INPUT ./symbole.tex
 INPUT ./symbole.tex
 INPUT ./symbole.tex

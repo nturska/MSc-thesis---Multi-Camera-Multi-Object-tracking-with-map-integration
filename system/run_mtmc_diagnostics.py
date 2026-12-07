@@ -15,6 +15,7 @@ w `results/mtmc/tuning/selected.yaml` i zapisuje w `results/mtmc/diagnostics/`:
 Użycie:
     python run.py mtmc-diagnostics
     python run.py mtmc-diagnostics --no-sensitivity --no-figures
+    python run.py mtmc-diagnostics --tables-only     # tylko .tex z zapisanych wyników
 """
 
 from __future__ import annotations
@@ -111,28 +112,73 @@ def _fmt(v: Any, digits: int = 1) -> str:
     return "--" if v is None else (str(v) if isinstance(v, int) else f"{float(v):.{digits}f}".replace(".", ","))
 
 
+def _med_p90(q: dict[str, Any], digits: int) -> str:
+    return f"{_fmt(q['median'], digits)} ({_fmt(q['p90'], digits)})"
+
+
 def summary_tex(summary: dict[str, dict[str, Any]], labels: dict[str, str]) -> str:
     lines = [
         r"\begin{table}[htbp]",
         r"  \centering",
-        r"  \caption{Dopasowania trackletów do istniejących Global ID na zakresie ewaluacji końcowej WILDTRACK:"
-        r" równoczesne (tożsamość widoczna w~innej kamerze w~czasie trwania trackletu) i~po przerwie w~obserwacji."
-        r" $\Delta t$ i~szerokość bramki $d_{BEV,\max} + v_{\max}\Delta t$ -- mediana (90.~percentyl) dla dopasowań"
-        r" po przerwie. Źródło: opracowanie własne.}",
+        r"  \caption{Dopasowania trackletów do istniejących Global ID na zakresie ewaluacji końcowej WILDTRACK"
+        r" (klatki 201--400, progi z~tabeli~\ref{tab:mtmc_strojenie}). Równoczesne -- tożsamość była widoczna"
+        r" w~innej kamerze w~czasie trwania trackletu. Po przerwie -- tożsamość nie była w~tym czasie widoczna"
+        r" w~żadnej kamerze. $d$ -- odległość na planie między trackletem a~ostatnim położeniem tożsamości,"
+        r" $\Delta t$ -- przerwa, bramka -- $d_{BEV,\max} + v_{\max}\Delta t$ (wariant Re-ID bez BEV nie używa"
+        r" bramki). Wartości: mediana (90.~percentyl). Źródło: opracowanie własne.}",
         r"  \label{tab:mtmc_bramka}",
-        r"  \begin{tabular}{lrrrrr}",
+        r"  \small",
+        r"  \begin{tabular}{lrrrrrrr}",
         r"    \toprule",
-        r"    Wariant & Dopasowania & Równoczesne [\%] & Po przerwie & $\Delta t$ [s] & Bramka [cm] \\",
+        r"            & \multicolumn{3}{c}{Równoczesne} & \multicolumn{4}{c}{Po przerwie} \\",
+        r"    \cmidrule(lr){2-4} \cmidrule(lr){5-8}",
+        r"    Wariant & Liczba & [\%] & $d$ [cm] & Liczba & $\Delta t$ [s] & $d$ [cm] & Bramka [cm] \\",
         r"    \midrule",
     ]
     for mode, s in summary.items():
-        g, b = s["gap_s_after_gap"], s["gate_cm_after_gap"]
+        gate = "--" if mode == "reid" else _med_p90(s["gate_cm_after_gap"], 0)
         lines.append(
-            f"    {labels[mode]} & {s['matched']} & {_fmt(s['share_simultaneous_pct'])} & {s['matched_after_gap']} & "
-            f"{_fmt(g['median'])} ({_fmt(g['p90'])}) & {_fmt(b['median'], 0)} ({_fmt(b['p90'], 0)}) \\\\"
+            f"    {labels[mode]} & {s['matched_simultaneous']} & {_fmt(s['share_simultaneous_pct'])} & "
+            f"{_med_p90(s['dist_cm_simultaneous'], 0)} & {s['matched_after_gap']} & "
+            f"{_med_p90(s['gap_s_after_gap'], 1)} & {_med_p90(s['dist_cm_after_gap'], 0)} & {gate} \\\\"
         )
     lines += [r"    \bottomrule", r"  \end{tabular}", r"\end{table}", ""]
     return "\n".join(lines)
+
+
+def sensitivity_tex(rows: list[dict[str, Any]], labels: dict[str, str]) -> str:
+    lines = [
+        r"\begin{table}[htbp]",
+        r"  \centering",
+        r"  \caption{Wrażliwość asocjacji na składnik $v_{\max}\Delta t$ bramki przestrzennej: zakres strojenia"
+        r" WILDTRACK (klatki 1--200), progi $d_{BEV,\max}$ i~$d_{wyg,\max}$ wybrane w~strojeniu. Analiza wykonana"
+        r" po zamrożeniu progów; nie zmienia konfiguracji ocenionej na zakresie 201--400. IDF1, HOTA i~AssA --"
+        r" metryki wielokamerowe [\%], przejścia -- poprawność przejść między kamerami [\%] (199 osób)."
+        r" Źródło: opracowanie własne.}",
+        r"  \label{tab:mtmc_vmax}",
+        r"  \begin{tabular}{lrrrrrr}",
+        r"    \toprule",
+        r"    Wariant & $v_{\max}$ [cm/s] & IDF1 & HOTA & AssA & Liczba Global ID & Przejścia \\",
+        r"    \midrule",
+    ]
+    for r in rows:
+        lines.append(
+            f"    {labels[r['mode']]} & {float(r['max_speed']):.0f} & {_fmt(r['MTMC_IDF1'], 2)} & "
+            f"{_fmt(r['MTMC_HOTA'], 2)} & {_fmt(r['MTMC_AssA'], 2)} & {int(float(r['MTMC_IDs']))} & "
+            f"{_fmt(r['handover_acc'], 1)} \\\\"
+        )
+    lines += [r"    \bottomrule", r"  \end{tabular}", r"\end{table}", ""]
+    return "\n".join(lines)
+
+
+def write_tables(labels: dict[str, str]) -> None:
+    doc = yaml.safe_load((DIAG_DIR / "gate_summary.yaml").read_text(encoding="utf-8"))
+    (DIAG_DIR / "gate_summary.tex").write_text(summary_tex(doc["summary"]["final_eval"], labels), encoding="utf-8")
+    sens_csv = DIAG_DIR / "gate_sensitivity.csv"
+    if sens_csv.is_file():
+        with open(sens_csv, newline="", encoding="utf-8") as f:
+            rows = list(csv.DictReader(f))
+        (DIAG_DIR / "gate_sensitivity.tex").write_text(sensitivity_tex(rows, labels), encoding="utf-8")
 
 
 def run_sensitivity(protocol, params_by_mode: dict[str, dict[str, Any]], smoke: bool) -> list[dict[str, Any]]:
@@ -230,10 +276,17 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--smoke", action="store_true", help="Strumienie z results/mtmc/smoke")
     parser.add_argument("--no-sensitivity", action="store_true", help="Bez porównania bramki stałej i rosnącej")
     parser.add_argument("--no-figures", action="store_true")
+    parser.add_argument("--tables-only", action="store_true",
+                        help="Tylko tabele .tex z zapisanych gate_summary.yaml i gate_sensitivity.csv")
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 
     from run_mtmc_ablation import MODE_LABELS
+
+    if args.tables_only:
+        write_tables(MODE_LABELS)
+        logging.info("✓ tabele w %s", DIAG_DIR)
+        return 0
 
     protocol = load_protocol()
     params_by_mode = selected_params(protocol, args.smoke)
@@ -257,7 +310,6 @@ def main(argv: list[str] | None = None) -> int:
 
     doc = {"association_fixed": protocol["association_fixed"], "roi": protocol["roi"], "summary": summaries}
     (DIAG_DIR / "gate_summary.yaml").write_text(yaml.safe_dump(doc, sort_keys=False, allow_unicode=True), encoding="utf-8")
-    (DIAG_DIR / "gate_summary.tex").write_text(summary_tex(summaries["final_eval"], MODE_LABELS), encoding="utf-8")
 
     if not args.no_sensitivity:
         logging.info("Analiza dodatkowa (zakres strojenia): bramka stała vs rosnąca")
@@ -266,6 +318,7 @@ def main(argv: list[str] | None = None) -> int:
             writer = csv.DictWriter(f, fieldnames=list(sens[0]))
             writer.writeheader()
             writer.writerows(sens)
+    write_tables(MODE_LABELS)
 
     if not args.no_figures and final_rows is not None:
         bev_figure(final_stream, final_rows, protocol, DIAG_DIR / "bev_trajectories.png")

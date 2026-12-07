@@ -318,6 +318,7 @@ def tuning_table_tex(best: dict[str, dict[str, Any]]) -> str:
         r"  \centering",
         r"  \caption{Progi asocjacji globalnej wybrane na zakresie strojenia WILDTRACK (klatki 1--200) według wielokamerowego IDF1. Źródło: opracowanie własne.}",
         r"  \label{tab:mtmc_strojenie}",
+        r"  \small",
         r"  \begin{tabular}{llrrr}",
         r"    \toprule",
         r"    Wariant & Progi & IDF1\textsubscript{MTMC} [\%] & HOTA\textsubscript{MTMC} [\%] & Przejścia [\%] \\",

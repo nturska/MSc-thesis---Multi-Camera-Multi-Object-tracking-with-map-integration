@@ -1,17 +1,17 @@
 # Fdb version 4
-["biber EE-dyplom"] 1794263113.45019 "EE-dyplom.bcf" "EE-dyplom.bbl" "EE-dyplom" 1794263125.9047 0
-  "EE-dyplom.bcf" 1794263124.93772 136007 1640580db354b8241c84e048bb6f5b31 "xelatex"
+["biber EE-dyplom"] 1796053940.24859 "EE-dyplom.bcf" "EE-dyplom.bbl" "EE-dyplom" 1796636501.67349 0
+  "EE-dyplom.bcf" 1796636500.33506 136168 e3e83b3370e30185d79a7a68732107d9 "xelatex"
   "EE-dyplom.bib" 1794254792.79068 46015 1a67c13e8d2655d3758748a9843fb6f4 ""
   (generated)
   "EE-dyplom.bbl"
   "EE-dyplom.blg"
   (rewritten before read)
-["xdvipdfmx"] 1794263125.09467 "EE-dyplom.xdv" "EE-dyplom.pdf" "EE-dyplom" 1794263125.90767 0
-  "EE-dyplom.xdv" 1794263124.93998 2596096 ec82598169ed4057e65d06adcbb9f5bb "xelatex"
+["xdvipdfmx"] 1796636500.50215 "EE-dyplom.xdv" "EE-dyplom.pdf" "EE-dyplom" 1796636501.67661 0
+  "EE-dyplom.xdv" 1796636500.33682 2884060 2106840ce3b850e6adda342eea335905 "xelatex"
   (generated)
   "EE-dyplom.pdf"
   (rewritten before read)
-["xelatex"] 1794263116.41797 "EE-dyplom.tex" "EE-dyplom.xdv" "EE-dyplom" 1794263125.90478 0
+["xelatex"] 1796636492.08091 "EE-dyplom.tex" "EE-dyplom.xdv" "EE-dyplom" 1796636501.67361 0
   "/usr/local/texlive/2026/texmf-dist/fonts/map/fontname/texfonts.map" 1577235249 3524 cb3e574dea2d1052e39280babc910dc8 ""
   "/usr/local/texlive/2026/texmf-dist/fonts/tfm/adobe/zapfding/pzdr.tfm" 1136768653 1528 f853c4d1b4e0550255e02831fdc8496f ""
   "/usr/local/texlive/2026/texmf-dist/fonts/tfm/public/amsfonts/cmextra/cmex7.tfm" 1246382020 1004 54797486969f23fa377b128694d548df ""
@@ -257,25 +257,31 @@
   "/usr/local/texlive/2026/texmf-var/web2c/xetex/xelatex.fmt" 1783345224 5948571 486293d6daaaee063cbb589b99302f84 ""
   "/usr/local/texlive/2026/texmf.cnf" 1774209515 577 648cd9f92f9c0eac486f4c71c85cfbbe ""
   "EE-dyplom.acr" 0 -1 0 ""
-  "EE-dyplom.app" 1794263124.93992 247 5599d6a24b4d589165e6c89c90a46d1a "xelatex"
-  "EE-dyplom.aux" 1794263124.89301 72896 2fa4edd4c7194486d66f6c3957995c1e "xelatex"
-  "EE-dyplom.bbl" 1794263116.39327 165336 c3983aa64975a120f22c97222ef38192 "biber EE-dyplom"
+  "EE-dyplom.app" 1796636500.33676 248 4d0d0438df207d8a76ca40c1c5a6f63f "xelatex"
+  "EE-dyplom.aux" 1796636500.2903 82052 25b4ad812733395350d8bc110a235e9e "xelatex"
+  "EE-dyplom.bbl" 1796054458.7512 165336 c3983aa64975a120f22c97222ef38192 "biber EE-dyplom"
   "EE-dyplom.cls" 1784029043.94838 26398 5bf0056c3e6df1cf7bdd105dbb736195 ""
   "EE-dyplom.gls" 0 -1 0 ""
-  "EE-dyplom.lof" 1794263124.93958 997 4fa66275c68bc7675aca9dfe29f6f3c4 "xelatex"
-  "EE-dyplom.lot" 1794263124.93962 5214 d19a6f303c0ec39d3482155b845fc4ca "xelatex"
-  "EE-dyplom.out" 1794263124.93314 27600 b3837ad3d409ccc087e700af92d219af "xelatex"
-  "EE-dyplom.run.xml" 1794263124.93893 2505 5d09c25957a7836a654b2369a4fc4e4d "xelatex"
+  "EE-dyplom.lof" 1796636500.33657 1738 70202fc7e34c3b8e7e0114f07cbd8a23 "xelatex"
+  "EE-dyplom.lot" 1796636500.3366 8016 4a2783161e4596cd25b65dd9d34d5eda "xelatex"
+  "EE-dyplom.out" 1796636500.33106 27752 5f6a1564569602ac6848039bfb13bfc7 "xelatex"
+  "EE-dyplom.run.xml" 1796636500.33611 2505 5d09c25957a7836a654b2369a4fc4e4d "xelatex"
   "EE-dyplom.sls" 0 -1 0 ""
   "EE-dyplom.tex" 1788866766.14652 4338 1169cdbed943487fdb65d292373a7fb2 ""
-  "EE-dyplom.toc" 1794263124.93949 14727 cee6f13f2e2216e15023b75e9c55e5f0 "xelatex"
+  "EE-dyplom.toc" 1796636500.33646 15278 c94f204428ab44d254d64f63e70bdee5 "xelatex"
   "rysunki/background-substraction.jpg" 1784029043.95431 43828 0fe2a3c74435e23c07156382c18efad2 ""
+  "rysunki/mtmc_bev_trajektorie.png" 1796053566.25546 241091 e6bfbb1a0a4faef389b950a6764976a6 ""
+  "rysunki/mtmc_przejscie_c5_c6.jpg" 1796053566.37837 374779 2eb1b9e79d9de7aa9f5b4497350d7738 ""
   "rysunki/szablon/HeadeePL.png" 1784029043.9563 202749 2d25eb4dc96b7f432772c87c9342d38f ""
   "rysunki/szablon/mgrhead.png" 1784029043.95738 93649 9e7952dfd73048925b282f33f1894334 ""
   "symbole.tex" 1784029043.95768 502 4dec5de9fe8c08998bfb27e1539b58a6 ""
+  "system/results/final/f97a8d493175/effective_config.tex" 1796054043.23473 1669 5891c114135594a40fb3fa6a77e1f355 ""
+  "system/results/mtmc/diagnostics/gate_sensitivity.tex" 1796053566.23164 933 60a1021d7bbf5d13cc9b41208e8b7f4e ""
+  "system/results/mtmc/diagnostics/gate_summary.tex" 1796053566.2314 1235 42d3f151a164a657091e01787f39f149 ""
   "system/results/mtmc/final/final_table.tex" 1794262956.32117 1074 8ab3bad42ca0e8ef718778f21990da90 ""
-  "system/results/mtmc/tuning/tuning_table.tex" 1794260490.76951 690 5078189b152fbc4bc69fb33e62621067 ""
-  "tresc_pracy.tex" 1794263092.59272 230955 70f20f62dd79e9c8096b75c9ba0c8580 ""
+  "system/results/mtmc/tuning/tuning_table.tex" 1796053987.20995 699 2105387b3dd6328b4595f96e086b8758 ""
+  "system/results/timing_report/timing_table.tex" 1796053463.2527 1033 fe02fe62ee897c171509fb8b70327f8e ""
+  "tresc_pracy.tex" 1796636477.78402 262004 19d07eebce6cb66eeb917e4f4ca0ed46 ""
   "załączniki.tex" 1784029043.95935 652 2034a321124c43355977f1a8eedd7b25 ""
   (generated)
   "EE-dyplom.acn"

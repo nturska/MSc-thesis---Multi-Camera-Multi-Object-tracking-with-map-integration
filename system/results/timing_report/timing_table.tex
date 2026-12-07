@@ -1,15 +1,16 @@
 \begin{table}[htbp]
   \centering
-  \caption{Średni czas etapów potoku na klatkę jednej kamery [ms], ważony liczbą klatek, bez ładowania modeli i~odczytu klatki. SCT obejmuje ekstrakcję cech wewnątrz trackera; Re-ID/BEV -- drugą ekstrakcję cech i~rzut na plan dla asocjacji globalnej. Źródło: opracowanie własne.}
+  \caption{Średni czas etapów potoku TrackTrack + YOLOv8m ($conf = 0{,}05$) na klatkę jednej kamery [ms], ważony liczbą klatek (suma czasu / suma klatek), bez ładowania modeli i~odczytu klatki z~dysku. SCT obejmuje ekstrakcję cech OSNet wewnątrz trackera. Re-ID/BEV -- druga ekstrakcja cech i~rzut na plan dla asocjacji globalnej (tylko potok wielokamerowy). FPS $= 1000/\text{Razem}$. Źródło: opracowanie własne.}
   \label{tab:czas_etapow}
   \begin{tabular}{lrrrrrr}
     \toprule
     Przebieg & Detekcja & MOG2 & SCT & Re-ID/BEV & Razem & FPS \\
     \midrule
-    tune\_\_yolov8m\_\_TrackTrack\_\_conf0.05\_\_reid-osnet\_\_f97a8d49 & 10,7 & 39,9 & 29,9 & 0,0 & 80,5 & 12,4 \\
-    final\_\_yolov8m\_\_TrackTrack\_\_conf0.05\_\_reid-osnet\_\_f97a8d49 & 11,0 & 92,3 & 30,8 & 0,0 & 134,1 & 7,5 \\
-    final\_\_yolov8m\_\_TrackTrack\_\_conf0.05\_\_reid-none\_\_cee63960 & 11,8 & 93,5 & 15,3 & 0,0 & 120,6 & 8,3 \\
-    mtmc/extract\_final\_eval & 17,5 & 59,6 & 39,4 & 121,5 & 238,0 & 4,2 \\
+    MOT17 strojenie, OSNet & 10,7 & 39,9 & 29,9 & -- & 80,5 & 12,4 \\
+    MOT17 strojenie, bez Re-ID & 11,3 & 40,6 & 12,8 & -- & 64,7 & 15,5 \\
+    MOT17 ewaluacja końcowa, OSNet & 11,0 & 92,3 & 30,8 & -- & 134,1 & 7,5 \\
+    MOT17 ewaluacja końcowa, bez Re-ID & 11,8 & 93,5 & 15,3 & -- & 120,6 & 8,3 \\
+    WILDTRACK 201--400, 7 kamer & 17,5 & 59,6 & 39,4 & 121,5 & 238,0 & 4,2 \\
     \bottomrule
   \end{tabular}
 \end{table}

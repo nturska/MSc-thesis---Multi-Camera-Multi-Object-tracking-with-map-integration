@@ -1,14 +1,17 @@
 \begin{table}[htbp]
   \centering
-  \caption{Dopasowania trackletów do istniejących Global ID na zakresie ewaluacji końcowej WILDTRACK: równoczesne (tożsamość widoczna w~innej kamerze w~czasie trwania trackletu) i~po przerwie w~obserwacji. $\Delta t$ i~szerokość bramki $d_{BEV,\max} + v_{\max}\Delta t$ -- mediana (90.~percentyl) dla dopasowań po przerwie. Źródło: opracowanie własne.}
+  \caption{Dopasowania trackletów do istniejących Global ID na zakresie ewaluacji końcowej WILDTRACK (klatki 201--400, progi z~tabeli~\ref{tab:mtmc_strojenie}). Równoczesne -- tożsamość była widoczna w~innej kamerze w~czasie trwania trackletu. Po przerwie -- tożsamość nie była w~tym czasie widoczna w~żadnej kamerze. $d$ -- odległość na planie między trackletem a~ostatnim położeniem tożsamości, $\Delta t$ -- przerwa, bramka -- $d_{BEV,\max} + v_{\max}\Delta t$ (wariant Re-ID bez BEV nie używa bramki). Wartości: mediana (90.~percentyl). Źródło: opracowanie własne.}
   \label{tab:mtmc_bramka}
-  \begin{tabular}{lrrrrr}
+  \small
+  \begin{tabular}{lrrrrrrr}
     \toprule
-    Wariant & Dopasowania & Równoczesne [\%] & Po przerwie & $\Delta t$ [s] & Bramka [cm] \\
+            & \multicolumn{3}{c}{Równoczesne} & \multicolumn{4}{c}{Po przerwie} \\
+    \cmidrule(lr){2-4} \cmidrule(lr){5-8}
+    Wariant & Liczba & [\%] & $d$ [cm] & Liczba & $\Delta t$ [s] & $d$ [cm] & Bramka [cm] \\
     \midrule
-    Re-ID bez BEV & 169 & 66,3 & 57 & 2,5 (6,2) & 600 (1340) \\
-    BEV bez Re-ID & 340 & 61,2 & 132 & 3,5 (7,0) & 850 (1550) \\
-    Re-ID + BEV & 239 & 59,8 & 96 & 3,5 (8,2) & 775 (1725) \\
+    Re-ID bez BEV & 112 & 66,3 & 37 (357) & 57 & 2,5 (6,2) & 296 (1202) & -- \\
+    BEV bez Re-ID & 208 & 61,2 & 39 (126) & 132 & 3,5 (7,0) & 327 (924) & 850 (1550) \\
+    Re-ID + BEV & 143 & 59,8 & 33 (129) & 96 & 3,5 (8,2) & 362 (984) & 775 (1725) \\
     \bottomrule
   \end{tabular}
 \end{table}

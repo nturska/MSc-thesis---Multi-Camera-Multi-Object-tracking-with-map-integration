@@ -1,20 +1,20 @@
 [0] Config.pm:328> INFO - This is Biber 2.21
 [0] Config.pm:331> INFO - Logfile is 'EE-dyplom.blg'
-[47] biber-darwin:342> INFO - === Fri Nov 13, 2026, 16:26:02
-[59] Biber.pm:421> INFO - Reading 'EE-dyplom.bcf'
-[165] Biber.pm:1002> INFO - Found 88 citekeys in bib section 0
-[178] Biber.pm:4487> INFO - Processing section 0
-[185] Biber.pm:4678> INFO - Looking for bibtex file 'EE-dyplom.bib' for section 0
-[187] bibtex.pm:1713> INFO - LaTeX decoding ...
-[254] bibtex.pm:1519> INFO - Found BibTeX data source 'EE-dyplom.bib'
-[760] UCollate.pm:68> INFO - Overriding locale 'pl-PL' defaults 'variable = shifted' with 'variable = non-ignorable'
-[760] UCollate.pm:68> INFO - Overriding locale 'pl-PL' defaults 'normalization = NFD' with 'normalization = prenormalized'
-[760] Biber.pm:4307> INFO - Sorting list 'nyt/global//global/global/global' of type 'entry' with template 'nyt' and locale 'pl-PL'
-[829] bbl.pm:676> INFO - Writing 'EE-dyplom.bbl' with encoding 'UTF-8'
-[860] bbl.pm:779> INFO - Output to EE-dyplom.bbl
-[860] Biber.pm:132> WARN - Duplicate entry key: 'bewley2016' in file 'EE-dyplom.bib', skipping ...
-[860] Biber.pm:132> WARN - Duplicate entry key: 'wojke2017' in file 'EE-dyplom.bib', skipping ...
-[860] Biber.pm:132> WARN - Duplicate entry key: 'fleuret2008' in file 'EE-dyplom.bib', skipping ...
-[860] Biber.pm:132> WARN - Duplicate entry key: 'milan2016' in file 'EE-dyplom.bib', skipping ...
-[860] Biber.pm:132> WARN - legacy month field 'April' in entry 'ryspekov2026' is not an integer - this will probably not sort properly.
-[861] Biber.pm:134> INFO - WARNINGS: 5
+[22] biber-darwin:342> INFO - === Mon Nov 30, 2026, 17:00:58
+[28] Biber.pm:421> INFO - Reading 'EE-dyplom.bcf'
+[80] Biber.pm:1002> INFO - Found 88 citekeys in bib section 0
+[89] Biber.pm:4487> INFO - Processing section 0
+[92] Biber.pm:4678> INFO - Looking for bibtex file 'EE-dyplom.bib' for section 0
+[94] bibtex.pm:1713> INFO - LaTeX decoding ...
+[122] bibtex.pm:1519> INFO - Found BibTeX data source 'EE-dyplom.bib'
+[351] UCollate.pm:68> INFO - Overriding locale 'pl-PL' defaults 'normalization = NFD' with 'normalization = prenormalized'
+[351] UCollate.pm:68> INFO - Overriding locale 'pl-PL' defaults 'variable = shifted' with 'variable = non-ignorable'
+[351] Biber.pm:4307> INFO - Sorting list 'nyt/global//global/global/global' of type 'entry' with template 'nyt' and locale 'pl-PL'
+[385] bbl.pm:676> INFO - Writing 'EE-dyplom.bbl' with encoding 'UTF-8'
+[399] bbl.pm:779> INFO - Output to EE-dyplom.bbl
+[400] Biber.pm:132> WARN - Duplicate entry key: 'bewley2016' in file 'EE-dyplom.bib', skipping ...
+[400] Biber.pm:132> WARN - Duplicate entry key: 'wojke2017' in file 'EE-dyplom.bib', skipping ...
+[400] Biber.pm:132> WARN - Duplicate entry key: 'fleuret2008' in file 'EE-dyplom.bib', skipping ...
+[400] Biber.pm:132> WARN - Duplicate entry key: 'milan2016' in file 'EE-dyplom.bib', skipping ...
+[400] Biber.pm:132> WARN - legacy month field 'April' in entry 'ryspekov2026' is not an integer - this will probably not sort properly.
+[400] Biber.pm:134> INFO - WARNINGS: 5
