@@ -539,6 +539,9 @@ INPUT system/results/mtmc/tuning/tuning_table.tex
 INPUT ./system/results/mtmc/final/final_table.tex
 INPUT ./system/results/mtmc/final/final_table.tex
 INPUT system/results/mtmc/final/final_table.tex
+INPUT ./system/results/mtmc/followup/mog2/mog2_ablation_table.tex
+INPUT ./system/results/mtmc/followup/mog2/mog2_ablation_table.tex
+INPUT system/results/mtmc/followup/mog2/mog2_ablation_table.tex
 INPUT ./rysunki/mtmc_bev_trajektorie.png
 INPUT ./rysunki/mtmc_bev_trajektorie.png
 INPUT ./rysunki/mtmc_przejscie_c5_c6.jpg
@@ -549,6 +552,12 @@ INPUT system/results/mtmc/diagnostics/gate_summary.tex
 INPUT ./system/results/mtmc/diagnostics/gate_sensitivity.tex
 INPUT ./system/results/mtmc/diagnostics/gate_sensitivity.tex
 INPUT system/results/mtmc/diagnostics/gate_sensitivity.tex
+INPUT ./system/results/mtmc/followup/vmax/vmax_tuning_table.tex
+INPUT ./system/results/mtmc/followup/vmax/vmax_tuning_table.tex
+INPUT system/results/mtmc/followup/vmax/vmax_tuning_table.tex
+INPUT ./system/results/mtmc/followup/vmax/final_vmax_table.tex
+INPUT ./system/results/mtmc/followup/vmax/final_vmax_table.tex
+INPUT system/results/mtmc/followup/vmax/final_vmax_table.tex
 INPUT ./symbole.tex
 INPUT ./symbole.tex
 INPUT ./symbole.tex

@@ -129,10 +129,13 @@
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
       \field{booktitle}{Proceedings of the IEEE International Conference on Image Processing (ICIP)}
-      \field{title}{Simple online and realtime tracking (SORT)}
+      \field{title}{Simple online and realtime tracking}
       \field{year}{2016}
       \field{pages}{3464\bibrangedash 3468}
       \range{pages}{5}
+      \verb{doi}
+      \verb 10.1109/ICIP.2016.7533003
+      \endverb
     \endentry
     \entry{bouwmans2014}{article}{}{}
       \name{author}{1}{}{%
@@ -3279,10 +3282,13 @@
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
       \field{booktitle}{Proceedings of the IEEE International Conference on Image Processing (ICIP)}
-      \field{title}{Simple online and realtime tracking with a deep association metric (DeepSORT)}
+      \field{title}{Simple online and realtime tracking with a deep association metric}
       \field{year}{2017}
       \field{pages}{3645\bibrangedash 3649}
       \range{pages}{5}
+      \verb{doi}
+      \verb 10.1109/ICIP.2017.8296962
+      \endverb
     \endentry
     \entry{woo2024}{misc}{}{}
       \name{author}{5}{}{%
