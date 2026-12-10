@@ -1,20 +1,26 @@
 {
-  "kind": "mog2_ablation_final_system",
-  "mode": "reid_bev",
+  "kind": "mog2_ablation_final_bev_vmax",
+  "mode": "bev",
+  "params": {
+    "max_spatial_dist": 150.0,
+    "max_speed": 0.0
+  },
+  "max_speed": 0.0,
   "frame_range": [
     201,
     400
   ],
   "with_mog2_sha256": "ad2cde4b59c22062d97af7013dc3ca66ee5b25a1d82e891b0ea1bd4a2e52251a",
   "without_mog2_sha256": "5ade0b48f1cc9d13d19f432e6363006f7a16175c41e24a0b9f924ee16870f6f9",
+  "selected_vmax_sha256": "0a10f4ef44d796a4d2ec05973e1c2dac0257e7829d748f81dea8de65de0df71d",
   "protocol_sha256": "aee1f75680df1c78df38547b202fa9042512daea7fd3b174fef00f743e3e51c7",
   "git": {
-    "commit": "b57889a005db490c6660cf4883db0414a7d622da",
+    "commit": "20483d42d29dd068ecf495f134f1c0dfbc4bff7f",
     "branch": "main",
     "dirty": false,
     "dirty_files": [],
     "trackeval_commit": "12c8791b303e0a0b50f753af204249e622d0281a"
   },
-  "created_at": "2026-12-07T10:11:15+00:00",
-  "force_reason": null
+  "created_at": "2026-12-10T11:31:32+00:00",
+  "force_reason": "Ablacja MOG2 dla BEV bez Re-ID w asocjacji globalnej, vmax=0"
 }

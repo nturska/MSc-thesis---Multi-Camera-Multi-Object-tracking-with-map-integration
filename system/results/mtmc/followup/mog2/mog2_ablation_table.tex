@@ -1,14 +1,14 @@
 \begin{table}[htbp]
   \centering
-  \caption{Ablacja walidacji detekcji maską MOG2 na WILDTRACK (klatki 201--400) dla wcześniejszej konfiguracji asocjacji globalnej Re-ID + BEV ($d_{BEV,\max}$ = 75~cm, $d_{wyg,\max}$ = 0,4, $v_{\max}$ = 200~cm/s z~pierwotnego strojenia). Nie dotyczy końcowej konfiguracji po dostrojeniu $v_{\max}$ (BEV bez Re-ID w~asocjacji globalnej, $v_{\max}$ = 0). Tracklety lokalne pochodzą z~TrackTrack z~OSNet. Czas -- średnia ważona liczbą klatek na kamerę. Źródło: opracowanie własne.}
+  \caption{Ablacja walidacji detekcji maską MOG2 dla końcowej konfiguracji asocjacji globalnej WILDTRACK (BEV bez Re-ID w~asocjacji globalnej, klatki 201--400, $d_{BEV,\max}$ = 150~cm, $v_{\max}$ = 0~cm/s). Tracklety lokalne pochodzą z~TrackTrack z~OSNet. Czas -- średnia ważona liczbą klatek na kamerę. Źródło: opracowanie własne.}
   \label{tab:mtmc_mog2}
   \small
   \begin{tabular}{lrrrrrrr}
     \toprule
     Wariant & IDF1 & HOTA & AssA & IDSW & MOG2 [ms] & Razem [ms] & FPS \\
     \midrule
-    z MOG2 & 39,48 & 26,40 & 23,79 & 442 & 59,7 & 238,0 & 4,2 \\
-    bez MOG2 & 38,68 & 26,20 & 23,38 & 456 & 0,0 & 189,4 & 5,3 \\
+    z MOG2 & 43,07 & 27,76 & 26,30 & 451 & 59,7 & 238,0 & 4,2 \\
+    bez MOG2 & 43,25 & 27,89 & 26,51 & 457 & 0,0 & 189,4 & 5,3 \\
     \bottomrule
   \end{tabular}
 \end{table}
