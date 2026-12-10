@@ -485,10 +485,11 @@ ruchu w~całej ramce otaczającej (rozdział~\ref{chap:implementacja}), więc do
 którą mierzy IoU, ma mniejsze znaczenie. Po trzecie, MOG2 jest dostępny w~podstawowym module
 OpenCV, rozróżnia cienie i~nie wymaga osobnej fazy uczenia tła, w~przeciwieństwie do GMG. MOG i~GMG
 wymagają dodatkowego modułu \texttt{bgsegm}, a~SOM nie ma implementacji w~OpenCV. Wpływ walidacji
-maską MOG2 na wynik systemu wielokamerowego zmierzono na WILDTRACK dla konfiguracji Re-ID + BEV
-przy $v_{\max}$ = 200~cm/s (tabela~\ref{tab:mtmc_mog2}): wyłączenie maski obniżyło
-IDF1\textsubscript{MTMC} o~0,80~p.p.\ i~skróciło czas przetwarzania klatki o~48,6~ms (z~238,0 do
-189,4~ms). Porównania z~innymi algorytmami BGS nie wykonano. Pomiary czasu
+maską MOG2 na wynik systemu wielokamerowego zmierzono na WILDTRACK dla końcowej konfiguracji
+asocjacji globalnej, czyli BEV bez Re-ID w~asocjacji, przy $v_{\max}$ = 0 (tabela~\ref{tab:mtmc_mog2}).
+Wyłączenie maski podniosło IDF1\textsubscript{MTMC} o~0,18~p.p.\ (z~43,07\% do 43,25\%) i~skróciło
+czas przetwarzania klatki o~48,6~ms (z~238,0 do 189,4~ms). Różnica jakości jest mniejsza niż
+0,2~p.p. Porównania z~innymi algorytmami BGS nie wykonano. Pomiary czasu
 (tabela~\ref{tab:czas_etapow}) pokazały, że w~użytej implementacji MOG2 jest kosztowny
 obliczeniowo: dla obrazu 1920$\times$1080 jest najdłuższym etapem potoku jednokamerowego.
 
@@ -3090,17 +3091,17 @@ istotnie, ponieważ położenie na planie wymaga jedynie mnożenia przez macierz
 
 \paragraph{Ablacja walidacji MOG2.} Ponieważ walidacja detekcji maską MOG2 jest używana w~systemie, a~jej wpływu na wynik wcześniej nie
 zmierzono, wykonano proste porównanie ON/OFF na zakresie 201--400, bez dodatkowego strojenia
-parametrów MOG2 (tabela~\ref{tab:mtmc_mog2}). Ablację wykonano dla wcześniejszej konfiguracji
-asocjacji globalnej Re-ID + BEV z~progami z~pierwotnego strojenia i~$v_{\max}$ = 200~cm/s, a~nie
-dla końcowej konfiguracji po dostrojeniu $v_{\max}$ (BEV bez Re-ID w~asocjacji globalnej,
-$v_{\max}$ = 0). Wyłączenie MOG2 obniżyło IDF1\textsubscript{MTMC} o~0,80~p.p.\ (z~39,48\% do
-38,68\%) i~HOTA o~0,20~p.p., a~poprawność przejść spadła z~35,1\% do 32,3\%. DetA lekko wzrosła
-(z~29,65\% do 29,74\%), co jest zgodne z~przepuszczaniem większej liczby detekcji. Wyłączenie MOG2
-skróciło czas przetwarzania klatki z~238,0 do 189,4~ms, czyli o~48,6~ms (ok.~20,4\%), co zwiększyło
-przepustowość z~4,2 do 5,3 klatki na sekundę. Sam etap MOG2 zajmował 59,7~ms. Zysk jakości mieści
-się w~różnicach rzędu 1~p.p., których w~tej pracy nie należy przeceniać, a~koszt czasu jest istotny.
-Wynik dotyczy wyłącznie zbadanej konfiguracji Re-ID + BEV przy $v_{\max}$ = 200~cm/s; nie należy
-go utożsamiać z~wpływem MOG2 na końcową konfigurację BEV przy $v_{\max}$ = 0.
+parametrów MOG2 (tabela~\ref{tab:mtmc_mog2}). Ablacja dotyczy końcowej konfiguracji asocjacji
+globalnej po dostrojeniu $v_{\max}$: BEV bez Re-ID w~asocjacji globalnej, $d_{BEV,\max}$ = 150~cm,
+$v_{\max}$ = 0. Tracklety lokalne w~obu wariantach pochodzą z~TrackTrack z~OSNet. Wyłączenie MOG2
+podniosło IDF1\textsubscript{MTMC} o~0,18~p.p.\ (z~43,07\% do 43,25\%) i~HOTA o~0,14~p.p.\ (z~27,76\%
+do 27,89\%). Poprawność przejść wzrosła z~46,1\% do 48,2\%, a~DetA z~29,56\% do 29,60\% (+0,05~p.p.).
+Liczba zmian identyfikatora wzrosła z~451 do 457. Różnice jakości są rzędu 0,2~p.p.\ i~w~tej pracy
+nie należy ich przeceniać: maska nie poprawia wyniku końcowej konfiguracji w~sposób widoczny ponad
+ten próg. Wyłączenie MOG2 skróciło czas przetwarzania klatki z~238,0 do 189,4~ms, czyli o~48,6~ms
+(ok.~20,4\%), co zwiększyło przepustowość z~4,2 do 5,3 klatki na sekundę. Sam etap MOG2 zajmował
+59,7~ms. W~tej konfiguracji moduł można więc wyłączyć: jakość IDF1\textsubscript{MTMC} pozostaje
+na tym samym poziomie, a~czas klatki spada o~ok.~48~ms.
 \input{system/results/mtmc/followup/mog2/mog2_ablation_table.tex}
 
 \paragraph{Poziom bezwzględny.} W~pierwotnej ocenie najlepszy wariant przypisuje jednej osobie średnio 3,6 Global ID i~poprawnie
@@ -3109,8 +3110,8 @@ Ograniczeniem pozostaje jakość wejścia, wspólna dla wszystkich wariantów: D
 IDF1\textsubscript{SCT} ok.~52\%. Według raportu TrackEval potok dopasował 43,7\% ramek GT przy
 precyzji 84,7\% (11\,518 ramek predykcji wobec 22\,321 ramek GT), a 57 ze 145 osób ma dopasowane
 mniej niż 20\% swoich ramek. Ponad połowa ramek GT nie ma więc odpowiednika w wynikach i żadna
-asocjacja globalna nie może ich odzyskać. Wyłączenie MOG2 praktycznie nie zmieniło DetA (wzrost o
-0,09 p.p.) i obniżyło IDF1\textsubscript{MTMC} o 0,8 punktu procentowego. Nierozstrzygnięte
+asocjacja globalna nie może ich odzyskać. W~końcowej konfiguracji wyłączenie MOG2 zmieniło DetA
+o~0,05~p.p., a~IDF1\textsubscript{MTMC} o~0,18~p.p. Nierozstrzygnięte
 pozostaje, jaka część braków wynika z~samego detektora, a~jaka z~pracy trackera SCT przy 2 klatkach
 na sekundę. Zyski względne między wariantami są przy tym większe na zakresie oceny niż na zakresie
 strojenia (tabela~\ref{tab:mtmc_strojenie}). Zakres strojenia zawiera więcej osób (199 wobec 145)
@@ -3283,9 +3284,9 @@ terenu skutecznie ogranicza łączenie równoczesnych detekcji: odrzuca połącz
 kilka metrów, które w wariancie bez BEV stanowiły 12,5\% połączeń równoczesnych. Słabym punktem
 pierwotnej konfiguracji była bramka rosnąca po przerwie w śledzeniu obiektu. Po dostrojeniu
 $v_{\max}$ wybrano bramkę stałą, a~dalszą poprawę może przynieść ustalenie bramki względem
-przewidywanego położenia osoby na planie. Walidacja maską MOG2, zbadana dla wcześniejszej
-konfiguracji Re-ID + BEV przy $v_{\max}$ = 200~cm/s, daje niewielki zysk jakości, ale wydłuża czas
-przetwarzania klatki.
+przewidywanego położenia osoby na planie. Walidacja maską MOG2, zbadana dla końcowej konfiguracji
+BEV bez Re-ID w~asocjacji globalnej przy $v_{\max}$ = 0, nie poprawia IDF1\textsubscript{MTMC}
+w~sposób wykraczający poza 0,2~p.p., a~wydłuża czas przetwarzania klatki o~48,6~ms.
 
 \chapter{Podsumowanie i wnioski}\label{chap:podsumowanie}
 
@@ -3342,10 +3343,10 @@ globalnej (IDF1 43,07\%, +5,50~p.p.\ względem pierwotnego BEV), a~Re-ID + BEV w
 terenu wystarcza, a~wygląd w~asocjacji globalnej nie daje już przewagi. Przewaga połączenia obu
 przesłanek w~pierwotnej ocenie wynikała częściowo z~tego, że wygląd ograniczał scalanie dopuszczane
 przez zbyt szeroką bramkę. Plan terenu skutecznie odrzuca też połączenia równoczesnych obserwacji,
-których odległość przekracza zadany próg. Ablacja MOG2, wykonana dla wcześniejszej konfiguracji
-Re-ID + BEV przy $v_{\max}$ = 200~cm/s (nie dla końcowego BEV z~$v_{\max}$ = 0), wykazała
-niewielki zysk jakości +0,80~p.p.\ IDF1, a~wyłączenie modułu skróciło czas przetwarzania klatki
-o~48,6~ms.
+których odległość przekracza zadany próg. Ablacja MOG2 dla tej końcowej konfiguracji (BEV bez
+Re-ID w~asocjacji globalnej, $v_{\max}$ = 0) pokazała, że wyłączenie maski podnosi
+IDF1\textsubscript{MTMC} o~0,18~p.p.\ (z~43,07\% do 43,25\%) i~skraca czas klatki o~48,6~ms.
+Różnica jakości jest rzędu 0,2~p.p., więc w~tej pracy nie należy jej przeceniać.
 
 \paragraph{Plan terenu.} Homografie wyznaczone z~oficjalnej kalibracji kamer WILDTRACK dają medianę błędu rzutu ramek GT na
 plan od 7,1 do 11,7~cm, co uzasadnia użycie planu jako wspólnego układu odniesienia. Koszt rzutu
@@ -3386,8 +3387,9 @@ scenariusza kamer rozłącznych, w~którym plan terenu może jedynie ograniczać
 Detektor, tracker i~ekstraktor cech nie były dostrajane do WILDTRACK, a~tracker SCT pracował
 z~parametrami dobranymi dla materiału o~wyższej liczbie klatek na sekundę. Walidacja maską MOG2
 zakłada nieruchomą kamerę, a~sekwencja MOT17-05 i~cały zbiór ewaluacji końcowej MOT17 są nagrane
-kamerą ruchomą; jej wpływ na WILDTRACK oceniono w~osobnej ablacji dla konfiguracji Re-ID + BEV
-przy $v_{\max}$ = 200~cm/s, a~nie dla końcowej konfiguracji BEV z~$v_{\max}$ = 0.
+kamerą ruchomą. Wpływu maski na metryki MOT17 nie badano osobno. Na WILDTRACK, gdzie kamery są
+nieruchome, ablację ON/OFF wykonano dla końcowej konfiguracji asocjacji globalnej (BEV bez Re-ID
+w~asocjacji, $v_{\max}$ = 0).
 W~eksperymencie wielokamerowym kara ruchu w~asocjacji była wyłączona. Rzut na plan terenu nie
 koryguje błędu paralaksy przy okluzjach. Porównano tylko jeden ekstraktor cech (OSNet), więc praca
 nie pozwala wnioskować o~skuteczności innych architektur Re-ID. Pierwotna ocena wielokamerowa
@@ -3431,8 +3433,8 @@ przedstawienia ich wyników, od badań, które nie zostały wykonane i~stanowią
     tab.~\ref{tab:mtmc_bramka}, \ref{tab:mtmc_vmax}, rys.~\ref{fig:mtmc_bev}, \ref{fig:mtmc_przejscie}                                                                          \\
     Strojenie $v_{\max}$ na 1--200 i~dodatkowa ocena wariantów z~BEV na 201--400 & WILDTRACK                           &
     tab.~\ref{tab:mtmc_vmax_strojenie}, \ref{tab:mtmc_vmax_ocena}                                                                                                               \\
-    Ablacja MOG2 ON/OFF dla wcześniejszej konfiguracji Re-ID + BEV, $v_{\max}$ = 200~cm/s
-    (nie dla końcowego BEV z~$v_{\max}$ = 0)                                     & WILDTRACK, 201--400                 &
+    Ablacja MOG2 ON/OFF dla końcowej konfiguracji BEV bez Re-ID w~asocjacji globalnej,
+    $v_{\max}$ = 0, bez strojenia parametrów MOG2                                & WILDTRACK, 201--400                 &
     tab.~\ref{tab:mtmc_mog2}                                                                                                                                                    \\
     \midrule
     \multicolumn{3}{l}{\textit{Planowane (niewykonane)}}                                                                                                                        \\
