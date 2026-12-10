@@ -38,6 +38,9 @@ MTMC_LABELS = {
     "Bez asocjacji globalnej": "none",
     "Re-ID bez BEV": "reid",
     "BEV bez Re-ID": "bev",
+    "Re-ID (brak BEV w asocjacji)": "reid",
+    "BEV (brak Re-ID w asocjacji)": "bev",
+    "Re-ID + BEV w asocjacji": "reid_bev",
     "Re-ID + BEV": "reid_bev",
 }
 

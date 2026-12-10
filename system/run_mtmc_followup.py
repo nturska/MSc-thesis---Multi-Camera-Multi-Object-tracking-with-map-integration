@@ -8,9 +8,9 @@ Etapy:
     final-vmax      dodatkowa ocena wariantów z BEV na 201--400 przy wybranym v_max
                     (nie zastępuje pierwotnej oceny z v_max = 200)
     extract-no-mog2 ekstrakcja strumienia bez walidacji MOG2 (osobny katalog cache)
-    mog2-ablation   ocena końcowego systemu (Re-ID + BEV, progi z selected.yaml,
-                    v_max z pierwotnego protokołu) na strumieniu z MOG2 i bez;
-                    porównanie metryk i czasu ekstrakcji
+    mog2-ablation   ocena końcowej konfiguracji po dostrojeniu v_max (BEV bez Re-ID
+                    w asocjacji globalnej, progi z selected_vmax.yaml) na strumieniu
+                    z MOG2 i bez; porównanie metryk i czasu ekstrakcji
 
 Użycie (na serwerze, z istniejącym results/mtmc/cache):
     python run.py mtmc-followup tune-vmax
@@ -343,7 +343,7 @@ def run_extract_no_mog2(protocol: dict[str, Any], split: str, *, smoke_frames: i
 
 
 def run_mog2_ablation(protocol: dict[str, Any], *, smoke: bool, force: bool, reason: str | None, allow_dirty: bool) -> None:
-    """Porównanie końcowego systemu (Re-ID + BEV) ze strumieniem z MOG2 i bez."""
+    """Porównanie końcowej konfiguracji (BEV, v_max z selected_vmax) ze strumieniem z MOG2 i bez."""
     out = FOLLOWUP_DIR / ("smoke" if smoke else "") / "mog2"
     out.mkdir(parents=True, exist_ok=True)
     manifest_path = out / "manifest.json"
@@ -356,9 +356,14 @@ def run_mog2_ablation(protocol: dict[str, Any], *, smoke: bool, force: bool, rea
         logging.warning("Ponowna ablacja MOG2: %s", reason)
     assert_clean(git_info(), allow_dirty or smoke)
 
-    selected = load_selected(protocol, smoke)
-    mode = "reid_bev"
-    params = dict(selected["modes"][mode]["params"])  # max_speed z association_fixed (200)
+    selected_vmax_path = FOLLOWUP_DIR / ("smoke" if smoke else "") / "vmax" / "selected_vmax.yaml"
+    if not selected_vmax_path.is_file():
+        raise SystemExit(f"[ERROR] Brak {selected_vmax_path}. Najpierw: python run.py mtmc-followup tune-vmax")
+    selected_vmax = yaml.safe_load(selected_vmax_path.read_text(encoding="utf-8"))
+    # Po dostrojeniu v_max najlepszy wariant to BEV bez Re-ID w asocjacji globalnej.
+    mode = "bev"
+    params = dict(selected_vmax["modes"][mode]["params"])
+    v_max = float(params.get("max_speed", selected_vmax["modes"][mode].get("max_speed", 0.0)))
 
     stream_on, man_on = load_stream("final_eval", smoke)
     stream_off, man_off = load_stream_tagged("final_eval", "cache_no_mog2", smoke)
@@ -380,8 +385,9 @@ def run_mog2_ablation(protocol: dict[str, Any], *, smoke: bool, force: bool, rea
         }
         rows.append(row)
         logging.info(
-            "  %-8s MTMC IDF1=%s HOTA=%s total=%.1f ms FPS=%s",
+            "  %-8s MTMC IDF1=%s HOTA=%s handover=%.2f total=%.1f ms FPS=%s",
             label, metrics["MTMC_IDF1"], metrics["MTMC_HOTA"],
+            float(metrics.get("handover_acc") or 0.0),
             timing["total_ms"] or -1, timing["fps"],
         )
 
@@ -390,14 +396,17 @@ def run_mog2_ablation(protocol: dict[str, Any], *, smoke: bool, force: bool, rea
         rows,
         ["variant", "mode", "params", *METRIC_FIELDS, "det_ms", "mog2_ms", "sct_ms", "reid_ms", "total_ms", "fps"],
     )
-    (out / "mog2_ablation_table.tex").write_text(mog2_tex(rows), encoding="utf-8")
+    (out / "mog2_ablation_table.tex").write_text(mog2_tex(rows, v_max=v_max), encoding="utf-8")
     manifest_path.write_text(
         json.dumps({
-            "kind": "mog2_ablation_final_system",
+            "kind": "mog2_ablation_final_bev_vmax",
             "mode": mode,
+            "params": params,
+            "max_speed": v_max,
             "frame_range": man_on["frame_range"],
             "with_mog2_sha256": man_on["observations_sha256"],
             "without_mog2_sha256": man_off["observations_sha256"],
+            "selected_vmax_sha256": file_sha256(selected_vmax_path),
             "protocol_sha256": protocol["_sha256"],
             "git": git_info(),
             "created_at": utc_now(),
@@ -408,11 +417,18 @@ def run_mog2_ablation(protocol: dict[str, Any], *, smoke: bool, force: bool, rea
     logging.info("✓ Ablacja MOG2: %s", out / "mog2_ablation.csv")
 
 
-def mog2_tex(rows: list[dict[str, Any]]) -> str:
+def mog2_tex(rows: list[dict[str, Any]], *, v_max: float) -> str:
+    v_max_str = f"{v_max:g}"
     lines = [
         r"\begin{table}[htbp]",
         r"  \centering",
-        r"  \caption{Ablacja walidacji detekcji maską MOG2 dla końcowego systemu WILDTRACK (Re-ID + BEV, klatki 201--400, progi z~pierwotnego strojenia, $v_{\max}$ = 200~cm/s). Czas -- średnia ważona liczbą klatek na kamerę. Źródło: opracowanie własne.}",
+        (
+            r"  \caption{Ablacja walidacji detekcji maską MOG2 dla końcowej konfiguracji asocjacji "
+            r"globalnej WILDTRACK (BEV bez Re-ID w~asocjacji globalnej, klatki 201--400, "
+            rf"$d_{{BEV,\max}}$ = 150~cm, $v_{{\max}}$ = {v_max_str}~cm/s). Tracklety lokalne "
+            r"pochodzą z~TrackTrack z~OSNet. Czas -- średnia ważona liczbą klatek na kamerę. "
+            r"Źródło: opracowanie własne.}"
+        ),
         r"  \label{tab:mtmc_mog2}",
         r"  \small",
         r"  \begin{tabular}{lrrrrrrr}",

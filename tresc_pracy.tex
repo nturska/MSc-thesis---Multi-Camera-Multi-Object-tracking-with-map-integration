@@ -1,6 +1,56 @@
 % !TEX root = EE-dyplom.tex
 \chapter{Wstęp}\label{chap:wprowadzenie}
 
+\section{Wprowadzenie i motywacja}
+Systemy monitoringu wizyjnego od dawna służą do rejestrowania zdarzeń, jednak ręczna analiza nagrań
+z wielu kamer jest czasochłonna i podatna na błędy. Automatyzację tego procesu umożliwiła wizja
+komputerowa wraz z technologią śledzeniem wielu obiektów (MOT, \textit{ang. Multiple Object
+  Tracking}), która w kolejnych klatkach nagrania z jednej kamery utrzymuje spójne identyfikatory
+poszczególnych osób. W rzeczywistych instalacjach pojedyncza kamera obejmuje jednak tylko fragment
+przestrzeni. Osoba opuszcza jej pole widzenia albo bywa zasłaniana przez inne osoby, więc śledzenie
+w jednej kamerze nie wystarcza do ciągłej obserwacji. Konieczne jest łączenie obserwacji z wielu
+kamer, czyli śledzenie wielu osób w sieci kamer (MTMC, \textit{ang. Multi-Target Multi-Camera
+  Tracking}), w którym każda osoba otrzymuje jeden identyfikator globalny. Utrudnia to fakt, że ta
+sama osoba wygląda inaczej w różnych kamerach, bo zmieniają się kąt widzenia, oświetlenie i
+odległość.
+
+Do łączenia obserwacji z różnych kamer najczęściej wykorzystuje się dwa główne rodzaje informacji.
+Pierwszym z nich jest wygląd osoby, który opisują wektory cech uzyskane metodami reidentyfikacji
+(Re-ID). Wygląd bywa jednak niejednoznaczny, gdy osoby są ubrane podobnie albo zmienia się
+oświetlenie oraz punkt widzenia. Drugim jest położenie osoby na wspólnym planie terenu (BEV, ang.
+\textit{Bird's-Eye View}), na który rzutuje się obraz z kalibrowanych kamer. Plan terenu pozwala
+odrzucić połączenia obiektów odległych o kilka metrów, ale sam nie rozstrzyga między osobami
+znajdującymi się blisko siebie. Praktyczne znaczenie tych dwóch przesłanek, a zwłaszcza ich
+wzajemna relacja, nie jest oczywiste i zależy od sceny oraz od parametrów asocjacji. Dlatego warto
+zbadać je w kontrolowanym eksperymencie.
+
+\section{Cel i zakres pracy}
+Celem praktycznym pracy było zaprojektowanie i zaimplementowanie systemu śledzenia i
+reidentyfikacji osób w nagraniach z wielu kamer monitoringu z wykorzystaniem planu terenu. System
+obejmuje detekcję osób, walidację detekcji maską ruchu, śledzenie w pojedynczej kamerze, ekstrakcję
+cech wyglądu, rzut obserwacji na plan terenu oraz asocjację globalną na poziomie trackletów.
+
+Celem badawczym było ustalenie, w jakim stopniu wygląd osoby i jej położenie na planie terenu
+poprawiają spójność identyfikatorów między kamerami oraz jaki rodzaj błędu wnosi każda z tych
+przesłanek osobno i razem. Pośrednim celem był wybór konfiguracji części jednokamerowej, oraz ocena
+wpływu modułu Re-ID na śledzenie w pojedynczej kamerze.
+
+Część jednokamerową przebadano na zbiorze MOT17, a system wielokamerowy na zbiorze WILDTRACK, który
+zawiera nagrania z siedmiu kamer o nakładających się polach widzenia. Konfigurację wybrano na
+odrębnym zakresie strojenia, a następnie oceniono jednokrotnie na zakresie przeznaczonym do oceny
+końcowej. Wyniki dotyczą analizowanych sekwencji MOT17 oraz jednej sceny wielokamerowej WILDTRACK.
+
+\section{Układ pracy}
+Rozdział~2 przedstawia stan wiedzy: odejmowanie tła, detekcję opartą na uczeniu głębokim, śledzenie
+wielu obiektów, systemy wielokamerowe, reidentyfikację i rzutowanie na plan terenu. W rozdziale~3
+opisano protokół strojenia i porównanie detektorów oraz trackerów na zbiorze MOT17, a także wpływ
+modułu Re-ID na śledzenie w pojedynczej kamerze. Rozdział~4 dotyczy implementacji systemu, czyli
+architektury potoku, modułu SCT, ekstrakcji cech i globalnej asocjacji danych. W rozdziale~5
+omówiono integrację widoku wielokamerowego, w tym wyznaczanie homografii, ograniczenia rzutowania i
+heurystyczną weryfikację detekcji. Rozdział~6 zawiera ocenę systemu na zbiorze WILDTRACK: protokół
+eksperymentu, wyniki, analizę decyzji asocjacji i ograniczenia badania. Rozdział~7 podsumowuje
+najważniejsze wyniki i wnioski oraz wskazuje kierunki dalszych prac.
+
 \chapter{Stan wiedzy}\label{chap:stan_wiedzy}
 Najwcześniejsze systemy telewizji przemysłowej \textit{(ang. Closed Circuit Television -- CCTV)}
 powstały w pierwszej połowie XX wieku i umożliwiały jedynie bieżącą obserwację zdarzeń, ze względu
@@ -435,9 +485,10 @@ ruchu w~całej ramce otaczającej (rozdział~\ref{chap:implementacja}), więc do
 którą mierzy IoU, ma mniejsze znaczenie. Po trzecie, MOG2 jest dostępny w~podstawowym module
 OpenCV, rozróżnia cienie i~nie wymaga osobnej fazy uczenia tła, w~przeciwieństwie do GMG. MOG i~GMG
 wymagają dodatkowego modułu \texttt{bgsegm}, a~SOM nie ma implementacji w~OpenCV. Wpływ walidacji
-maską MOG2 na wynik systemu wielokamerowego zmierzono na WILDTRACK (tabela~\ref{tab:mtmc_mog2}):
-wyłączenie maski obniżyło IDF1\textsubscript{MTMC} o~0,80~p.p.\ przy oszczędności ok.~60~ms na
-klatkę. Porównania z~innymi algorytmami BGS nie wykonano. Pomiary czasu
+maską MOG2 na wynik systemu wielokamerowego zmierzono na WILDTRACK dla konfiguracji Re-ID + BEV
+przy $v_{\max}$ = 200~cm/s (tabela~\ref{tab:mtmc_mog2}): wyłączenie maski obniżyło
+IDF1\textsubscript{MTMC} o~0,80~p.p.\ i~skróciło czas przetwarzania klatki o~48,6~ms (z~238,0 do
+189,4~ms). Porównania z~innymi algorytmami BGS nie wykonano. Pomiary czasu
 (tabela~\ref{tab:czas_etapow}) pokazały, że w~użytej implementacji MOG2 jest kosztowny
 obliczeniowo: dla obrazu 1920$\times$1080 jest najdłuższym etapem potoku jednokamerowego.
 
@@ -768,14 +819,14 @@ algorytm \textit{Predator}~\cite{kalal2012tld}. Zastosowano w nim przełomowy sc
 locie, w którym detektor i tracker ściśle ze sobą współpracowały, a system na bieżąco aktualizował
 model wyglądu pojedynczego obiektu na podstawie napływających klatek.
 
-SOT opierał się jednak na założeniu, że w scenie występuje tylko jeden cel o unikalnej
-charakterystyce, co czyniło go całkowicie bezużytecznym w rzeczywistych scenariuszach monitoringu
-miejskiego. W gęstym tłumie piesi stale się zasłaniają, krzyżują swoje ścieżki i wykazują wysokie
-podobieństwo wizualne. Rozwiązaniem stał się paradygmat śledzenia przez detekcję (TBD, \textit{ang.
+SOT śledzi jeden wskazany obiekt. Może być użyteczny w monitoringu, ale samodzielnie nie realizuje
+zadania jednoczesnego śledzenia wielu osób i utrzymywania ich odrębnych tożsamości. W gęstym tłumie
+piesi stale się zasłaniają, krzyżują swoje ścieżki i wykazują wysokie podobieństwo wizualne.
+Rozwiązaniem dla tego problemu stał się paradygmat śledzenia przez detekcję (TBD, \textit{ang.
   Tracking-by-Detection}), który rozdzielił proces na dwa etapy: niezależne wykrywanie obiektów w
-każdej klatce za pomocą zewnętrznego detektora oraz ich globalne łączenie w spójne trajektorie w
-czasie. Rozwój algorytmów klasy MOT doprowadził do powstania kilku przełomowych architektur,
-stopniowo rozwiązujących problemy okluzji i wydajności obliczeniowej.
+każdej klatce za pomocą zewnętrznego detektora oraz łączenie ich w spójne trajektorie w czasie.
+Rozwój algorytmów MOT przyniósł kilka przełomowych architektur, które stopniowo łagodziły problemy
+okluzji i wydajności obliczeniowej.
 
 \subsubsection{SORT \textit{(ang. Simple Online and Realtime Tracking)}, 2016}
 Wraz z rewolucją głębokiego uczenia w detekcji dwuwymiarowej, w 2016 roku zaprezentowano algorytm SORT~\cite{bewley2016}, minimalistyczny algorytm łączący predykcję filtrem Kalmana i dopasowanie oparte na metryce IoU za
@@ -837,7 +888,7 @@ trzy zmiany rozwiązujące główne ograniczenia wcześniejszych metod~\cite{aha
 \subsubsection{OC-SORT i Deep OC-SORT (2022-2023): Odporność na ruch nieliniowy}
 
 Równolegle z rozwojem BoT-SORT, autorzy algorytmu OC-SORT (\textit{ang. Observation-Centric
-  SORT})~\cite{cao2023ocsort} zidentyfikowali inny problem algorytmów opartych na filtrze Kalmana ---
+  SORT})~\cite{cao2023ocsort} zidentyfikowali inny problem algorytmów opartych na filtrze Kalmana~--
 wrażliwość na ruch nieliniowy i akumulację błędów podczas okluzji. Zasłonięcie obiektu na dłuższy
 czas, skutkuje brakiem nowych pomiarów, co uniemożliwia aktualizację parametrów filtru, a predykcje
 bazują na wcześniejszych oszacowaniach stanu. Powoduje to, że macierz kowariancji błędu rośnie
@@ -855,12 +906,11 @@ koncentrujące się na rzeczywistych obserwacjach~\cite{cao2023ocsort}:
 
 Bezpośrednie rozwinięcie tego modelu stanowi algorytm Deep OC-SORT~\cite{maggiolino2023deepocsort}.
 Łączy on model ruchu OC-SORT z zaawansowanym modułem dynamicznego modelowania wyglądu (DA,
-\textit{ang. Dynamic Appearance}) oraz adaptacyjnego ważenia (AW, \textit{ang. Adaptive
-  Weighting}), które automatycznie zwiększa wagę cech wizualnych Re-ID, gdy dana osoba porusza się w
-sposób unikalny i łatwy do odróżnienia od otaczającego tłumu~\cite{maggiolino2023deepocsort}.
-Modele te osiągnęły wybitną skuteczność na zbiorze DanceTrack, charakteryzującym się skrajnie
-nieliniowymi ruchami i częstym krzyżowaniem się obiektów o identycznym
-wyglądzie~\cite{maggiolino2023deepocsort}.
+\textit{ang. Dynamic Appearance}) oraz adaptacyjnym ważeniem (AW, \textit{ang. Adaptive
+  Weighting}), które zwiększa udział cech wyglądu Re-ID w dopasowaniu, gdy pozwalają one wyraźniej
+odróżnić kandydatów do dopasowania~\cite{maggiolino2023deepocsort}. Modele te osiągnęły wybitną
+skuteczność na zbiorze DanceTrack, charakteryzującym się skrajnie nieliniowymi ruchami i częstym
+krzyżowaniem się obiektów o identycznym wyglądzie~\cite{maggiolino2023deepocsort}.
 
 \subsubsection{Hybrid-SORT, 2023}
 
@@ -880,7 +930,7 @@ warunkach~\cite{yang2024hybridsort}:
   \item \textbf{Height Modulated IoU:} Wysokość ramki pieszego ($h$) jest parametrem znacznie stabilniejszym i odporniejszym na ruch kończyn oraz deformacje ciała niż jej szerokość ($w$) czy pole powierzchni~\cite{yang2024hybridsort}. HMIoU modyfikuje klasyczną macierz IoU poprzez rygorystyczne nałożenie kary za nagłe zmiany wysokości obiektu, co odzwierciedla jego fizyczną głębokość w trójwymiarowej scenie (odległość od obiektywu kamery)~\cite{yang2024hybridsort}.
 \end{itemize}
 
-Zastosowanie Hybrid-SORT pozwoliło na poprawę skuteczności śledzenia na zbiorze DanceTrack ---
+Zastosowanie Hybrid-SORT pozwoliło na poprawę skuteczności śledzenia na zbiorze DanceTrack~--
 wzrost z 55.1 do 62.2 HOTA, bez konieczności kosztownego trenowania nowych modeli i przy zachowaniu
 lekkości obliczeniowej algorytmów online~\cite{yang2024hybridsort}.
 
@@ -931,7 +981,7 @@ samej ścieżki za pomocą dwóch elementów\cite{shim2025tracktrack}:
 \end{itemize}
 
 Dzięki rezygnacji z globalnego parowania kombinatorycznego i wdrożeniu TPA/TAI, TrackTrack osiągnął
-najwyższe dotychczas wyniki na wszystkich najważniejszych benchmarkach --- MOT17, MOT20 oraz
+najwyższe dotychczas wyniki na wszystkich najważniejszych benchmarkach~-- MOT17, MOT20 oraz
 DanceTrack~\cite{shim2025tracktrack}. Wybitne wyniki tego algorytmu wskazują, że przyszłość
 systemów MOT leży w precyzyjnym modelowaniu lokalnego kontekstu trajektorii i ścisłej kontroli
 procesu inicjalizacji.
@@ -1399,10 +1449,10 @@ rosnąco według odległości metrycznej (np. cosinusowej) od zapytania~\cite{zh
         \end{equation}
 \end{itemize}
 
-Zastosowanie metryki mAP pozwala na rzetelną ocenę odporności modeli na trudne warunki środowiskowe
-(silne zmiany oświetlenia i~pozy), gdyż wysoka wartość tego wskaźnika gwarantuje, że system jest
-w~stanie odnaleźć wszystkie, również te mocno zdeformowane i~trudne wizualnie, wizerunki śledzonego
-pieszego~\cite{sun2018beyond}.
+Metryka mAP pozwala ocenić skuteczność wyszukiwania osoby w bazie obrazów także w trudnych
+warunkach, takich jak silne zmiany oświetlenia i pozy. Wysoka wartość mAP oznacza dobrą przeciętną
+jakość rankingu, ponieważ uwzględnia pozycję poprawnych wizerunków osoby na liście
+wyników~\cite{sun2018beyond}.
 
 \subsection{Specyfika reidentyfikacji pojazdów w odniesieniu do osób}
 \label{subsec:vehicle_vs_person_reid}
@@ -2372,10 +2422,9 @@ tych nie dostrajano do MOT17 ani do WILDTRACK.
 
 \section{Ekstrakcja cech wizualnych i reidentyfikacja (Re-ID)}
 
-Przez wzgląd na ograniczone pole widzenia pojedynczej kamery, niezbędny jest moduł reidentyfikacji,
-odpowiedzialny za wyznaczanie unikalnych cech obiektu, odpornych na zmiany perspektywy i warunków
-oświetleniowych, umożliwiających powiązanie trajektorii tego samego pieszego widzianych przez różne
-kamery.
+Moduł reidentyfikacji jest odpowiedzialny za wyznaczanie unikalnych cech obiektu, odpornych na
+zmiany perspektywy i warunków oświetleniowych, umożliwiających powiązanie trajektorii tego samego
+pieszego widzianych przez różne kamery.
 
 \subsection{Wspólny interfejs ekstraktora cech}
 
@@ -2403,16 +2452,16 @@ Przetwarzanie wstępne przebiega według następującego schematu, z klatki wyci
 odpowiadający ramce otaczającej obiektu, po czym przestrzeń barw konwertowana jest z domyślnej dla
 OpenCV BGR na RGB, a obraz skalowany do rozmiaru wejściowego wymaganego przez dany model (dla
 OSNet: $256 \times 128$ pikseli) i normalizowany względem statystyk zbioru ImageNet. Zbyt małe
-wycinki --- poniżej progu \texttt{min\_crop\_size}, są odrzucane jeszcze przed ekstrakcją, jako
+wycinki~-- poniżej progu \texttt{min\_crop\_size}, są odrzucane jeszcze przed ekstrakcją, jako
 niewiarygodne źródło cech wyglądu. Proces wnioskowania realizowany jest w trybie
 \texttt{inference\_mode} biblioteki PyTorch, co zapobiega alokacji pamięci na obliczanie
 gradientów.
 
 Rezultatem operacji jest wektor zagregowanej reprezentacji cech całej sylwetki
 (\textit{embedding}). Uzyskany wektor $\mathbf{v}$ poddawany jest na wyjściu normalizacji L2 według
-wzoru: $$ \mathbf{v}_{norm} = \frac{\mathbf{v}}{||\mathbf{v}||_2} $$ Operacja ta nakłada wektory
-cech na jednostkową sferę wielowymiarową, co jest warunkiem koniecznym do poprawnego zastosowania
-odległości cosinusowej w procesie globalnej oceny podobieństwa.
+wzoru: $$ \mathbf{v}_{norm} = \frac{\mathbf{v}}{||\mathbf{v}||_2} $$ Operacja ta pozwala liczyć
+podobieństwo kosinusowe jako iloczyn skalarny, a odległość kosinusowa jako 1 minus ten iloczyn.
+Upraszcza to obliczenia, choć miara kosinusowa nie wymaga wcześniejszej normalizacji.
 
 \section{Globalna asocjacja danych (Multi-Camera Association)}
 \label{sec:asocjacja_globalna}
@@ -2473,7 +2522,7 @@ Bramka działa inaczej w~dwóch sytuacjach. Jeżeli tożsamość jest w~tej same
 kamerze (osoba w~części wspólnej pól widzenia), $\Delta t \approx 0$, a~bramka sprowadza się do
 progu $d_{BEV,\max}$, który musi pokryć jedynie błąd rzutu obu obserwacji. Jeżeli tożsamość nie
 była przez pewien czas widoczna w~żadnej kamerze, bramka rośnie liniowo: dla wybranego w~strojeniu
-progu $d_{BEV,\max} = 75$~cm (wariant Re-ID + BEV) wynosi 2,75~m po 1~s, 10,75~m po 5~s i~20,75~m
+progu $d_{BEV,\max} = 75$~cm (wariant Re-ID + BEV w~asocjacji) wynosi 2,75~m po 1~s, 10,75~m po 5~s i~20,75~m
 po 10~s, czyli po najdłuższej dopuszczalnej przerwie (\texttt{max\_missed\_frames}). Dla długich
 przerw obejmuje więc dużą część obszaru 12~m $\times$ 36~m. Bramka nie przewiduje ruchu na planie
 (środek okręgu to ostatnie położenie tożsamości, a~nie położenie przewidywane). W~pierwotnej ocenie
@@ -2484,19 +2533,20 @@ bramka odcięcia, a~nie model ruchu osoby.
 
 Moduł obsługuje cztery warianty asocjacji, różniące się wyłącznie użytymi przesłankami:
 \begin{itemize}
-  \item \textbf{bez asocjacji globalnej} -- każdy tracklet otrzymuje nowe Global ID (wariant
+  \item \textbf{bez asocjacji globalnej}~-- każdy tracklet otrzymuje nowe Global ID (wariant
         odniesienia: system złożony z niezależnych trackerów jednokamerowych),
-  \item \textbf{Re-ID bez BEV} -- koszt $d_{wyg}$, dopuszczalne pary $d_{wyg} \le d_{wyg,\max}$,
-        położenie na planie jest ignorowane,
-  \item \textbf{BEV bez Re-ID} -- koszt $d_{BEV} / (d_{BEV,\max} + v_{\max}\Delta t)$, dopuszczalne
-        pary spełniające bramkę przestrzenną; cechy wyglądu są ignorowane w~asocjacji globalnej,
-  \item \textbf{Re-ID + BEV} -- koszt $d_{wyg}$, dopuszczalne tylko pary spełniające obie bramki.
-        Plan terenu wyklucza pary fizycznie niemożliwe, a wygląd rozstrzyga między osobami
-        znajdującymi się blisko siebie.
+  \item \textbf{Re-ID (brak BEV w~asocjacji)}~-- koszt $d_{wyg}$, dopuszczalne pary
+        $d_{wyg} \le d_{wyg,\max}$, położenie na planie jest ignorowane w~asocjacji globalnej,
+  \item \textbf{BEV (brak Re-ID w~asocjacji)}~-- koszt $d_{BEV} / (d_{BEV,\max} + v_{\max}\Delta t)$,
+        dopuszczalne pary spełniające bramkę przestrzenną; cechy wyglądu są ignorowane
+        w~asocjacji globalnej,
+  \item \textbf{Re-ID + BEV w~asocjacji}~-- koszt $d_{wyg}$, dopuszczalne tylko pary spełniające obie
+        bramki. Plan terenu wyklucza pary o~pozycjach oddalonych powyżej progu, a~wygląd
+        rozstrzyga między osobami znajdującymi się blisko siebie.
 \end{itemize}
 We wszystkich czterech wariantach lokalne tracklety pochodzą z~tego samego potoku TrackTrack
-z~OSNet. Określenie ,,bez Re-ID'' w~rozdziale wielokamerowym oznacza wyłącznie brak cech wyglądu
-w~asocjacji globalnej, a~nie wyłączenie OSNet wewnątrz trackera SCT.
+z~OSNet. Określenie ,,brak Re-ID w~asocjacji'' oznacza wyłącznie, że cechy wyglądu nie wchodzą do
+kosztu ani bramek asocjacji globalnej -- nie oznacza wyłączenia OSNet w~trackerze SCT.
 Niezależnie od wariantu obowiązuje ograniczenie spójności: tożsamość, która ma aktywny tracklet
 w danej kamerze, nie może otrzymać drugiego trackletu z tej samej kamery nachodzącego na niego
 w czasie, ponieważ jedna osoba nie może mieć dwóch ramek w jednym kadrze. Jeśli taka sytuacja
@@ -2509,7 +2559,7 @@ Tracklety gotowe do decyzji w danej klatce są grupowane według kamer. Dla każ
 jest macierz kosztów między jej trackletami a aktywnymi tożsamościami. Parom niedopuszczalnym
 przypisywany jest koszt zaporowy. Macierz stanowi wejście algorytmu węgierskiego (metody
 Kuhna-Munkresa, implementacja \texttt{linear\_sum\_assignment} pakietu \texttt{scipy.optimize}),
-który wyznacza przypisanie ,,jeden do jednego'' o minimalnym sumarycznym koszcie -- nie gwarantuje
+który wyznacza przypisanie ,,jeden do jednego'' o minimalnym sumarycznym koszcie~-- nie gwarantuje
 to poprawności każdego pojedynczego dopasowania, lecz optymalne rozwiązanie zadanego problemu
 przypisania. Tracklety bez dopuszczalnego dopasowania zakładają nowe tożsamości.
 
@@ -2548,7 +2598,7 @@ rewidowane.
     \draw[rejected_edge] (G2) -- node[below, near end, sloped, font=\tiny] {$C = 0.99$} (D3);
     \node[right=0.2cm of D3, font=\footnotesize\itshape, color=red!70!black] {Brak połączenia ($C > C_{max}$) $\rightarrow$ Tworzenie $G_3$};
   \end{tikzpicture}
-  \caption{Ilustracja globalnej asocjacji trackletów za pomocą grafu dwudzielnego. Algorytm węgierski szuka połączeń (pogrubione zielone linie) minimalizujących sumę kosztów $C$. W wariancie Re-ID + BEV koszt to odległość wyglądu, a pary poza bramką przestrzenną są niedopuszczalne. Tracklet $T_{c2,2}$ nie ma dopuszczalnego dopasowania i zakłada nową tożsamość $G_3$. Dla czytelności tracklety dwóch kamer ($c1$, $c2$) pokazano na jednym grafie. W implementacji dopasowanie wykonywane jest kolejno dla każdej kamery.}
+  \caption{Ilustracja globalnej asocjacji trackletów za pomocą grafu dwudzielnego. Algorytm węgierski szuka połączeń (pogrubione zielone linie) minimalizujących sumę kosztów $C$. W wariancie Re-ID + BEV w~asocjacji koszt to odległość wyglądu, a pary poza bramką przestrzenną są niedopuszczalne. Tracklet $T_{c2,2}$ nie ma dopuszczalnego dopasowania i zakłada nową tożsamość $G_3$. Dla czytelności tracklety dwóch kamer ($c1$, $c2$) pokazano na jednym grafie. W implementacji dopasowanie wykonywane jest kolejno dla każdej kamery.}
   \label{fig:bipartite_matching}
 \end{figure}
 
@@ -2559,11 +2609,11 @@ lokalizacji obiektów wyłącznie w dwuwymiarowej przestrzeni obrazu (wyrażonej
 Rozwiązanie problemu śledzenia obiektów w rozproszonej sieci kamer (MTMC) wymaga sprowadzenia tych
 niezależnych obserwacji do wspólnego układu odniesienia. W niniejszym rozdziale przedstawiono
 implementację transformacji perspektywicznej do układu rzutu pionowego, powszechnie określanego
-jako widok z lotu ptaka (\textit{ang. Bird's-Eye View} -- BEV).
+jako widok z lotu ptaka (\textit{ang. Bird's-Eye View}~-- BEV).
 
 \section{Wyznaczanie i aplikacja macierzy homografii}
 Fundamentem integracji geometrycznej w zaimplementowanym systemie jest technika odwrotnego
-mapowania perspektywicznego (\textit{ang. Inverse Perspective Mapping} -- IPM). Przyjmując
+mapowania perspektywicznego (\textit{ang. Inverse Perspective Mapping}~-- IPM). Przyjmując
 założenie, że obserwowany obszar stanowi płaską płaszczyznę terenu ($z=0$), pełny model projekcji
 kamery redukuje się do płaskiego przekształcenia rzutowego, opisywanego przez macierz homografii
 $\mathbf{H}$ o wymiarach $3 \times 3$.
@@ -2639,7 +2689,7 @@ Gdy przechodnie poruszają się w zwartych grupach, dochodzi do wzajemnego przes
 (okluzji). W takiej sytuacji moduł detekcji YOLOv8 wyznacza dolną krawędź ramki otaczającej dla
 obiektu zasłoniętego na wysokości ciała osoby znajdującej się bliżej obiektywu, a nie na
 rzeczywistym podłożu. Rzutowanie takiego punktu za pomocą macierzy IPM prowadzi do tzw. błędu
-paralaksy -- sztucznego odsunięcia obiektu na mapie od kamery, wzdłuż promienia widzenia.
+paralaksy~-- sztucznego odsunięcia obiektu na mapie od kamery, wzdłuż promienia widzenia.
 Konsekwencją tego błędu jest zafałszowanie odległości euklidesowych pomiędzy pieszymi w module
 asocjacji globalnej, co może prowadzić do błędnych dopasowań, w tym do łączenia różnych
 tożsamości. Zaimplementowany system nie koryguje tego błędu: opisana niżej walidacja względem
@@ -2649,7 +2699,7 @@ Błąd paralaksy pozostaje więc ograniczeniem wariantów korzystających z plan
 
 \section{Modelowanie tła i ekstrakcja fizycznego ruchu}
 
-W systemie wykorzystano klasyczne techniki analizy tła (\textit{ang. Background Subtraction} --
+W systemie wykorzystano klasyczne techniki analizy tła (\textit{ang. Background Subtraction}~--
 BGS). Maska MOG2 reprezentuje zmiany względem adaptacyjnego modelu tła i pełni funkcję pomocniczego
 sygnału ruchu. Jej zgodność z detekcjami YOLO jest oceniana lokalnie w obrębie ramek
 ograniczających.
@@ -2698,7 +2748,7 @@ obraz ruchu fizycznego na scenie.
 Poza korektą wiarygodności detekcji przed lokalnym trackerem SCT
 (rozdział~\ref{chap:implementacja}), niespójność detekcji YOLO z maską MOG2 wpływa również na moduł
 globalnej asocjacji. Dla detekcji o statusie niepewnym (zaakceptowanych mimo braku potwierdzenia
-ruchu -- na podstawie wysokiej pewności detektora lub wsparcia toru z poprzedniej klatki)
+ruchu~-- na podstawie wysokiej pewności detektora lub wsparcia toru z poprzedniej klatki)
 wyznaczana jest druga, niezależna kara:
 \begin{equation}
   p_{glob} = p_{glob,\max} \cdot \left(1 - \frac{r_{fg}}{r_{min}}\right)
@@ -2737,7 +2787,7 @@ opiera się na odległości wyglądu, rozdział~\ref{sec:asocjacja_globalna}) --
 odcięcia: przekroczenie progu $d_{BEV,\max} + v_{\max}\Delta t$ eliminuje daną parę z rozważań
 niezależnie od podobieństwa wizualnego. Ustalenie fizycznego dystansu chroni w ten sposób system
 przed "teleportowaniem" tożsamości pieszego do innej części sceny wyłącznie na podstawie zbieżności
-ubioru. W wariancie BEV bez Re-ID dystans ten, znormalizowany przez szerokość bramki, staje się
+ubioru. W wariancie BEV (brak Re-ID w~asocjacji) dystans ten, znormalizowany przez szerokość bramki, staje się
 jedynym składnikiem minimalizowanego kosztu.
 
 \subsection{Format wyjściowy systemu}
@@ -2868,15 +2918,15 @@ jako pierwszą zamrożoną ocenę; nowy przebieg jest oceną dodatkową po dostr
 pominiętego parametru, a~nie pierwszym ,,ślepym'' testem.
 
 \paragraph{Warianty.} Porównano cztery warianty asocjacji globalnej opisane w podrozdziale~\ref{sec:asocjacja_globalna}:
-bez asocjacji globalnej (odniesienie), Re-ID bez BEV, BEV bez Re-ID oraz Re-ID + BEV. Wariant bez
-asocjacji odpowiada systemowi złożonemu z niezależnych trackerów jednokamerowych i wyznacza dolną
-granicę spójności tożsamości między kamerami. We wszystkich wariantach tracklety lokalne pochodzą
-z~TrackTrack z~OSNet; nazwy ,,Re-ID bez BEV'' i~,,BEV bez Re-ID'' odnoszą się wyłącznie do
-przesłanek asocjacji globalnej, a~nie do wyłączenia ekstraktora cech w~trackerze SCT.
+bez asocjacji globalnej (odniesienie), Re-ID (brak BEV w~asocjacji), BEV (brak Re-ID w~asocjacji)
+oraz Re-ID + BEV w~asocjacji. Wariant bez asocjacji odpowiada systemowi złożonemu z~niezależnych
+trackerów jednokamerowych i~wyznacza dolną granicę spójności tożsamości między kamerami. We
+wszystkich wariantach tracklety lokalne pochodzą z~TrackTrack z~OSNet; nazwy wariantów oznaczają
+wyłącznie przesłanki asocjacji globalnej, a~nie wyłączenie ekstraktora cech w~trackerze SCT.
 
 \paragraph{Strojenie progów.} Dla każdego wariantu przeszukano siatkę progów na zakresie strojenia: $d_{wyg,\max} \in \{0{,}2;\
   0{,}3;\ 0{,}4;\ 0{,}5;\ 0{,}6;\ 0{,}7\}$ (Re-ID), $d_{BEV,\max} \in \{50, 75, 100, 150, 200\}$~cm
-(BEV) oraz wszystkie 30 kombinacji obu progów (Re-ID + BEV). Kryterium wyboru, zapisane w pliku
+(BEV) oraz wszystkie 30 kombinacji obu progów (Re-ID + BEV w~asocjacji). Kryterium wyboru, zapisane w pliku
 protokołu przed uruchomieniem, to wielokamerowe IDF1 (remis: wielokamerowa HOTA, następnie
 kolejność w siatce). Każdy wariant ma więc własne, najlepsze dla niego progi, a porównanie
 wariantów nie faworyzuje żadnego z nich.
@@ -2951,20 +3001,21 @@ błędów tożsamości. Detekcja jest we wszystkich wariantach taka sama (DetA\t
 \begin{table}[htbp]
   \centering
   \caption{Składowe asocjacji na zakresie ewaluacji końcowej WILDTRACK (klatki 201--400, sekwencja
-    złożona z 7 kamer. Wartości z raportu TrackEval dla tych samych przebiegów co
-    w tabeli~\ref{tab:mtmc_ablacja}). AssRe maleje, gdy tożsamość jednej osoby jest
-    dzielona na wiele Global ID. AssPr maleje, gdy jeden Global ID obejmuje różne osoby.
-    Liczba Global ID -- liczba różnych identyfikatorów nadanych w całym zakresie (145 osób
-    w adnotacjach). Źródło: opracowanie własne.}
+    złożona z~7 kamer; wartości z~raportu TrackEval dla tych samych przebiegów co
+    w~tabeli~\ref{tab:mtmc_ablacja}). Nazwy wariantów dotyczą wyłącznie asocjacji globalnej
+    (TrackTrack lokalnie używa OSNet we wszystkich wierszach). AssRe maleje, gdy tożsamość jednej
+    osoby jest dzielona na wiele Global ID. AssPr maleje, gdy jeden Global ID obejmuje różne osoby.
+    Liczba Global ID -- liczba różnych identyfikatorów nadanych w~całym zakresie (145 osób
+    w~adnotacjach). Źródło: opracowanie własne.}
   \label{tab:mtmc_skladowe}
   \begin{tabular}{lrrrr}
     \toprule
     Wariant                 & AssRe [\%] & AssPr [\%] & AssA [\%] & Liczba Global ID \\
     \midrule
     Bez asocjacji globalnej & 10,53      & 68,83      & 10,11     & 403              \\
-    Re-ID bez BEV           & 21,95      & 62,51      & 20,41     & 238              \\
-    BEV bez Re-ID           & 28,38      & 48,81      & 24,33     & 68               \\
-    Re-ID + BEV             & 26,35      & 58,85      & 23,79     & 167              \\
+    Re-ID (brak BEV w asocjacji) & 21,95      & 62,51      & 20,41     & 238              \\
+    BEV (brak Re-ID w asocjacji) & 28,38      & 48,81      & 24,33     & 68               \\
+    Re-ID + BEV w asocjacji     & 26,35      & 58,85      & 23,79     & 167              \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -2978,22 +3029,22 @@ rozwiązać asocjacja globalna. Błąd wariantu odniesienia to przede wszystkim 
 niższa od 100\% także bez asocjacji globalnej, ponieważ obniżają ją tracklety trackera SCT
 obejmujące więcej niż jedną osobę oraz ramki niedopasowane do żadnej osoby.
 
-\paragraph{Pojedyncze przesłanki.} Każda z przesłanek osobno wyraźnie poprawia spójność tożsamości między kamerami. Re-ID bez BEV
-podniosło IDF1\textsubscript{MTMC} do 35,11\% (+16,07~p.p.), a BEV bez Re-ID do 37,57\%
+\paragraph{Pojedyncze przesłanki.} Każda z przesłanek osobno wyraźnie poprawia spójność tożsamości między kamerami. Re-ID (brak BEV w~asocjacji)
+podniosło IDF1\textsubscript{MTMC} do 35,11\% (+16,07~p.p.), a BEV (brak Re-ID w~asocjacji) do 37,57\%
 (+18,53~p.p.). Wariant BEV ma najwyższe HOTA\textsubscript{MTMC} (26,70\%) i
 AssA\textsubscript{MTMC} (24,33\%), a także najwyższą poprawność przejść (41,0\% wobec 21,3\% dla
 Re-ID) i zgodność jednoczesną (59,5\% wobec 34,9\%). Wyniki te trzeba jednak czytać razem ze
 składowymi asocjacji (tabela~\ref{tab:mtmc_skladowe}). Wariant BEV najskuteczniej łączy fragmenty
 tej samej osoby (najwyższa AssRe, 28,38\%), ale ma najniższą AssPr (48,81\%, o 20,0~p.p. mniej niż
 odniesienie), czyli najczęściej przypisuje ten sam Global ID różnym osobom. Zgodne z tym jest to,
-że nadał jedynie 68 identyfikatorów przy 145 osobach w adnotacjach. Poprawność przejść i zgodność
-jednoczesna nie karzą takiego scalania -- dwie różne osoby z tym samym ID w dwóch kamerach są
-liczone jako zgodne -- więc dla wariantu BEV zawyżają obraz jakości. Skutki scalania widać także w
-IDF1\textsubscript{SCT}, który spadł z 51,60\% do 47,66\%. Wskazuje to, że wspólne ID otrzymywały
-również różne osoby widziane w tej samej kamerze. Wariant Re-ID ma odwrotny profil: AssPr obniża
-się mniej (62,51\%), ale AssRe jest najniższa spośród wariantów z asocjacją (21,95\%), czyli
-częściej pozostawia tożsamość jednej osoby podzieloną. Nie pogarsza on śledzenia w kamerach
-(IDF1\textsubscript{SCT} 51,77\%).
+że nadał jedynie 68 identyfikatorów przy 145 osobach w adnotacjach. Miary te sprawdzają zgodność
+Global ID między obserwacjami tej samej osoby. Nie karzą jednak dodatkowo przypisania tego
+identyfikatora również innej osobie, dlatego trzeba je interpretować razem z IDF1 i AssPr. Skutki
+scalania widać także w IDF1\textsubscript{SCT}, który spadł z 51,60\% do 47,66\%. Wskazuje to, że
+wspólne ID otrzymywały również różne osoby widziane w tej samej kamerze. Wariant Re-ID ma odwrotny
+profil: AssPr obniża się mniej (62,51\%), ale AssRe jest najniższa spośród wariantów z asocjacją
+(21,95\%), czyli częściej pozostawia tożsamość jednej osoby podzieloną. Nie pogarsza on śledzenia w
+kamerach (IDF1\textsubscript{SCT} 51,77\%).
 
 Kolejność obu wariantów jednoprzesłankowych nie jest stabilna: na zakresie strojenia Re-ID uzyskało
 wyższe IDF1\textsubscript{MTMC} niż BEV (23,64\% wobec 21,95\%, tabela~\ref{tab:mtmc_strojenie}),
@@ -3006,7 +3057,7 @@ przedziału 50--200~cm dały od 62 do 78 identyfikatorów, mniej niż osób w za
 położenie na planie, obarczone błędem rzutu i rozszerzone o składnik $v_{\max}\Delta t$, często nie
 rozróżnia osób idących obok siebie, niezależnie od progu.
 
-\paragraph{Połączenie przesłanek.} Wariant Re-ID + BEV uzyskał najwyższe IDF1\textsubscript{MTMC} (39,48\%, o 1,91~p.p. więcej niż BEV
+\paragraph{Połączenie przesłanek.} Wariant Re-ID + BEV w~asocjacji uzyskał najwyższe IDF1\textsubscript{MTMC} (39,48\%, o 1,91~p.p. więcej niż BEV
 i o 4,37~p.p. więcej niż Re-ID) oraz najmniej zmian identyfikatora (442 IDSW\textsubscript{MTMC}
 wobec 452 dla BEV i 459 dla Re-ID). HOTA\textsubscript{MTMC} (26,40\%) i AssA\textsubscript{MTMC}
 (23,79\%) są na poziomie wariantu BEV, o 0,30 i 0,54~p.p. niższe. Składowe asocjacji pokazują, skąd
@@ -3019,9 +3070,9 @@ zostało jednak usunięte: AssPr pozostaje o 10,0~p.p. niższa niż bez asocjacj
 są niższe niż dla BEV, ale wyższe niż dla Re-ID. Ponieważ miary te nie karzą scalania, ich niższa
 wartość względem wariantu BEV nie świadczy sama w sobie o gorszym utrzymaniu tożsamości.
 
-\paragraph{Wpływ na śledzenie w kamerach.} IDF1\textsubscript{SCT} wariantu Re-ID + BEV (51,30\%) różni się od odniesienia o 0,30~p.p., a
+\paragraph{Wpływ na śledzenie w kamerach.} IDF1\textsubscript{SCT} wariantu Re-ID + BEV w~asocjacji (51,30\%) różni się od odniesienia o 0,30~p.p., a
 IDSW\textsubscript{SCT} spadło z 241 do 224. Asocjacja globalna w tym wariancie nie pogarsza więc
-śledzenia w pojedynczych kamerach. Wariant BEV bez Re-ID przy $v_{\max}$ = 200~cm/s pogarsza
+śledzenia w pojedynczych kamerach. Wariant BEV (brak Re-ID w~asocjacji) przy $v_{\max}$ = 200~cm/s pogarsza
 IDF1\textsubscript{SCT} do 47,66\%; po dostrojeniu $v_{\max}$ do 0~cm/s odzyskuje 51,43\%
 (podrozdział~\ref{sec:mtmc_bramka_analiza}), co wskazuje, że pogorszenie wynikało ze scalania
 tożsamości przez zbyt szeroką bramkę, a~nie z~samego użycia planu terenu.
@@ -3038,16 +3089,19 @@ globalnej jest pomijalny w~całym potoku, a~połączenie przesłanek Re-ID i~BEV
 istotnie, ponieważ położenie na planie wymaga jedynie mnożenia przez macierz homografii.
 
 \paragraph{Ablacja walidacji MOG2.} Ponieważ walidacja detekcji maską MOG2 jest używana w~systemie, a~jej wpływu na wynik wcześniej nie
-zmierzono, wykonano proste porównanie końcowego systemu (Re-ID + BEV, progi z~pierwotnego
-strojenia, $v_{\max}$ = 200~cm/s) na zakresie 201--400 z~walidacją i~bez niej, bez dodatkowego
-strojenia parametrów MOG2 (tabela~\ref{tab:mtmc_mog2}). Wyłączenie MOG2 obniżyło
-IDF1\textsubscript{MTMC} o~0,80~p.p.\ (z~39,48\% do 38,68\%) i~HOTA o~0,20~p.p., a~poprawność
-przejść spadła z~35,1\% do 32,3\%. DetA lekko wzrosła (z~29,65\% do 29,74\%), co jest zgodne
-z~przepuszczaniem większej liczby detekcji. Czas ekstrakcji spadł z~238 do 189~ms na klatkę (4,2 do
-5,3 klatki na sekundę); cały zysk pochodzi z~etapu MOG2 (59,7~ms). Zysk jakości mieści się
-w~różnicach rzędu 1~p.p., których w~tej pracy nie należy przeceniać, a~koszt czasu jest istotny.
-Moduł można wyłączyć prawie bez zmiany DetA i~z~obniżeniem IDF1\textsubscript{MTMC} o~mniej niż
-1~p.p. \input{system/results/mtmc/followup/mog2/mog2_ablation_table.tex}
+zmierzono, wykonano proste porównanie ON/OFF na zakresie 201--400, bez dodatkowego strojenia
+parametrów MOG2 (tabela~\ref{tab:mtmc_mog2}). Ablację wykonano dla wcześniejszej konfiguracji
+asocjacji globalnej Re-ID + BEV z~progami z~pierwotnego strojenia i~$v_{\max}$ = 200~cm/s, a~nie
+dla końcowej konfiguracji po dostrojeniu $v_{\max}$ (BEV bez Re-ID w~asocjacji globalnej,
+$v_{\max}$ = 0). Wyłączenie MOG2 obniżyło IDF1\textsubscript{MTMC} o~0,80~p.p.\ (z~39,48\% do
+38,68\%) i~HOTA o~0,20~p.p., a~poprawność przejść spadła z~35,1\% do 32,3\%. DetA lekko wzrosła
+(z~29,65\% do 29,74\%), co jest zgodne z~przepuszczaniem większej liczby detekcji. Wyłączenie MOG2
+skróciło czas przetwarzania klatki z~238,0 do 189,4~ms, czyli o~48,6~ms (ok.~20,4\%), co zwiększyło
+przepustowość z~4,2 do 5,3 klatki na sekundę. Sam etap MOG2 zajmował 59,7~ms. Zysk jakości mieści
+się w~różnicach rzędu 1~p.p., których w~tej pracy nie należy przeceniać, a~koszt czasu jest istotny.
+Wynik dotyczy wyłącznie zbadanej konfiguracji Re-ID + BEV przy $v_{\max}$ = 200~cm/s; nie należy
+go utożsamiać z~wpływem MOG2 na końcową konfigurację BEV przy $v_{\max}$ = 0.
+\input{system/results/mtmc/followup/mog2/mog2_ablation_table.tex}
 
 \paragraph{Poziom bezwzględny.} W~pierwotnej ocenie najlepszy wariant przypisuje jednej osobie średnio 3,6 Global ID i~poprawnie
 obsługuje ok.~jedną trzecią przejść, po dopasowaniu $v_{\max}$ poprawność przejść sięga 46,1\%.
@@ -3055,8 +3109,8 @@ Ograniczeniem pozostaje jakość wejścia, wspólna dla wszystkich wariantów: D
 IDF1\textsubscript{SCT} ok.~52\%. Według raportu TrackEval potok dopasował 43,7\% ramek GT przy
 precyzji 84,7\% (11\,518 ramek predykcji wobec 22\,321 ramek GT), a 57 ze 145 osób ma dopasowane
 mniej niż 20\% swoich ramek. Ponad połowa ramek GT nie ma więc odpowiednika w wynikach i żadna
-asocjacja globalna nie może ich odzyskać. Ablacja walidacji maską ruchu pokazała, że nie jest ona
-istotnym źródłem tych braków: po jej wyłączeniu DetA wzrosła o~0,09~p.p. Nierozstrzygnięte
+asocjacja globalna nie może ich odzyskać. Wyłączenie MOG2 praktycznie nie zmieniło DetA (wzrost o
+0,09 p.p.) i obniżyło IDF1\textsubscript{MTMC} o 0,8 punktu procentowego. Nierozstrzygnięte
 pozostaje, jaka część braków wynika z~samego detektora, a~jaka z~pracy trackera SCT przy 2 klatkach
 na sekundę. Zyski względne między wariantami są przy tym większe na zakresie oceny niż na zakresie
 strojenia (tabela~\ref{tab:mtmc_strojenie}). Zakres strojenia zawiera więcej osób (199 wobec 145)
@@ -3077,7 +3131,7 @@ przerwie), oraz jaka była przerwa $\Delta t$, odległość na planie i~szeroko�
 
 \paragraph{Przykład działania.} Rysunek~\ref{fig:mtmc_bev} przedstawia położenia na planie terenu wszystkich obserwacji z~zakresu
 oceny dla dwunastu tożsamości widzianych przez największą liczbę kamer (przy remisie --
-o~największej liczbie obserwacji) w~wariancie Re-ID + BEV. Kolor oznacza Global ID, a~kształt
+o~największej liczbie obserwacji) w~wariancie Re-ID + BEV w~asocjacji. Kolor oznacza Global ID, a~kształt
 znacznika -- kamerę, która dostarczyła obserwację. Trajektorie jednej tożsamości złożone są
 z~obserwacji wielu kamer, co pokazuje, że asocjacja łączy tracklety różnych kamer w~ciągłe ścieżki
 na planie. Widoczne są też ograniczenia: skupiska punktów jednego koloru w~miejscach, w~których
@@ -3091,7 +3145,7 @@ w~podrozdziale~\ref{sec:mtmc_wyniki}.
   \centering
   \includegraphics[height=0.62\textheight]{mtmc_bev_trajektorie.png}
   \caption{Położenia obserwacji na planie terenu WILDTRACK (zakres oceny, klatki 201--400, wariant
-    Re-ID + BEV) dla 12 tożsamości widzianych przez największą liczbę kamer. Kolor -- Global ID, kształt
+    Re-ID + BEV w~asocjacji) dla 12 tożsamości widzianych przez największą liczbę kamer. Kolor -- Global ID, kształt
     znacznika -- kamera, linia przerywana -- obszar adnotacji. Źródło: opracowanie własne.}
   \label{fig:mtmc_bev}
 \end{figure}
@@ -3099,7 +3153,7 @@ w~podrozdziale~\ref{sec:mtmc_wyniki}.
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{mtmc_przejscie_c5_c6.jpg}
-  \caption{Ta sama klatka zakresu oceny (nr 392) w~kamerach C5 i~C6, wariant Re-ID + BEV. Liczby nad
+  \caption{Ta sama klatka zakresu oceny (nr 392) w~kamerach C5 i~C6, wariant Re-ID + BEV w~asocjacji. Liczby nad
     ramkami to Global ID. Czerwoną ramką zaznaczono tożsamość 41, widoczną jednocześnie w~obu kamerach.
     Źródło: opracowanie własne.}
   \label{fig:mtmc_przejscie}
@@ -3112,19 +3166,19 @@ w~podrozdziale~\ref{sec:mtmc_wyniki}.
 planie między łączonymi obserwacjami wynosi wtedy 33--39~cm we wszystkich wariantach,
 a~w~wariantach z~BEV także 90.~percentyl jest umiarkowany (126--129~cm). Wartości te są wyższe niż
 błąd rzutu ramek GT (mediana 7,1--11,7~cm), ponieważ dolna krawędź ramek detekcji jest wyznaczana
-mniej dokładnie, ale mieszczą się w~wybranych progach $d_{BEV,\max}$. W~wariancie Re-ID bez BEV 14
+mniej dokładnie, ale mieszczą się w~wybranych progach $d_{BEV,\max}$. W~wariancie Re-ID (brak BEV w~asocjacji) 14
 ze 112 równoczesnych połączeń (12,5\%) dotyczyło obserwacji odległych o~ponad 3~m, a~maksymalnie
-o~13,5~m. Jedna osoba nie może być w~tej samej chwili w~dwóch tak odległych miejscach, więc są to
-błędne scalenia, których wariant z~bramką przestrzenną nie dopuszcza z~definicji. Jest to
-bezpośrednie potwierdzenie roli planu terenu jako ograniczenia fizycznego.
+o~13,5~m. Bramka BEV odrzuca połączenia o dużej rozbieżności oszacowanych położeń. Sama odległość
+rzutów nie rozstrzyga jednak, czy przyczyną jest błędne połączenie tożsamości, czy błąd
+lokalizacji.
 
 \paragraph{Dopasowania po przerwie.} Pozostałe dopasowania (57--132) łączą tracklet z~tożsamością, której przez pewien czas nie widziała
 żadna kamera. Mediana przerwy wynosi 2,5--3,5~s, a~90.~percentyl 6,2--8,2~s, więc wykorzystywany
 jest prawie cały dopuszczalny zakres 10~s. W~wariantach z~BEV bramka miała przy tych dopasowaniach
 medianę 7,75--8,5~m, a~90.~percentyl 15,5--17,3~m. Okrąg o~promieniu 7,75~m ma pole ok.~190~m$^2$,
 czyli do ok.~44\% obszaru adnotacji (432~m$^2$). Po przerwie bramka przestrzenna niemal nie
-ogranicza więc wyboru tożsamości: w~wariancie BEV bez Re-ID decyduje wtedy sama odległość od
-ostatniego położenia, a~w~wariancie Re-ID + BEV -- przede wszystkim wygląd. Mediana prędkości
+ogranicza więc wyboru tożsamości: w~wariancie BEV (brak Re-ID w~asocjacji) decyduje wtedy sama odległość od
+ostatniego położenia, a~w~wariancie Re-ID + BEV w~asocjacji -- przede wszystkim wygląd. Mediana prędkości
 wynikającej z~odległości i~przerwy wynosi 111--126~cm/s, co odpowiada prędkości chodu, ale bramka
 dopuszcza także pary wymagające większej prędkości, ponieważ do składnika $v_{\max}\Delta t$
 dodawany jest próg $d_{BEV,\max}$.
@@ -3132,35 +3186,36 @@ dodawany jest próg $d_{BEV,\max}$.
 \paragraph{Wpływ składnika $v_{\max}\Delta t$.} Parametr $v_{\max}$ ustalono przed pierwotnym
 eksperymentem na 200~cm/s i~nie był wtedy strojony. Wstępne porównanie bramki rosnącej ze stałą na
 zakresie strojenia (tabela~\ref{tab:mtmc_vmax}) pokazało, że $v_{\max} = 0$ podnosi
-IDF1\textsubscript{MTMC} o~8,12~p.p.\ w~wariancie BEV bez Re-ID i~o~2,70~p.p.\ w~wariancie
-Re-ID + BEV, a~przy stałej bramce lepszy byłby sam BEV. Ponieważ od tego parametru zależy jeden
+IDF1\textsubscript{MTMC} o~8,12~p.p.\ w~wariancie BEV (brak Re-ID w~asocjacji) i~o~2,70~p.p.\ w~wariancie
+Re-ID + BEV w~asocjacji, a~przy stałej bramce lepszy byłby sam BEV. Ponieważ od tego parametru zależy jeden
 z~głównych wniosków pracy, potraktowano go jako parametr do strojenia. Z~góry ustalono siatkę
 $v_{\max} \in \{0, 50, 100, 140, 200\}$~cm/s (0 -- bramka stała; 140 -- ok.~prędkość marszu;
 200 -- wartość pierwotna) i~sprawdzono ją wyłącznie na klatkach 1--200 przy zamrożonych progach
 $d_{BEV,\max}$ i~$d_{wyg,\max}$ (tabela~\ref{tab:mtmc_vmax_strojenie}). Kryterium wyboru było
 to samo co wcześniej: wielokamerowe IDF1, remis -- wielokamerowa HOTA. W~obu wariantach z~BEV
-najlepsze okazało się $v_{\max} = 0$; wynik pogarszał się niemal monotonicznie wraz ze wzrostem
-$v_{\max}$. Wybraną wartość zamrożono i~oceniono dodatkowo na klatkach 201--400
+najlepsze okazało się $v_{\max} = 0$, a wynik pogarszał się wraz ze wzrostem
+$v_{\max}$. Wybraną wartość oceniono dodatkowo na klatkach 201--400
 (tabela~\ref{tab:mtmc_vmax_ocena}). Pierwotny wynik z~$v_{\max}$ = 200~cm/s
-(tabela~\ref{tab:mtmc_ablacja}) zachowano jako pierwszą zamrożoną ocenę.
+(tabela~\ref{tab:mtmc_ablacja}) zachowano jako pierwszą ocenę.
 
 \input{system/results/mtmc/diagnostics/gate_sensitivity.tex}
 \input{system/results/mtmc/followup/vmax/vmax_tuning_table.tex}
 \input{system/results/mtmc/followup/vmax/final_vmax_table.tex}
 
-Na zakresie oceny stała bramka poprawiła oba warianty względem pierwotnej oceny z~$v_{\max}$ =
-200~cm/s: IDF1\textsubscript{MTMC} wariantu BEV bez Re-ID wzrosło z~37,57\% do 43,07\%
-(+5,50~p.p.), a~wariantu Re-ID + BEV z~39,48\% do 41,43\% (+1,95~p.p.). Poprawność przejść wzrosła
-odpowiednio z~41,0\% do 46,1\% i~z~35,1\% do 37,5\%. W~wariancie BEV odzyskało się też śledzenie
-w~kamerach: IDF1\textsubscript{SCT} wzrosło z~47,66\% do 51,43\%, co potwierdza, że wcześniejsze
-pogorszenie wynikało ze scalania tożsamości przez zbyt szeroką bramkę. Ranking wariantów odwrócił
-się: przy $v_{\max} = 0$ najlepszy jest BEV bez Re-ID (43,07\%), a~nie Re-ID + BEV (41,43\%).
-Różnica wynosi 1,64~p.p.\ IDF1 na korzyść samego planu terenu. Re-ID nadal lekko pomaga lokalnie
-(IDF1\textsubscript{SCT} 52,19\% wobec 51,43\%), ale w~asocjacji globalnej przy stałej bramce
-zwiększa liczbę Global ID na osobę (3,97 wobec 3,38) i~nie poprawia wielokamerowego IDF1. Wniosek,
-że połączenie Re-ID i~BEV jest najlepsze, dotyczy więc tylko pierwotnej konfiguracji z~$v_{\max}$ =
-200~cm/s. Po dostrojeniu wcześniej pominiętego parametru wystarczające jest samo położenie na
-planie, a~rosnąca bramka była głównym źródłem błędnego scalania.
+Na zakresie oceny stała bramka poprawiła oba warianty względem pierwotnej oceny
+z~$v_{\max}$~=~200~cm/s: IDF1\textsubscript{MTMC} wariantu BEV (brak Re-ID w~asocjacji) wzrosło z~37,57\% do
+43,07\% (+5,50~p.p.), a~wariantu Re-ID + BEV w~asocjacji z~39,48\% do 41,43\% (+1,95~p.p.). Poprawność przejść
+wzrosła odpowiednio z~41,0\% do 46,1\% i~z~35,1\% do 37,5\%. W~wariancie BEV odzyskało się też
+śledzenie w~kamerach: IDF1\textsubscript{SCT} wzrosło z~47,66\% do 51,43\%, co potwierdza, że
+wcześniejsze pogorszenie wynikało ze scalania tożsamości przez zbyt szeroką bramkę. Ranking
+wariantów odwrócił się: przy $v_{\max} = 0$ najlepszy jest BEV bez Re-ID w~asocjacji globalnej
+(43,07\%), a~nie Re-ID + BEV (41,43\%). Różnica wynosi 1,64~p.p.\ IDF1 na korzyść samego planu
+terenu; lokalny TrackTrack w~obu przypadkach nadal używa OSNet. Przy $v_{\max}$ = 0, po asocjacji
+globalnej, IDF1 liczone osobno dla kamer wyniosło 52,19\% dla Re-ID + BEV i~51,43\% dla BEV. Różnica
+wynika ze sposobu nadawania Global ID przy identycznych wejściowych trackletach. Wśród zbadanych
+konfiguracji dla WILDTRACK najwyższe IDF1 uzyskał wariant wykorzystujący wyłącznie BEV w~asocjacji
+globalnej. Wynik dotyczy dostrojenia $v_{\max}$ przy zachowaniu wcześniej wybranych pozostałych
+progów i~jest pełnoprawnym wynikiem ablacji, a~nie niepowodzeniem połączenia przesłanek.
 
 \section{Ograniczenia eksperymentu}
 \label{sec:mtmc_ograniczenia}
@@ -3176,15 +3231,16 @@ planie, a~rosnąca bramka była głównym źródłem błędnego scalania.
   \item Detektor, tracker SCT i ekstraktor OSNet nie były dostrajane do WILDTRACK, a tracker SCT pracuje z
         parametrami dobranymi dla materiału o wyższej liczbie klatek na sekundę (WILDTRACK: 2 klatki na
         sekundę). Wpływa to jednakowo na wszystkie warianty, ale obniża bezwzględny poziom wyników.
-  \item Filtr obszaru adnotacji korzysta z planu terenu we wszystkich wariantach. Wariant ,,Re-ID bez BEV''
-        nie używa położenia w asocjacji, ale nie jest systemem całkowicie pozbawionym kalibracji.
+  \item Filtr obszaru adnotacji korzysta z~planu terenu we wszystkich wariantach. Wariant z~Re-ID bez
+        BEV w~asocjacji nie używa położenia przy nadawaniu Global ID, ale nie jest systemem całkowicie
+        pozbawionym kalibracji.
   \item Podział na zakresy strojenia i oceny jest czasowy w obrębie jednego nagrania (31 osób występuje w
         obu zakresach).
   \item Poprawność przejść, zgodność jednoczesna i liczba Global ID na osobę nie karzą przypisania tego
         samego Global ID różnym osobom. Porównując warianty, należy je czytać razem z AssPr oraz z
         IDF1\textsubscript{MTMC}, który uwzględnia oba rodzaje błędów.
   \item Rzut na plan terenu wykorzystuje dolną krawędź ramki bez korekty błędu paralaksy przy okluzjach
-        (podrozdział~\ref{sec:paralaksa}). Dotyczy to wariantów BEV i Re-ID + BEV oraz filtru obszaru
+        (podrozdział~\ref{sec:paralaksa}). Dotyczy to wariantów BEV i Re-ID + BEV w~asocjacji oraz filtru obszaru
         adnotacji.
   \item Pierwotne porównanie wariantów asocjacji (tabela~\ref{tab:mtmc_ablacja}) dotyczy konfiguracji
         z~$v_{\max}$ = 200~cm/s. Dodatkową ocenę po dostrojeniu $v_{\max}$ opisano
@@ -3202,38 +3258,56 @@ Odpowiedzi na pytania postawione na początku rozdziału są następujące.
 \begin{enumerate}
   \item System utrzymuje Global ID między kamerami tylko częściowo. W~pierwotnej ocenie ($v_{\max}$ =
         200~cm/s) asocjacja globalna podniosła wielokamerowe IDF1 z~19,04\% do 39,48\% i~zmniejszyła liczbę
-        Global ID na osobę z~5,12 do 3,59. Po dostrojeniu $v_{\max}$ do 0~cm/s najlepszy wariant (BEV bez
-        Re-ID) osiąga 43,07\% IDF1 i~46,1\% poprawnych przejść. Głównym ograniczeniem pozostaje jakość
-        detekcji i~śledzenia w~pojedynczych kamerach.
+        Global ID na osobę z~5,12 do 3,59. Po dostrojeniu $v_{\max}$ do 0~cm/s najlepszy wariant -- BEV
+        bez Re-ID w~asocjacji globalnej (TrackTrack lokalnie nadal używa OSNet) -- osiąga 43,07\% IDF1
+        i~46,1\% poprawnych przejść. Głównym ograniczeniem pozostaje jakość detekcji i~śledzenia
+        w~pojedynczych kamerach.
   \item Każda przesłanka osobno daje zysk podobnego rzędu w~pierwotnej ocenie (+16,07~p.p.\ dla Re-ID,
         +18,53~p.p.\ dla BEV). Przesłanki różnią się rodzajem błędu: przy szerokiej bramce samo położenie
         na planie scala różne osoby (AssPr 48,81\% wobec 68,83\% bez asocjacji) i~pogarsza śledzenie
         w~kamerach, a~sam wygląd scala rzadziej (AssPr 62,51\%), ale częściej dzieli tożsamość (AssRe
         21,95\% wobec 28,38\% dla BEV).
-  \item W~pierwotnej ocenie z~$v_{\max}$ = 200~cm/s połączenie Re-ID i~BEV dało najwyższe
-        IDF1\textsubscript{MTMC} (39,48\%), o~1,91~p.p.\ powyżej samego BEV. Po dostrojeniu $v_{\max}$ do
-        0~cm/s ranking się odwraca: najlepszy jest BEV bez Re-ID (43,07\%), a~Re-ID + BEV osiąga 41,43\%.
-        Przewaga pierwotnego zwycięzcy wynikała więc częściowo z~tego, że wygląd ograniczał scalanie
-        dopuszczane przez zbyt szeroką bramkę. Przy stałej bramce plan terenu wystarcza jako przesłanka
-        asocjacji globalnej w~tej scenie; Re-ID pozostaje przydatny wewnątrz trackera SCT.
+  \item W~pierwotnej ocenie z~$v_{\max}$ = 200~cm/s połączenie Re-ID i~BEV w~asocjacji globalnej dało
+        najwyższe IDF1\textsubscript{MTMC} (39,48\%), o~1,91~p.p.\ powyżej samego BEV. Po dostrojeniu
+        $v_{\max}$ do 0~cm/s ranking się odwraca: najlepszy jest BEV bez Re-ID w~asocjacji globalnej
+        (43,07\%), a~Re-ID + BEV w~asocjacji osiąga 41,43\%. Odwrócenie rankingu jest pełnoprawnym
+        wynikiem badania, a~nie niepowodzeniem: przy dobrze dobranej bramce przestrzennej wygląd
+        w~asocjacji globalnej nie poprawia już IDF1 względem samego planu. Przewaga pierwotnego
+        zwycięzcy wynikała częściowo z~tego, że wygląd ograniczał scalanie dopuszczane przez zbyt
+        szeroką bramkę. Przy stałej bramce plan terenu wystarcza jako przesłanka asocjacji globalnej
+        w~tej scenie; Re-ID pozostaje przydatny wewnątrz trackera SCT.
 \end{enumerate}
 
 Analiza decyzji asocjacji (podrozdział~\ref{sec:mtmc_bramka_analiza}) uzupełnia te odpowiedzi. Plan
-terenu jest skuteczny przy łączeniu równoczesnych obserwacji: odrzuca połączenia obserwacji
-odległych o~kilka metrów, które w~wariancie bez BEV stanowiły 12,5\% połączeń równoczesnych. Słabym
-punktem pierwotnej konfiguracji była rosnąca bramka po przerwie. Strojenie $v_{\max}$ wybrało
-bramkę stałą; dalsza poprawa może polegać na bramce względem położenia przewidywanego na planie.
-Walidacja MOG2 daje niewielki zysk jakości (ok.~0,8~p.p.\ IDF1) przy koszcie ok.~60~ms na klatkę.
+terenu skutecznie ogranicza łączenie równoczesnych detekcji: odrzuca połączenia osób odległych o
+kilka metrów, które w wariancie bez BEV stanowiły 12,5\% połączeń równoczesnych. Słabym punktem
+pierwotnej konfiguracji była bramka rosnąca po przerwie w śledzeniu obiektu. Po dostrojeniu
+$v_{\max}$ wybrano bramkę stałą, a~dalszą poprawę może przynieść ustalenie bramki względem
+przewidywanego położenia osoby na planie. Walidacja maską MOG2, zbadana dla wcześniejszej
+konfiguracji Re-ID + BEV przy $v_{\max}$ = 200~cm/s, daje niewielki zysk jakości, ale wydłuża czas
+przetwarzania klatki.
 
 \chapter{Podsumowanie i wnioski}\label{chap:podsumowanie}
 
-Przedmiotem pracy był system śledzenia wielu osób w sieci kamer, który nadaje każdej osobie jeden
-identyfikator globalny we wszystkich kamerach i wykorzystuje do tego wygląd osoby oraz jej
-położenie na planie terenu. W ramach pracy zaprojektowano i zaimplementowano kompletny potok
-przetwarzania: detekcję osób, walidację detekcji względem maski ruchu MOG2, śledzenie w pojedynczej
-kamerze, ekstrakcję cech wyglądu, rzut punktu styku z podłożem na plan terenu oraz asocjację
-globalną na poziomie trackletów. Komponenty jednokamerowe wybrano w kontrolowanym eksperymencie na
-zbiorze MOT17, a system wielokamerowy jako całość oceniono na zbiorze WILDTRACK.
+Przedmiotem pracy był system śledzenia wielu osób w~sieci kamer, który nadaje każdej osobie jeden
+identyfikator globalny we wszystkich kamerach i~wykorzystuje do tego wygląd osoby oraz jej
+położenie na planie terenu.
+
+Cel praktyczny -- zaprojektowanie i~zaimplementowanie kompletnego potoku MTMC z~rzutem na plan
+terenu -- został osiągnięty w~zakresie badanego prototypu: system obejmuje detekcję, walidację
+maską ruchu MOG2, śledzenie w~pojedynczej kamerze (TrackTrack z~OSNet), ekstrakcję cech wyglądu,
+rzut na plan oraz asocjację globalną na poziomie trackletów. Potok działa na WILDTRACK i~wytwarza
+Global ID; nie wykazano jednak pracy w~czasie rzeczywistym na urządzeniu docelowym, a~bezwzględna
+jakość jest ograniczona czułością detekcji i~śledzenia lokalnego.
+
+Cel badawczy -- ustalenie, w~jakim stopniu wygląd i~położenie na planie poprawiają spójność
+identyfikatorów między kamerami oraz jaki rodzaj błędu wnosi każda przesłanka -- został osiągnięty
+w~kontrolowanej ablacji na WILDTRACK. Pokazano, że obie przesłanki osobno dają zysk podobnego
+rzędu, ale inny typ błędu, a~po dostrojeniu bramki przestrzennej ($v_{\max} = 0$) samo położenie na
+planie w~asocjacji globalnej przewyższa połączenie Re-ID + BEV. Wynik ten jest pełnoprawnym
+wnioskiem pracy: przy dobrze dobranej bramce wygląd nie musi poprawiać asocjacji globalnej
+względem samego BEV, choć OSNet pozostaje użyteczny wewnątrz trackera SCT. Pośredni cel wyboru
+konfiguracji jednokamerowej na MOT17 oraz oceny wpływu Re-ID na SCT również zrealizowano.
 
 \section{Najważniejsze wyniki}
 
@@ -3262,12 +3336,16 @@ i~BEV podniosło wielokamerowe IDF1 z~19,04\% do 39,48\%. Każda przesłanka oso
 podobnego rzędu, ale innego rodzaju błąd: samo położenie scalało różne osoby (AssPr 48,81\%), a~sam
 wygląd częściej dzielił tożsamość (AssRe 21,95\%). Po dostrojeniu wcześniej pominiętego parametru
 $v_{\max}$ na siatce $\{0, 50, 100, 140, 200\}$~cm/s wybrano bramkę stałą ($v_{\max} = 0$).
-Dodatkowa ocena na zakresie 201--400 odwróciła ranking: najlepszy jest BEV bez Re-ID (IDF1 43,07\%,
-+5,50~p.p.\ względem pierwotnego BEV), a~Re-ID + BEV osiąga 41,43\%. Przewaga połączenia obu
-przesłanek w~pierwotnej ocenie wynikała więc częściowo z~ograniczania przez wygląd scalania
-dopuszczanego przez zbyt szeroką bramkę. Plan terenu skutecznie odrzuca też fizycznie niemożliwe
-połączenia równoczesnych obserwacji. Ablacja MOG2 pokazała niewielki zysk jakości (+0,80~p.p.\
-IDF1) przy koszcie ok.~60~ms na klatkę.
+Dodatkowa ocena na zakresie 201--400 odwróciła ranking: najlepszy jest BEV bez Re-ID w~asocjacji
+globalnej (IDF1 43,07\%, +5,50~p.p.\ względem pierwotnego BEV), a~Re-ID + BEV w~asocjacji osiąga
+41,43\%. Odwrócenie to wynik merytoryczny, a~nie artefakt niepowodzenia: przy stałej bramce plan
+terenu wystarcza, a~wygląd w~asocjacji globalnej nie daje już przewagi. Przewaga połączenia obu
+przesłanek w~pierwotnej ocenie wynikała częściowo z~tego, że wygląd ograniczał scalanie dopuszczane
+przez zbyt szeroką bramkę. Plan terenu skutecznie odrzuca też połączenia równoczesnych obserwacji,
+których odległość przekracza zadany próg. Ablacja MOG2, wykonana dla wcześniejszej konfiguracji
+Re-ID + BEV przy $v_{\max}$ = 200~cm/s (nie dla końcowego BEV z~$v_{\max}$ = 0), wykazała
+niewielki zysk jakości +0,80~p.p.\ IDF1, a~wyłączenie modułu skróciło czas przetwarzania klatki
+o~48,6~ms.
 
 \paragraph{Plan terenu.} Homografie wyznaczone z~oficjalnej kalibracji kamer WILDTRACK dają medianę błędu rzutu ramek GT na
 plan od 7,1 do 11,7~cm, co uzasadnia użycie planu jako wspólnego układu odniesienia. Koszt rzutu
@@ -3279,14 +3357,16 @@ w~porównaniu z~detekcją i~ekstrakcją cech.
 \begin{enumerate}
   \item Plan terenu jest kluczową przesłanką asocjacji globalnej w~badanej scenie. W~pierwotnej ocenie
         z~szeroką bramką ($v_{\max}$ = 200~cm/s) połączenie z~Re-ID dawało najwyższe IDF1, ale po
-        dostrojeniu $v_{\max}$ do 0~cm/s najlepszy okazał się sam BEV (43,07\% wobec 41,43\% dla Re-ID +
-        BEV). Re-ID pozostaje przydatny w~trackerze SCT; w~asocjacji globalnej jego wartość zależy od
-        jakości bramki przestrzennej.
-  \item O~bezwzględnej jakości systemu wielokamerowego decyduje przede wszystkim jakość detekcji
-        i~śledzenia w~pojedynczych kamerach. Nawet najlepszy wariant asocjacji po dostrojeniu $v_{\max}$
-        poprawnie obsługuje ok.~46\% przejść między kamerami, przy DetA ok.~30\% i~IDF1 w~kamerach
-        ok.~51--52\%. Potok dopasował jedynie 43,7\% ramek GT. Dalsza poprawa wymaga więc przede wszystkim
-        lepszego wejścia, a~nie bardziej złożonej asocjacji.
+        dostrojeniu $v_{\max}$ do 0~cm/s najlepszy okazał się BEV bez Re-ID w~asocjacji globalnej
+        (43,07\% wobec 41,43\% dla Re-ID + BEV). To wynik wskazujący, kiedy wygląd w~asocjacji
+        globalnej przestaje pomagać, a~nie porażka fuzji przesłanek. Re-ID pozostaje przydatny
+        w~trackerze SCT (OSNet); w~asocjacji globalnej jego wartość zależy od jakości bramki
+        przestrzennej.
+  \item Bezwzględna jakość systemu wielokamerowego jest ograniczona jakością detekcji i śledzenia w
+        pojedynczych kamerach. Nawet najlepszy wariant asocjacji po dostrojeniu $v_{\max}$ poprawnie
+        obsługuje ok.~46\% przejść między kamerami, przy DetA ok.~30\% i~IDF1 w~kamerach ok.~51--52\%.
+        Potok dopasował jedynie 43,7\% ramek GT. Niska czułość detekcji wskazuje poprawę detekcji i
+        lokalnych trajektorii jako ważny kierunek dalszych prac.
   \item Reidentyfikacja poprawia śledzenie w~pojedynczej kamerze tylko w~części trackerów. Jej wpływu nie
         można oceniać, porównując różne trackery. Konieczne jest porównanie tego samego trackera z~cechami
         wyglądu i~bez nich.
@@ -3306,7 +3386,8 @@ scenariusza kamer rozłącznych, w~którym plan terenu może jedynie ograniczać
 Detektor, tracker i~ekstraktor cech nie były dostrajane do WILDTRACK, a~tracker SCT pracował
 z~parametrami dobranymi dla materiału o~wyższej liczbie klatek na sekundę. Walidacja maską MOG2
 zakłada nieruchomą kamerę, a~sekwencja MOT17-05 i~cały zbiór ewaluacji końcowej MOT17 są nagrane
-kamerą ruchomą; jej wpływ na WILDTRACK oceniono w~osobnej ablacji końcowego systemu.
+kamerą ruchomą; jej wpływ na WILDTRACK oceniono w~osobnej ablacji dla konfiguracji Re-ID + BEV
+przy $v_{\max}$ = 200~cm/s, a~nie dla końcowej konfiguracji BEV z~$v_{\max}$ = 0.
 W~eksperymencie wielokamerowym kara ruchu w~asocjacji była wyłączona. Rzut na plan terenu nie
 koryguje błędu paralaksy przy okluzjach. Porównano tylko jeden ekstraktor cech (OSNet), więc praca
 nie pozwala wnioskować o~skuteczności innych architektur Re-ID. Pierwotna ocena wielokamerowa
@@ -3343,14 +3424,15 @@ przedstawienia ich wyników, od badań, które nie zostały wykonane i~stanowią
     tab.~\ref{tab:wyniki_koncowe}, \ref{tab:reid_ablacja_koncowa}                                                                                                               \\
     Pomiar czasu etapów potoku                                                   & MOT17, WILDTRACK                    & tab.~\ref{tab:czas_etapow}                             \\
     Błąd rzutu ramek GT na plan terenu                                           & WILDTRACK, 7 kamer                  & tab.~\ref{tab:blad_rzutu}                              \\
-    Ablacja asocjacji globalnej: bez asocjacji, Re-ID, BEV, Re-ID + BEV (strojenie progów i~jednokrotna
+    Ablacja asocjacji globalnej: bez asocjacji, Re-ID, BEV, Re-ID + BEV w~asocjacji (strojenie progów i~jednokrotna
     ocena)                                                                       & WILDTRACK, klatki 1--200 i~201--400 & tab.~\ref{tab:mtmc_strojenie}, \ref{tab:mtmc_ablacja},
     \ref{tab:mtmc_skladowe}                                                                                                                                                     \\
     Analiza decyzji asocjacji i~wstępna wrażliwość na $v_{\max}$                 & WILDTRACK                           &
     tab.~\ref{tab:mtmc_bramka}, \ref{tab:mtmc_vmax}, rys.~\ref{fig:mtmc_bev}, \ref{fig:mtmc_przejscie}                                                                          \\
     Strojenie $v_{\max}$ na 1--200 i~dodatkowa ocena wariantów z~BEV na 201--400 & WILDTRACK                           &
     tab.~\ref{tab:mtmc_vmax_strojenie}, \ref{tab:mtmc_vmax_ocena}                                                                                                               \\
-    Ablacja walidacji detekcji maską MOG2 (końcowy system, bez strojenia MOG2)   & WILDTRACK, 201--400                 &
+    Ablacja MOG2 ON/OFF dla wcześniejszej konfiguracji Re-ID + BEV, $v_{\max}$ = 200~cm/s
+    (nie dla końcowego BEV z~$v_{\max}$ = 0)                                     & WILDTRACK, 201--400                 &
     tab.~\ref{tab:mtmc_mog2}                                                                                                                                                    \\
     \midrule
     \multicolumn{3}{l}{\textit{Planowane (niewykonane)}}                                                                                                                        \\
@@ -3382,4 +3464,14 @@ przedstawienia ich wyników, od badań, które nie zostały wykonane i~stanowią
   \item Porównanie innych ekstraktorów cech, w~tym modeli uwzględniających informację o~kamerze,
         przeprowadzone w~tym samym protokole ablacji.
 \end{itemize}
+
+\paragraph{Nota o wykorzystaniu narzędzi AI}
+Przy redagowaniu niniejszej pracy magisterskiej wykorzystano narzędzia oparte na sztucznej
+inteligencji do wspomagania procesu pisania, w tym poprawy stylistyki, formatowania tekstu oraz
+weryfikacji spójności terminologicznej. W trakcie implementacji systemu narzędzia AI wspomagały
+proces programowania, m.in. poprzez generowanie komunikatów, refaktoring kodu oraz pomoc w
+rozwiązywaniu błędów technicznych. Wszystkie treści zasugerowane przez AI zostały zweryfikowane
+przez autora, a każdy element został sprawdzony i zaakceptowany przez człowieka. Wszystkie
+koncepcje badawcze, architektura systemu, wybór metod, przeprowadzenie eksperymentów, analiza
+wyników oraz wnioski zostały opracowane samodzielnie przez autora.
 

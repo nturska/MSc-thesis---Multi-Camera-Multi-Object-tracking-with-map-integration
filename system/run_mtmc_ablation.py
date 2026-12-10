@@ -45,9 +45,9 @@ OUT_DIR = SYSTEM_DIR / "results" / "mtmc"
 SPLITS = ("tuning", "final_eval")
 MODE_LABELS = {
     "none": "Bez asocjacji globalnej",
-    "reid": "Re-ID bez BEV",
-    "bev": "BEV bez Re-ID",
-    "reid_bev": "Re-ID + BEV",
+    "reid": "Re-ID (brak BEV w asocjacji)",
+    "bev": "BEV (brak Re-ID w asocjacji)",
+    "reid_bev": "Re-ID + BEV w asocjacji",
 }
 METRIC_FIELDS = [
     "MTMC_IDF1", "MTMC_HOTA", "MTMC_AssA", "MTMC_DetA", "MTMC_MOTA", "MTMC_IDSW", "MTMC_IDs", "GT_IDs",
