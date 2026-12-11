@@ -1,0 +1,193 @@
+frame_range:
+- 201
+- 400
+mode: bev
+max_speed: 0.0
+examples:
+  przyklad_przejscie_poprawne.png:
+    before:
+      cam: C1
+      frame: 346
+      pid: 618
+      gid: 88
+      local_id: 46
+      box_h: 581.0
+    after:
+      cam: C4
+      frame: 347
+      pid: 618
+      gid: 88
+      local_id: 153
+      box_h: 635.0
+  przyklad_przejscie_bledne.png:
+    before:
+      cam: C6
+      frame: 222
+      pid: 540
+      gid: 32
+      local_id: 14
+      box_h: 403.0
+    after:
+      cam: C4
+      frame: 223
+      pid: 540
+      gid: 52
+      local_id: 47
+      box_h: 484.0
+  przyklad_powrot_to_samo_id.png:
+    gap: 4
+    before:
+      cam: C5
+      frame: 383
+      pid: 1169
+      gid: 98
+      local_id: 79
+      box_h: 734.0
+    after:
+      cam: C5
+      frame: 387
+      pid: 1169
+      gid: 98
+      local_id: 79
+      box_h: 927.0
+  przyklad_powrot_nowe_id.png:
+    gap: 6
+    before:
+      cam: C3
+      frame: 277
+      pid: 69
+      gid: 72
+      local_id: 80
+      box_h: 550.0
+    after:
+      cam: C3
+      frame: 283
+      pid: 69
+      gid: 86
+      local_id: 124
+      box_h: 558.0
+  przyklad_podzial_id.png:
+    pid: 423
+    n_gid: 4
+    frames:
+    - cam: C4
+      frame: 237
+      pid: 423
+      gid: 50
+      local_id: 70
+      box_h: 571.0
+    - cam: C4
+      frame: 239
+      pid: 423
+      gid: 6
+      local_id: 1
+      box_h: 643.0
+    - cam: C4
+      frame: 240
+      pid: 423
+      gid: 23
+      local_id: 74
+      box_h: 640.0
+  przyklad_scalenie_id.png:
+    gid: 75
+    a:
+      cam: C1
+      frame: 274
+      pid: 67
+      gid: 75
+      local_id: 57
+      box_h: 531.0
+    b:
+      cam: C7
+      frame: 274
+      pid: 64
+      gid: 75
+      local_id: 68
+      box_h: 495.0
+  przyklad_tracker_lokalny.png:
+    gap: 6
+    before:
+      cam: C3
+      frame: 277
+      pid: 69
+      gid: 72
+      local_id: 80
+      box_h: 550.0
+    after:
+      cam: C3
+      frame: 283
+      pid: 69
+      gid: 86
+      local_id: 124
+      box_h: 558.0
+  przyklad_blad_rzutu.png:
+    error_cm: 44.1
+    hit:
+      cam: C2
+      frame: 214
+      pid: 566
+      gid: 3
+      local_id: 8
+      box_h: 621.0
+  przyklad_bev_odrzuca.png:
+    frame: 355
+    a:
+      cam: C2
+      frame: 355
+      pid: 86
+      gid: 111
+      local_id: 96
+      box_h: 536.0
+    b:
+      cam: C3
+      frame: 355
+      pid: 593
+      gid: 108
+      local_id: 175
+      box_h: 545.0
+    reid:
+    - 181
+    - 181
+    bev:
+    - 111
+    - 108
+  przyklad_reid_rozdziela.png:
+    frame: 274
+    a:
+      cam: C1
+      frame: 274
+      pid: 67
+      gid: 75
+      local_id: 57
+      box_h: 531.0
+    b:
+      cam: C7
+      frame: 274
+      pid: 64
+      gid: 75
+      local_id: 68
+      box_h: 495.0
+    reid:
+    - 123
+    - 114
+    bev:
+    - 75
+    - 75
+  przyklad_os_czasu.png:
+    people:
+    - pid: 92
+      n_gid: 13
+    - pid: 64
+      n_gid: 12
+    - pid: 76
+      n_gid: 12
+    - pid: 593
+      n_gid: 11
+    - pid: 95
+      n_gid: 11
+    - pid: 65
+      n_gid: 10
+    - pid: 1035
+      n_gid: 10
+    - pid: 1178
+      n_gid: 10
