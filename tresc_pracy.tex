@@ -2045,7 +2045,17 @@ podobieństwa pomiędzy nimi wyznaczano za pomocą podobieństwa kosinusowego.
   \end{tabular}
 \end{table}
 
-\emph{Zbiór strojenia.} Wpływ Re-ID zależy od trackera (tabela~\ref{tab:reid_ablacja_strojenie}).
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{wykres_reid_trackery.png}
+  \caption{Zmiana HOTA i~IDF1 po włączeniu OSNet w~tym samym trackerze. Cztery pierwsze grupy to średnie
+    z~sekwencji zbioru strojenia (tabela~\ref{tab:reid_ablacja_strojenie}). Ostatnia grupa to TrackTrack
+    na zbiorze ewaluacji końcowej (tabela~\ref{tab:reid_ablacja_koncowa}). Źródło: opracowanie własne.}
+  \label{fig:reid_trackery}
+\end{figure}
+
+\emph{Zbiór strojenia.} Wpływ Re-ID zależy od trackera (tabela~\ref{tab:reid_ablacja_strojenie},
+rysunek~\ref{fig:reid_trackery}).
 Dla TrackTrack OSNet poprawia wyniki: HOTA rośnie o~1,01 p.p., AssA o~2,19 p.p., IDF1 o~1,44 p.p.,
 a~liczba zmian identyfikatora spada z~92 do 68, przy praktycznie niezmienionej DetA (+0,30 p.p.).
 Poprawa HOTA występuje na trzech z~czterech sekwencji (ujemna na MOT17-05, $-0{,}48$ p.p.).
@@ -2993,8 +3003,19 @@ pojedynczej kamerze.
 
 \input{system/results/mtmc/final/final_table.tex}
 
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{wykres_warianty_asocjacji.png}
+  \caption{Wielokamerowe IDF1, HOTA i~poprawność przejść czterech wariantów asocjacji globalnej na zakresie
+    oceny WILDTRACK (klatki 201--400, $v_{\max}$ = 200~cm/s). To pierwsza zamrożona ocena, przed
+    dostrojeniem $v_{\max}$ (tabela~\ref{tab:mtmc_ablacja}). Nazwy wariantów dotyczą wyłącznie asocjacji
+    globalnej. Źródło: opracowanie własne.}
+  \label{fig:mtmc_warianty}
+\end{figure}
+
 Tabela~\ref{tab:mtmc_strojenie} zawiera progi wybrane na zakresie strojenia, a
 tabela~\ref{tab:mtmc_ablacja} -- wyniki jednokrotnej oceny na zakresie klatek 201--400.
+Rysunek~\ref{fig:mtmc_warianty} zestawia z~tej oceny IDF1, HOTA i~poprawność przejść.
 Tabela~\ref{tab:mtmc_skladowe} uzupełnia je o składowe asocjacji, które rozdzielają dwa rodzaje
 błędów tożsamości. Detekcja jest we wszystkich wariantach taka sama (DetA\textsubscript{MTMC}
 29,57--29,75\%), więc różnice między wariantami wynikają wyłącznie z nadawania Global ID.
@@ -3100,9 +3121,18 @@ Liczba zmian identyfikatora wzrosła z~451 do 457. Różnice jakości są rzędu
 nie należy ich przeceniać: maska nie poprawia wyniku końcowej konfiguracji w~sposób widoczny ponad
 ten próg. Wyłączenie MOG2 skróciło czas przetwarzania klatki z~238,0 do 189,4~ms, czyli o~48,6~ms
 (ok.~20,4\%), co zwiększyło przepustowość z~4,2 do 5,3 klatki na sekundę. Sam etap MOG2 zajmował
-59,7~ms. W~tej konfiguracji moduł można więc wyłączyć: jakość IDF1\textsubscript{MTMC} pozostaje
+59,7~ms. Podział czasu na etapy pokazuje rysunek~\ref{fig:czas_etapow_mog2}. W~tej konfiguracji moduł można więc wyłączyć: jakość IDF1\textsubscript{MTMC} pozostaje
 na tym samym poziomie, a~czas klatki spada o~ok.~48~ms.
 \input{system/results/mtmc/followup/mog2/mog2_ablation_table.tex}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.86\textwidth]{wykres_czas_etapow.png}
+  \caption{Czas etapów potoku jednej kamery na WILDTRACK (klatki 201--400) z~walidacją MOG2 i~bez niej.
+    Końcowa konfiguracja asocjacji globalnej: BEV bez Re-ID w~asocjacji, $v_{\max}$ = 0
+    (tabela~\ref{tab:mtmc_mog2}). Źródło: opracowanie własne.}
+  \label{fig:czas_etapow_mog2}
+\end{figure}
 
 \paragraph{Poziom bezwzględny.} W~pierwotnej ocenie najlepszy wariant przypisuje jednej osobie średnio 3,6 Global ID i~poprawnie
 obsługuje ok.~jedną trzecią przejść, po dopasowaniu $v_{\max}$ poprawność przejść sięga 46,1\%.
@@ -3140,7 +3170,8 @@ osoby stały, oraz przeskoki między odległymi punktami, wynikające z~błędó
 dopasowań. Rysunek~\ref{fig:mtmc_przejscie} pokazuje jedną klatkę z~dwóch kamer, w~których ta sama
 tożsamość (Global ID 41, czerwona ramka) jest widoczna jednocześnie. Rysunek jest ilustracją
 decyzji systemu, a~nie dowodem jej poprawności. Poprawność przejść oceniono ilościowo
-w~podrozdziale~\ref{sec:mtmc_wyniki}.
+w~podrozdziale~\ref{sec:mtmc_wyniki}. Paski klatek dla końcowej konfiguracji są
+w~podrozdziale~\ref{sec:mtmc_przyklady}.
 
 \begin{figure}[htbp]
   \centering
@@ -3159,6 +3190,20 @@ w~podrozdziale~\ref{sec:mtmc_wyniki}.
     Źródło: opracowanie własne.}
   \label{fig:mtmc_przejscie}
 \end{figure}
+
+\subsection{Przykłady działania i błędów}
+\label{sec:mtmc_przyklady}
+
+Paski klatek w~tej podsekcji wybrano automatycznie z~zakresu oceny (klatki 201--400) dla końcowej
+konfiguracji asocjacji globalnej: BEV bez Re-ID w~asocjacji, $v_{\max}$ = 0. Lokalny tracker to
+TrackTrack z~OSNet. Kandydatów wskazano przez porównanie wyników z~adnotacjami: poprawne i~błędne
+przejście między kamerami, powrót po nieobecności z~zachowanym albo zmienionym Global ID, osobę
+podzieloną na wiele Global ID, dwie osoby scalone pod jednym Global ID, zmianę toru lokalnego po
+przerwie, rzut zasłoniętej osoby oraz tę samą klatkę w~wariancie samego Re-ID i~samego BEV.
+Z~kandydatów zostaje przykład o~największej ramce, oddalonej od brzegu kadru i~z~małą liczbą
+nachodzących detekcji. Oś czasu obejmuje osiem osób GT o~największej liczbie Global ID.
+
+\InputIfFileExists{system/results/mtmc/figures/examples_figures.tex}{}{}
 
 \input{system/results/mtmc/diagnostics/gate_summary.tex}
 
@@ -3192,7 +3237,8 @@ Re-ID + BEV w~asocjacji, a~przy stałej bramce lepszy byłby sam BEV. Ponieważ 
 z~głównych wniosków pracy, potraktowano go jako parametr do strojenia. Z~góry ustalono siatkę
 $v_{\max} \in \{0, 50, 100, 140, 200\}$~cm/s (0 -- bramka stała; 140 -- ok.~prędkość marszu;
 200 -- wartość pierwotna) i~sprawdzono ją wyłącznie na klatkach 1--200 przy zamrożonych progach
-$d_{BEV,\max}$ i~$d_{wyg,\max}$ (tabela~\ref{tab:mtmc_vmax_strojenie}). Kryterium wyboru było
+$d_{BEV,\max}$ i~$d_{wyg,\max}$ (tabela~\ref{tab:mtmc_vmax_strojenie},
+rysunek~\ref{fig:mtmc_vmax}). Kryterium wyboru było
 to samo co wcześniej: wielokamerowe IDF1, remis -- wielokamerowa HOTA. W~obu wariantach z~BEV
 najlepsze okazało się $v_{\max} = 0$, a wynik pogarszał się wraz ze wzrostem
 $v_{\max}$. Wybraną wartość oceniono dodatkowo na klatkach 201--400
@@ -3202,6 +3248,15 @@ $v_{\max}$. Wybraną wartość oceniono dodatkowo na klatkach 201--400
 \input{system/results/mtmc/diagnostics/gate_sensitivity.tex}
 \input{system/results/mtmc/followup/vmax/vmax_tuning_table.tex}
 \input{system/results/mtmc/followup/vmax/final_vmax_table.tex}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{wykres_vmax_idf1.png}
+  \caption{IDF1 w~funkcji $v_{\max}$ dla wariantów z~BEV. Linie: zakres strojenia, klatki 1--200
+    (tabela~\ref{tab:mtmc_vmax_strojenie}). Kwadraty: ocena klatek 201--400 przy $v_{\max}$ = 0
+    (tabela~\ref{tab:mtmc_vmax_ocena}). Źródło: opracowanie własne.}
+  \label{fig:mtmc_vmax}
+\end{figure}
 
 Na zakresie oceny stała bramka poprawiła oba warianty względem pierwotnej oceny
 z~$v_{\max}$~=~200~cm/s: IDF1\textsubscript{MTMC} wariantu BEV (brak Re-ID w~asocjacji) wzrosło z~37,57\% do
@@ -3421,21 +3476,21 @@ przedstawienia ich wyników, od badań, które nie zostały wykonane i~stanowią
     uruchomieniem                                                                & MOT17-02/04/05/09                   & tab.~\ref{tab:strojenie_detektor_tracker},
     \ref{tab:wybrane_kombinacje_mot17}                                                                                                                                          \\
     Ablacja Re-ID: ten sam tracker bez Re-ID i~z~OSNet (4 trackery)              & MOT17-02/04/05/09                   &
-    tab.~\ref{tab:reid_ablacja_strojenie}                                                                                                                                       \\
+    tab.~\ref{tab:reid_ablacja_strojenie}, rys.~\ref{fig:reid_trackery}                                                                                                         \\
     Jednokrotna ocena zamrożonej konfiguracji i~ablacja Re-ID dla TrackTrack     & MOT17-10, -11, -13                  &
     tab.~\ref{tab:wyniki_koncowe}, \ref{tab:reid_ablacja_koncowa}                                                                                                               \\
     Pomiar czasu etapów potoku                                                   & MOT17, WILDTRACK                    & tab.~\ref{tab:czas_etapow}                             \\
     Błąd rzutu ramek GT na plan terenu                                           & WILDTRACK, 7 kamer                  & tab.~\ref{tab:blad_rzutu}                              \\
     Ablacja asocjacji globalnej: bez asocjacji, Re-ID, BEV, Re-ID + BEV w~asocjacji (strojenie progów i~jednokrotna
     ocena)                                                                       & WILDTRACK, klatki 1--200 i~201--400 & tab.~\ref{tab:mtmc_strojenie}, \ref{tab:mtmc_ablacja},
-    \ref{tab:mtmc_skladowe}                                                                                                                                                     \\
+    \ref{tab:mtmc_skladowe}, rys.~\ref{fig:mtmc_warianty}                                                                                                                       \\
     Analiza decyzji asocjacji i~wstępna wrażliwość na $v_{\max}$                 & WILDTRACK                           &
     tab.~\ref{tab:mtmc_bramka}, \ref{tab:mtmc_vmax}, rys.~\ref{fig:mtmc_bev}, \ref{fig:mtmc_przejscie}                                                                          \\
     Strojenie $v_{\max}$ na 1--200 i~dodatkowa ocena wariantów z~BEV na 201--400 & WILDTRACK                           &
-    tab.~\ref{tab:mtmc_vmax_strojenie}, \ref{tab:mtmc_vmax_ocena}                                                                                                               \\
+    tab.~\ref{tab:mtmc_vmax_strojenie}, \ref{tab:mtmc_vmax_ocena}, rys.~\ref{fig:mtmc_vmax}                                                                                     \\
     Ablacja MOG2 ON/OFF dla końcowej konfiguracji BEV bez Re-ID w~asocjacji globalnej,
     $v_{\max}$ = 0, bez strojenia parametrów MOG2                                & WILDTRACK, 201--400                 &
-    tab.~\ref{tab:mtmc_mog2}                                                                                                                                                    \\
+    tab.~\ref{tab:mtmc_mog2}, rys.~\ref{fig:czas_etapow_mog2}                                                                                                                    \\
     \midrule
     \multicolumn{3}{l}{\textit{Planowane (niewykonane)}}                                                                                                                        \\
     Kara ruchu MOG2 w~asocjacji globalnej                                        & WILDTRACK                           & --                                                     \\
