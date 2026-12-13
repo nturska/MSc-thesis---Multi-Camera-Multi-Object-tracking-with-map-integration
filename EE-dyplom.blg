@@ -1,0 +1,16 @@
+[0] Config.pm:328> INFO - This is Biber 2.21
+[0] Config.pm:331> INFO - Logfile is 'EE-dyplom.blg'
+[43] biber-darwin:342> INFO - === Sun Dec 13, 2026, 13:48:27
+[54] Biber.pm:421> INFO - Reading 'EE-dyplom.bcf'
+[159] Biber.pm:1002> INFO - Found 88 citekeys in bib section 0
+[172] Biber.pm:4487> INFO - Processing section 0
+[179] Biber.pm:4678> INFO - Looking for bibtex file 'EE-dyplom.bib' for section 0
+[180] bibtex.pm:1713> INFO - LaTeX decoding ...
+[220] bibtex.pm:1519> INFO - Found BibTeX data source 'EE-dyplom.bib'
+[667] UCollate.pm:68> INFO - Overriding locale 'pl-PL' defaults 'variable = shifted' with 'variable = non-ignorable'
+[667] UCollate.pm:68> INFO - Overriding locale 'pl-PL' defaults 'normalization = NFD' with 'normalization = prenormalized'
+[667] Biber.pm:4307> INFO - Sorting list 'nyt/global//global/global/global' of type 'entry' with template 'nyt' and locale 'pl-PL'
+[736] bbl.pm:676> INFO - Writing 'EE-dyplom.bbl' with encoding 'UTF-8'
+[765] bbl.pm:779> INFO - Output to EE-dyplom.bbl
+[765] Biber.pm:132> WARN - legacy month field 'April' in entry 'ryspekov2026' is not an integer - this will probably not sort properly.
+[765] Biber.pm:134> INFO - WARNINGS: 1

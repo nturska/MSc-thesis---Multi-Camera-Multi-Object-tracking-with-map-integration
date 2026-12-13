@@ -326,7 +326,10 @@ def crop_around(img: np.ndarray, boxes: list[tuple[float, float, float, float]])
 
 def banner(img: np.ndarray, text: str) -> np.ndarray:
     bar = np.zeros((42, img.shape[1], 3), dtype=np.uint8)
-    _text(bar, text, 10, 28, WHITE, 0.65)
+    scale = 0.62
+    while scale > 0.4 and cv2.getTextSize(text, cv2.FONT_HERSHEY_SIMPLEX, scale, 2)[0][0] > img.shape[1] - 16:
+        scale -= 0.04
+    _text(bar, text, 8, 28, WHITE, scale)
     return np.vstack([bar, img])
 
 
@@ -373,7 +376,7 @@ def multi_frames(image_root, pred, frames: list[Hit], path: Path) -> bool:
     tiles = []
     for hit in frames:
         focus = {hit.det_box: (RED, f"GT {hit.pid}  ID {hit.gid}")}
-        title = f"{hit.cam}  kl. {hit.frame}"
+        title = f"{hit.cam}, kl. {hit.frame}    GT {hit.pid}, ID {hit.gid}"
         tile = panel(image_root, hit.cam, hit.frame, drawings_for(pred, hit.cam, hit.frame, focus), [hit.det_box], title)
         if tile is None:
             return False
@@ -387,7 +390,7 @@ def merge_frame(image_root, pred, item: dict[str, Any], path: Path) -> bool:
     tiles = []
     for hit, color in ((item["a"], RED), (item["b"], BLUE)):
         focus = {hit.det_box: (color, f"GT {hit.pid}  ID {hit.gid}")}
-        title = f"{hit.cam}  kl. {hit.frame}"
+        title = f"{hit.cam}, kl. {hit.frame}    GT {hit.pid}, ID {hit.gid}"
         tile = panel(image_root, hit.cam, hit.frame, drawings_for(pred, hit.cam, hit.frame, focus), [hit.det_box], title)
         if tile is None:
             return False
@@ -407,7 +410,7 @@ def contrast_frame(image_root, pred_reid, pred_bev, item: dict[str, Any], path: 
         for hit, gid in ((item["a"], item[key_a]), (item["b"], item[key_b])):
             color = RED if hit is item["a"] else BLUE
             focus = {hit.det_box: (color, f"GT {hit.pid}  ID {gid}")}
-            title = f"{label}  {hit.cam}  kl. {hit.frame}"
+            title = f"{label}, {hit.cam}, kl. {hit.frame}    GT {hit.pid}, ID {gid}"
             tile = panel(image_root, hit.cam, hit.frame, drawings_for(pred, hit.cam, hit.frame, focus), [hit.det_box], title)
             if tile is None:
                 return False
@@ -432,7 +435,7 @@ def projection_figure(image_root, pred, item: dict[str, Any], roi: dict[str, flo
 
     hit: Hit = item["hit"]
     focus = {hit.det_box: (RED, f"GT {hit.pid}"), hit.gt_box: (GREEN, "GT ramka")}
-    tile = panel(image_root, hit.cam, hit.frame, drawings_for(pred, hit.cam, hit.frame, focus), [hit.det_box], f"{hit.cam}  kl. {hit.frame}")
+    tile = panel(image_root, hit.cam, hit.frame, drawings_for(pred, hit.cam, hit.frame, focus), [hit.det_box], f"{hit.cam}, kl. {hit.frame}    GT {hit.pid}")
     if tile is None or hit.bev is None or hit.gt_xy is None:
         return False
     fig, ax = plt.subplots(figsize=(4.2, 4.2))
@@ -588,13 +591,13 @@ def run(protocol: dict[str, Any]) -> int:
         blocks.append(figure_tex("fig:" + Path(name).stem, name, caption))
 
     common = ("Konfiguracja: BEV bez Re-ID w~asocjacji globalnej, $v_{\\max} = 0$, klatki 201--400. "
-              "Liczba nad ramką to Global ID. Źródło: opracowanie własne.")
+              "Identyfikatory są w~pasku nad kadrem. Źródło: opracowanie własne.")
     if good:
         item = good[0]
         name = "przyklad_przejscie_poprawne.png"
         ok = two_frames(image_root, pred, item["before"], item["after"], OUT_DIR / name,
-                        f"{item['before'].cam}  kl. {item['before'].frame}",
-                        f"{item['after'].cam}  kl. {item['after'].frame}")
+                        f"{item['before'].cam}, kl. {item['before'].frame}    GT {item['before'].pid}, ID {item['before'].gid}",
+                        f"{item['after'].cam}, kl. {item['after'].frame}    GT {item['after'].pid}, ID {item['after'].gid}")
         publish(name, ok, (
             f"Poprawne przejście osoby GT {item['after'].pid}. W~kamerze {item['before'].cam} "
             f"(klatka {item['before'].frame}) i~w~kamerze {item['after'].cam} "
@@ -604,8 +607,8 @@ def run(protocol: dict[str, Any]) -> int:
         item = bad[0]
         name = "przyklad_przejscie_bledne.png"
         ok = two_frames(image_root, pred, item["before"], item["after"], OUT_DIR / name,
-                        f"{item['before'].cam}  kl. {item['before'].frame}",
-                        f"{item['after'].cam}  kl. {item['after'].frame}")
+                        f"{item['before'].cam}, kl. {item['before'].frame}    GT {item['before'].pid}, ID {item['before'].gid}",
+                        f"{item['after'].cam}, kl. {item['after'].frame}    GT {item['after'].pid}, ID {item['after'].gid}")
         publish(name, ok, (
             f"Błędne przejście osoby GT {item['after'].pid}. W~kamerze {item['before'].cam} "
             f"(klatka {item['before'].frame}) ma Global ID {item['before'].gid}, a~w~kamerze "
@@ -615,8 +618,8 @@ def run(protocol: dict[str, Any]) -> int:
         item = kept[0]
         name = "przyklad_powrot_to_samo_id.png"
         ok = two_frames(image_root, pred, item["before"], item["after"], OUT_DIR / name,
-                        f"{item['before'].cam}  kl. {item['before'].frame}",
-                        f"{item['after'].cam}  kl. {item['after'].frame}")
+                        f"{item['before'].cam}, kl. {item['before'].frame}    GT {item['before'].pid}, ID {item['before'].gid}",
+                        f"{item['after'].cam}, kl. {item['after'].frame}    GT {item['after'].pid}, ID {item['after'].gid}")
         publish(name, ok, (
             f"Powrót osoby GT {item['after'].pid} w~kamerze {item['after'].cam} po {item['gap']} klatkach "
             f"nieobecności. Global ID {item['after'].gid} zostaje ten sam. {common}"
@@ -625,11 +628,19 @@ def run(protocol: dict[str, Any]) -> int:
         item = lost[0]
         name = "przyklad_powrot_nowe_id.png"
         ok = two_frames(image_root, pred, item["before"], item["after"], OUT_DIR / name,
-                        f"{item['before'].cam}  kl. {item['before'].frame}",
-                        f"{item['after'].cam}  kl. {item['after'].frame}")
+                        f"{item['before'].cam}, kl. {item['before'].frame}    GT {item['before'].pid}, ID {item['before'].gid}, tor {item['before'].local_id}",
+                        f"{item['after'].cam}, kl. {item['after'].frame}    GT {item['after'].pid}, ID {item['after'].gid}, tor {item['after'].local_id}")
+        same_local = bool(local) and local[0]["before"].key() == item["before"].key() and local[0]["after"].key() == item["after"].key()
+        local_note = (
+            f" To jednocześnie zmiana toru lokalnego po przerwie, z~{item['before'].local_id} "
+            f"na {item['after'].local_id}."
+            if same_local else ""
+        )
         publish(name, ok, (
             f"Powrót osoby GT {item['after'].pid} w~kamerze {item['after'].cam} po {item['gap']} klatkach "
-            f"nieobecności. Global ID zmienia się z~{item['before'].gid} na {item['after'].gid}. {common}"
+            f"nieobecności (klatki {item['before'].frame} i~{item['after'].frame}). Global ID zmienia się "
+            f"z~{item['before'].gid} na {item['after'].gid}, a~tor lokalny z~{item['before'].local_id} "
+            f"na {item['after'].local_id}.{local_note} {common}"
         ), {"gap": item["gap"], "before": plain_hit(item["before"]), "after": plain_hit(item["after"])})
     if splits:
         item = splits[0]
@@ -648,7 +659,7 @@ def run(protocol: dict[str, Any]) -> int:
             f"Dwie osoby, GT {item['a'].pid} w~kamerze {item['a'].cam} i~GT {item['b'].pid} "
             f"w~kamerze {item['b'].cam}, mają w~klatce {item['frame']} ten sam Global ID {item['gid']}. {common}"
         ), {"gid": item["gid"], "a": plain_hit(item["a"]), "b": plain_hit(item["b"])})
-    if local:
+    if local and not (lost and local[0]["before"].key() == lost[0]["before"].key() and local[0]["after"].key() == lost[0]["after"].key()):
         item = local[0]
         name = "przyklad_tracker_lokalny.png"
         ok = two_frames(image_root, pred, item["before"], item["after"], OUT_DIR / name,
@@ -664,7 +675,8 @@ def run(protocol: dict[str, Any]) -> int:
         name = "przyklad_blad_rzutu.png"
         ok = projection_figure(image_root, pred, item, protocol["roi"], OUT_DIR / name)
         publish(name, ok, (
-            f"Rzut zasłoniętej osoby GT {item['hit'].pid} w~kamerze {item['hit'].cam}, klatka {item['hit'].frame}. "
+            f"Rzut osoby GT {item['hit'].pid} w~kamerze {item['hit'].cam}, klatka {item['hit'].frame}, "
+            f"przy nachodzeniu jej ramki GT na inną osobę. "
             f"Odległość rzutu detekcji od pozycji GT na planie wynosi {_pl(item['error_cm'])}~cm. "
             f"Zielony punkt -- pozycja GT, czerwony -- rzut dolnej krawędzi detekcji. {common}"
         ), {"error_cm": round(item["error_cm"], 1), "hit": plain_hit(item["hit"])})
@@ -683,9 +695,11 @@ def run(protocol: dict[str, Any]) -> int:
         item = reid_splits[0]
         name = "przyklad_reid_rozdziela.png"
         ok = contrast_frame(image_root, associated["reid"]["pred"], pred, item, OUT_DIR / name)
+        same_merge = bool(merges) and merges[0]["frame"] == item["a"].frame and {merges[0]["a"].pid, merges[0]["b"].pid} == {item["a"].pid, item["b"].pid}
+        same_note = " To ta sama chwila co na rysunku~\\ref{fig:przyklad_scalenie_id}." if same_merge else ""
         publish(name, ok, (
             f"Klatka {item['a'].frame}: osoby GT {item['a'].pid} i~GT {item['b'].pid} mają przy samym BEV "
-            f"wspólny Global ID {item['bev_a']}, a~sam Re-ID nadaje im ID {item['reid_a']} i~{item['reid_b']}. "
+            f"wspólny Global ID {item['bev_a']}, a~sam Re-ID nadaje im ID {item['reid_a']} i~{item['reid_b']}.{same_note} "
             f"Górny rząd -- Re-ID bez BEV w~asocjacji, dolny -- BEV bez Re-ID w~asocjacji, $v_{{\\max}} = 0$. "
             f"Źródło: opracowanie własne."
         ), {"frame": item["a"].frame, "a": plain_hit(item["a"]), "b": plain_hit(item["b"]),

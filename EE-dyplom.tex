@@ -22,22 +22,34 @@ a Map of the Monitored Area}
 \miejscowosc{Warszawa}
 
 \streszczeniepracy{
-Streszczenie pracy powinno w zwięzły sposób opisywać to czego dotyczy praca, co jest jej celem, jakie przyjęto założenia, co w ramach pracy zrobiono, co przebadano, jakie rozwiązania zaproponowano i jakie wyniki osiągnięto. Jeśli coś sprawiło jakiś problem, można to także ująć w streszczeniu i skomentować czy udało się ów problem rozwiązać i jak, czy też nie (nic w tym złego, jeśli czegoś się nie udało do końca zrobić). 
-\\
-Streszczenie nie powinno być przeładowane, powinno mieć około 200 słów i zawierać najważniejsze informacje na temat pracy i najważniejsze osiągnięcia, nie należy więc podawać szczegółowych wyników czy też opisywać struktury pracy - na to miejsce znajduje się w samej pracy.
-\\
-Streszczenie zwykle pisze się na samym końcu pracy - z oczywistych względów.
+\noindent
+W niniejszej pracy magisterskiej zaprojektowano, zaimplementowano oraz przebadano system śledzenia oraz reidentyfikacji osób w~nagraniach z~wielu kamer monitoringu. Zadaniem systemu jest nadawanie obserwacjom tej samej osoby wspólnego identyfikatora niezależnie od~kamery. Zaimplementowano wieloprocesowy potok, który wykrywa osoby, weryfikuje detekcje z~użyciem maski ruchu MOG2 i~tworzy lokalne trajektorie w~każdej kamerze. Na~etapie
+asocjacji globalnej system wykorzystuje cechy wyglądu wyznaczane przez model OSNet
+oraz położenie osób na~wspólnym planie terenu wyznaczane za~pomocą homografii.
 
-\noindent\textit{W niniejszej pracy magisterskiej zaprezentowane zostały próby rozwiązania problemu klasyfikacji poziomu zabrudzenia chodników z wykorzystaniem głębokich sieci neuronowych. Wykorzystując dostępny zbiór zdjęć sklasyfikowanych do sześciu klas poziomu zanieczyszczeń, wygenerowano zrównoważone zbiory: sześcioklasowy oraz trzyklasowy. Następnie wybrano trzy sieci różnego rodzaju, aby sprawdzić ich efektywność w rozróżnianiu poszczególnych, często bardzo zbliżonych do siebie zdjęć. Sieć TResNet została wybrana spośród wiodących sieci w rankingach klasyfikacyjnych. Sieć ShuffleNet V2 została wybrana spośród dostępnych implementacji sieci w ramach popularnej biblioteki OpenMMLab. Sieć PMG została wybrana spośród sieci przygotowanych do rozwiązywania specyficznych problemów klasyfikacyjnych dla obrazów o niewielkich różnicach. Wymienione sieci wytrenowano na wygenerowanych zbiorach i osiągnięto dokładność rzędu 80\% i 90\%, odpowiednio dla problemu sześcio-~i trzyklasowego. Najlepszą siecią, w każdym przypadku, okazała się sieć PMG, a wyniki pozostałych sieci były zbliżone.}
-} % koniec streszczenia
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\slowakluczowe{istotne, słowa, kluczowe} 
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Na~zbiorze MOT17 porównano 90~konfiguracji detektorów, algorytmów śledzenia i~progów
+ufności detekcji. Do~dalszych badań wybrano konfigurację YOLOv8m, TrackTrack i~OSNet.
+Porównanie tych samych algorytmów śledzenia z~modułem reidentyfikacji i~bez niego
+wykazało, że wpływ cech wyglądu zależał od~zastosowanego algorytmu.
+
+System wielokamerowy oceniono na~nagraniach z~siedmiu kamer zbioru WILDTRACK.
+Porównano wariant bez asocjacji globalnej oraz trzy warianty asocjacji: wykorzystujące
+wyłącznie wygląd, wyłącznie położenie na~planie terenu lub obie informacje. W~pierwotnej
+ocenie najwyższe wielokamerowe IDF1 uzyskano po~połączeniu wyglądu i~położenia.
+Po~dostrojeniu bramki przestrzennej, która określa dopuszczalną odległość między
+łączonymi obserwacjami, najwyższy wynik uzyskał wariant oparty wyłącznie na~położeniu.
+W~badanej scenie korzyść z~dodania cech wyglądu do~asocjacji globalnej zależała
+zatem od~ustawienia bramki. Osobne porównanie wykazało, że wyłączenie walidacji
+MOG2 nieznacznie obniżyło IDF1, ale skróciło czas przetwarzania klatki.
+}
+\slowakluczowe{śledzenie wielu obiektów, śledzenie wielokamerowe, reidentyfikacja, plan terenu} 
 \thesisabstract{
-% Należy zadbać oto, by tłumaczenie było poprawne i zgodne z oryginałem odnośnie meritum. Koniecznie trzeba sprawdzić tłumaczenie zrobione przez SI, która ostatnio bardzo dobrze tłumaczy, ale czasami może czegoś nie zrozumieć.
-\textit{This engineering thesis presents an attempt to solve the problem of sidewalk dirt level classification using deep neural networks. Using an available set of images classified into six classes of dirt levels, balanced sets of six classes and three classes were generated. Three networks of different types were then selected to test their effectiveness in discriminating between individual, often very similar, images. TResNet was selected among the leading networks in the classification rankings. The ShuffleNet V2 network was selected from available network implementations within the popular OpenMMLab library. The PMG network was selected from networks prepared to solve specific classification problems for images with small differences. The aforementioned networks were trained on the generated sets and an accuracy of 80\% and 90\% was achieved for the six-class and three-class problem, respectively. The PMG network proved to be the best network, in each case, and the results of the other networks were similar.}
-} 
-\thesiskeywords{keywords, that, are, indicative}  
+In this master’s thesis, a system for tracking and re-identifying people in multi-camera surveillance footage was designed, implemented, and evaluated. The system aims to assign the same global identifier to observations of the same person across cameras. A multiprocessing pipeline detects people, validates detections using an MOG2 motion mask, and builds local trajectories for each camera. For global association, the system uses appearance features extracted by OSNet and person locations projected onto a common ground plane using homographies.
+
+On the MOT17 dataset, 90 combinations of detectors, tracking algorithms, and detection confidence thresholds were compared. The configuration combining YOLOv8m, TrackTrack, and OSNet was selected for further experiments. Comparing each tracking algorithm with and without the re-identification module showed that the effect of appearance features varied across trackers.
+
+The multi-camera system was evaluated on footage from seven cameras in the WILDTRACK dataset. A baseline without global association was compared with three association variants: appearance only, ground-plane position only, and both cues combined. In the initial evaluation, combining appearance and position yielded the highest multi-camera IDF1 score. After tuning the spatial gate, which determines the maximum distance at which observations can be matched, the position-only variant achieved the highest score. In the scene studied, the benefit of adding appearance features to global association therefore depended on the spatial gate setting. A separate experiment showed that disabling MOG2-based validation slightly reduced IDF1 but shortened per-frame processing time.}
+\thesiskeywords{multi-object tracking, multi-camera tracking, re-identifaction, ground plane}  
 
 \begin{document}
 \frontpages
@@ -50,6 +62,4 @@ Streszczenie zwykle pisze się na samym końcu pracy - z oczywistych względów.
 \printglossaries
 \listoffigures
 \listoftables
-\załączniki
 \end{document}
-
