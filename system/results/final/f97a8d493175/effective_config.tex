@@ -2,32 +2,32 @@
   \centering
   \caption{Parametry zamrożonej konfiguracji: wagi detektora i~ekstraktora cech oraz pola konfiguracji trackera faktycznie czytane przez jego implementację (łącznie z~wartościami domyślnymi i~progami przejętymi ze wspólnej sekcji \texttt{botsort}). Źródło: opracowanie własne.}
   \label{tab:konfiguracja_efektywna}
-  \begin{tabular}{l>{\raggedright\arraybackslash}p{0.6\textwidth}}
+  \begin{tabular}{l>{\raggedright\arraybackslash}p{0,6\textwidth}}
     \toprule
     Parametr & Wartość \\
     \midrule
-    Detektor & \texttt{yolov8m.pt}, klasa [0], conf = 0.05, NMS IoU = 0.5 \\
+    Detektor & \texttt{yolov8m.pt}, klasa [0], conf = 0,05, NMS IoU = 0,5 \\
     Wagi detektora (SHA-256) & \texttt{5d4a90cdc7a21786…} \\
     Ekstraktor cech & \texttt{osnet\_x1\_0}, wektor 512, wejście 256$\times$128 \\
     Plik wag & \path{osnet_x1_0_msmt17_combineall_256x128_amsgrad_ep150_stp60_lr0.0015_b64_fb10_softmax_labelsmooth_flip_jitter.pth} \\
     Wagi ekstraktora (SHA-256) & \texttt{48df972f72887b95…} \\
     Tracker SCT & TrackTrack (\texttt{TRACKTRACK}), enkoder: \texttt{UltralyticsReIDBridge} \\
-    \texttt{angle\_weight} & 0.05 \\
-    \texttt{conf\_weight} & 0.1 \\
+    \texttt{angle\_weight} & 0,05 \\
+    \texttt{conf\_weight} & 0,1 \\
     \texttt{gmc\_method} & sparseOptFlow \\
-    \texttt{iou\_weight} & 0.5 \\
-    \texttt{lost\_match\_thr} & 0.0 \\
-    \texttt{match\_thresh} & 0.8 \\
+    \texttt{iou\_weight} & 0,5 \\
+    \texttt{lost\_match\_thr} & 0,0 \\
+    \texttt{match\_thresh} & 0,8 \\
     \texttt{min\_track\_len} & 3 \\
-    \texttt{new\_track\_thresh} & 0.7 \\
-    \texttt{penalty\_p} & 0.3 \\
-    \texttt{penalty\_q} & 0.5 \\
-    \texttt{reduce\_step} & 0.05 \\
-    \texttt{reid\_weight} & 0.5 \\
-    \texttt{tai\_thr} & 0.55 \\
+    \texttt{new\_track\_thresh} & 0,7 \\
+    \texttt{penalty\_p} & 0,3 \\
+    \texttt{penalty\_q} & 0,5 \\
+    \texttt{reduce\_step} & 0,05 \\
+    \texttt{reid\_weight} & 0,5 \\
+    \texttt{tai\_thr} & 0,55 \\
     \texttt{track\_buffer} & 60 \\
-    \texttt{track\_high\_thresh} & 0.6 \\
-    \texttt{track\_low\_thresh} & 0.05 \\
+    \texttt{track\_high\_thresh} & 0,6 \\
+    \texttt{track\_low\_thresh} & 0,05 \\
     \texttt{with\_reid} & True \\
     \bottomrule
   \end{tabular}

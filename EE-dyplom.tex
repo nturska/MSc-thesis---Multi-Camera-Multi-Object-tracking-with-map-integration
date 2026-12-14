@@ -3,6 +3,7 @@
 
 \documentclass[thesis=mgr,faculty=ee]{EE-dyplom} 
 \usepackage{booktabs}
+\usepackage{placeins}
 \usepackage{multirow}  
 
 
@@ -40,7 +41,7 @@ Po~dostrojeniu bramki przestrzennej, która określa dopuszczalną odległość 
 łączonymi obserwacjami, najwyższy wynik uzyskał wariant oparty wyłącznie na~położeniu.
 W~badanej scenie korzyść z~dodania cech wyglądu do~asocjacji globalnej zależała
 zatem od~ustawienia bramki. Osobne porównanie wykazało, że wyłączenie walidacji
-MOG2 nieznacznie obniżyło IDF1, ale skróciło czas przetwarzania klatki.
+MOG2 nie wpłynęło istotnie na IDF1, natomiast skróciło czas przetwarzania klatki.
 }
 \slowakluczowe{śledzenie wielu obiektów, śledzenie wielokamerowe, reidentyfikacja, plan terenu} 
 \thesisabstract{
@@ -48,8 +49,8 @@ In this master’s thesis, a system for tracking and re-identifying people in mu
 
 On the MOT17 dataset, 90 combinations of detectors, tracking algorithms, and detection confidence thresholds were compared. The configuration combining YOLOv8m, TrackTrack, and OSNet was selected for further experiments. Comparing each tracking algorithm with and without the re-identification module showed that the effect of appearance features varied across trackers.
 
-The multi-camera system was evaluated on footage from seven cameras in the WILDTRACK dataset. A baseline without global association was compared with three association variants: appearance only, ground-plane position only, and both cues combined. In the initial evaluation, combining appearance and position yielded the highest multi-camera IDF1 score. After tuning the spatial gate, which determines the maximum distance at which observations can be matched, the position-only variant achieved the highest score. In the scene studied, the benefit of adding appearance features to global association therefore depended on the spatial gate setting. A separate experiment showed that disabling MOG2-based validation slightly reduced IDF1 but shortened per-frame processing time.}
-\thesiskeywords{multi-object tracking, multi-camera tracking, re-identifaction, ground plane}  
+The multi-camera system was evaluated on footage from seven cameras in the WILDTRACK dataset. A baseline without global association was compared with three association variants: appearance only, ground-plane position only, and both cues combined. In the initial evaluation, combining appearance and position yielded the highest multi-camera IDF1 score. After tuning the spatial gate, which determines the maximum distance at which observations can be matched, the position-only variant achieved the highest score. In the scene studied, the benefit of adding appearance features to global association therefore depended on the spatial gate setting. A separate experiment showed that disabling MOG2-based validation did not substantially influence IDF1 but shortened per-frame processing time.}
+\thesiskeywords{multi-object tracking, multi-camera tracking, re-identification, ground plane}  
 
 \begin{document}
 \frontpages

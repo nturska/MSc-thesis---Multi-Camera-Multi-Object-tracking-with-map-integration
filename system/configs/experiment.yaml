@@ -8,7 +8,7 @@ detection:
 #   Ultralytics: ByteTrack | BoT-SORT | Deep_OC-SORT | TrackTrack
 #   Lokalne (system/trackers): Hybrid-SORT | BoostTrack++
 sct_tracker:
-  name: BoT-SORT
+  name: TrackTrack
 
 # Wspólne progi asocjacji (baza dla ByteTrack / BoT-SORT; inne trackery nadpisują poniżej)
 botsort:

@@ -53,6 +53,8 @@ Kluczowe moduły:
 - GPU z NVIDIA CUDA (zalecane -- system automatycznie wybiera CUDA, gdy dostępne;
   działa też na CPU, znacznie wolniej)
 - [Miniforge](https://github.com/conda-forge/miniforge) / conda
+- Wersje użyte w eksperymentach z pracy: **PyTorch 2.14.0**, **Ultralytics 8.4.145**
+  (oraz `torchvision==0.29.0`); te same piny są w `environment.yml` i `requirements.txt`
 
 ### Wariant A: conda (zalecany, odtwarza dokładne wersje pakietów)
 
@@ -68,8 +70,8 @@ python -m venv venv
 source venv/bin/activate   # Windows: venv\Scripts\activate
 
 # Najpierw torch z odpowiednim buildem CUDA (patrz komentarz w requirements.txt),
-# dopiero potem resztę zależności:
-pip install torch torchvision --index-url https://download.pytorch.org/whl/cu121
+# dopiero potem resztę zależności. Dla CUDA 13.0 (jak w pracy):
+pip install torch==2.14.0 torchvision==0.29.0 --index-url https://download.pytorch.org/whl/cu130
 pip install -r requirements.txt
 ```
 
@@ -107,7 +109,7 @@ python run.py calibrate   # edytuj ścieżki wejścia/wyjścia w src/calibration
 ## Szybki start -- uruchomienie systemu
 
 Domyślna konfiguracja (`configs/experiment.yaml`) odpowiada finalnemu wariantowi
-opisanemu w pracy: **YOLOv8m + Hybrid-SORT + OSNet**, próg detekcji `conf=0.05`.
+opisanemu w pracy: **YOLOv8m + TrackTrack + OSNet**, próg detekcji `conf=0.05`.
 
 ```bash
 # Pojedyncza sekwencja MOT17:

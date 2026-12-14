@@ -94,7 +94,7 @@
 \contentsline {subsection}{\numberline {4.1.1}Wieloprocesowość i asynchroniczna wymiana komunikatów}{57}{subsection.4.1.1}%
 \contentsline {section}{\numberline {4.2}Moduł detekcji i śledzenia w pojedynczej kamerze (SCT)}{58}{section.4.2}%
 \contentsline {subsection}{\numberline {4.2.1}Inicjalizacja i wnioskowanie modelu YOLO}{58}{subsection.4.2.1}%
-\contentsline {subsubsection}{Heurystyczna walidacja detekcji z wykorzystaniem masek MOG2}{59}{section*.41}%
+\contentsline {paragraph}{Heurystyczna walidacja detekcji z wykorzystaniem masek MOG2}{59}{section*.41}%
 \contentsline {subsection}{\numberline {4.2.2}Śledzenie lokalne z wykorzystaniem algorytmu TrackTrack}{60}{subsection.4.2.2}%
 \contentsline {section}{\numberline {4.3}Ekstrakcja cech wizualnych i reidentyfikacja (Re-ID)}{61}{section.4.3}%
 \contentsline {subsection}{\numberline {4.3.1}Wspólny interfejs ekstraktora cech}{61}{subsection.4.3.1}%
@@ -140,22 +140,22 @@
 \contentsline {paragraph}{Wpływ na śledzenie w kamerach.}{82}{section*.66}%
 \contentsline {paragraph}{Czas obliczeń.}{82}{section*.67}%
 \contentsline {paragraph}{Ablacja walidacji MOG2.}{82}{section*.68}%
-\contentsline {paragraph}{Poziom bezwzględny.}{82}{section*.71}%
-\contentsline {section}{\numberline {6.5}Działanie systemu: łączenie obserwacji i bramka przestrzenna}{84}{section.6.5}%
-\contentsline {paragraph}{Przykład działania.}{84}{section*.72}%
+\contentsline {paragraph}{Poziom bezwzględny.}{83}{section*.71}%
+\contentsline {section}{\numberline {6.5}Działanie systemu: łączenie obserwacji i bramka przestrzenna}{83}{section.6.5}%
+\contentsline {paragraph}{Przykład działania.}{83}{section*.72}%
 \contentsline {subsection}{\numberline {6.5.1}Przykłady działania i błędów}{84}{subsection.6.5.1}%
-\contentsline {paragraph}{Dopasowania równoczesne.}{86}{section*.85}%
-\contentsline {paragraph}{Dopasowania po przerwie.}{91}{section*.86}%
-\contentsline {paragraph}{Wpływ składnika $v_{\max }\Delta t$.}{91}{section*.87}%
-\contentsline {section}{\numberline {6.6}Ograniczenia eksperymentu}{93}{section.6.6}%
-\contentsline {section}{\numberline {6.7}Wnioski}{94}{section.6.7}%
+\contentsline {paragraph}{Dopasowania równoczesne.}{89}{section*.85}%
+\contentsline {paragraph}{Dopasowania po przerwie.}{89}{section*.86}%
+\contentsline {paragraph}{Wpływ składnika $v_{\max }\Delta t$.}{90}{section*.87}%
+\contentsline {section}{\numberline {6.6}Ograniczenia eksperymentu}{92}{section.6.6}%
+\contentsline {section}{\numberline {6.7}Wnioski}{93}{section.6.7}%
 \contentsline {chapter}{\numberline {7}Podsumowanie i wnioski}{95}{chapter.7}%
 \contentsline {section}{\numberline {7.1}Najważniejsze wyniki}{95}{section.7.1}%
 \contentsline {paragraph}{Śledzenie w pojedynczej kamerze.}{95}{section*.92}%
 \contentsline {paragraph}{Wpływ reidentyfikacji w pojedynczej kamerze.}{96}{section*.93}%
 \contentsline {paragraph}{System wielokamerowy.}{96}{section*.94}%
 \contentsline {paragraph}{Plan terenu.}{96}{section*.95}%
-\contentsline {section}{\numberline {7.2}Wnioski}{97}{section.7.2}%
+\contentsline {section}{\numberline {7.2}Wnioski}{96}{section.7.2}%
 \contentsline {section}{\numberline {7.3}Ograniczenia}{97}{section.7.3}%
 \contentsline {section}{\numberline {7.4}Zakres wykonanych i~planowanych badań}{98}{section.7.4}%
 \contentsline {section}{\numberline {7.5}Kierunki dalszych prac}{99}{section.7.5}%

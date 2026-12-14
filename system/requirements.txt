@@ -1,10 +1,11 @@
 # UWAGA: dla akceleracji NVIDIA CUDA zainstaluj torch/torchvision PRZED resztą,
-# używając odpowiedniego indeksu z https://pytorch.org/get-started/locally/, np.:
-#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cu121
+# używając odpowiedniego indeksu z https://pytorch.org/get-started/locally/, np. (CUDA 13.0):
+#   pip install torch==2.14.0 torchvision==0.29.0 --index-url https://download.pytorch.org/whl/cu130
 # Zwykłe `pip install -r requirements.txt` bez tego kroku może pobrać build CPU-only.
-torch>=2.1.0
-torchvision>=0.16.0
-ultralytics>=8.2.0
+# Wersje zgodne z zamrożoną konfiguracją eksperymentów (praca: PyTorch 2.14.0, Ultralytics 8.4.145).
+torch==2.14.0
+torchvision==0.29.0
+ultralytics==8.4.145
 transformers>=4.38.0
 huggingface-hub
 opencv-python
